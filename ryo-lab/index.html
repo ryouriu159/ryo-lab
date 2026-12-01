@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RYO LAB ｜ 永山 諒 ポートフォリオ</title>
+<meta name="description" content="永山 諒（28卒・エンジニア志望）の作品集。Chess AI、TalkRank、SHONAI DRIFT、NEON//TYPER など。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=M+PLUS+1p:wght@400;700;800&display=swap">
+<style>
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+/* Layout: ページ全体を1台のゲーム機の筐体に見立てる。黒い操作レイヤー（ナビ・右レール・フッター）／藤色の金属パネル（本体）／画面＋カートリッジ棚が主役 */
+:root{
+  --chrome:#7a8aba;
+  --chrome-up:#8ba1d4;
+  --sky:#9fbee7;
+  --lavender:#acace7;
+  --ice:#c0d5e6;
+  --edge:#3d4f97;
+  --edge-soft:#60619c;
+  --plat:#dedede;
+  --white:#ffffff;
+  --carbon:#21242e;
+  --gold:#e48600;
+  --amber:#ecab37;
+  --signal:#f68d1f;
+  --alert:#e60012;
+  --teal:#206479;
+  --race:#a7282b;
+  --f-display:"Dela Gothic One","Arial Black","Hiragino Kaku Gothic StdN",sans-serif;
+  --f-pixel:"DotGothic16","Courier New",monospace;
+  --f-ui:"M PLUS 1p","Hiragino Sans","Yu Gothic",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--chrome);color:var(--carbon);font-family:var(--f-ui);font-size:15px;line-height:1.7;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px);}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.lbl{font-family:var(--f-ui);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.halftone{background-color:var(--carbon);background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.4px);background-size:5px 5px}
+
+.plate{background:var(--chrome-up);border-top:2px solid rgba(255,255,255,.45);border-bottom:2px solid var(--edge);box-shadow:inset 0 0 0 1px rgba(61,79,151,.35)}
+.chamfer{clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px)}
+.bar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--chrome);border-bottom:1px solid var(--edge);font-family:var(--f-ui);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.bar::before{content:"";width:10px;height:10px;background:linear-gradient(var(--carbon) 0 0) 0 0/4px 4px no-repeat,linear-gradient(var(--carbon) 0 0) 6px 0/4px 4px no-repeat,linear-gradient(var(--carbon) 0 0) 0 6px/4px 4px no-repeat,linear-gradient(var(--carbon) 0 0) 6px 6px/4px 4px no-repeat}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border:0;border-radius:2px;cursor:pointer;text-decoration:none;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.25);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.25)}
+.btn.amber{background:var(--amber);color:var(--carbon)}
+.btn.amber:hover{background:var(--gold)}
+.btn.go{background:var(--signal);color:var(--white)}
+.btn.dark{background:var(--carbon);color:var(--white);border-radius:0;justify-content:flex-start;width:100%}
+.btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.arrow{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--signal);color:var(--white);font-size:12px;flex:none;box-shadow:inset 0 2px 0 rgba(255,255,255,.5)}
+
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;border-bottom:2px solid #000}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--carbon)}
+.nav .wrap{display:flex;align-items:center;gap:20px;padding-block:8px}
+.logo{display:inline-flex;align-items:center;gap:8px;background:var(--white);border-radius:999px;padding:4px 14px 4px 6px;text-decoration:none;box-shadow:inset 0 0 0 2px var(--carbon),0 0 0 2px var(--amber)}
+.logo i{width:22px;height:22px;border-radius:50%;background:var(--carbon);display:grid;place-items:center;color:var(--amber);font-style:normal;font-family:var(--f-pixel);font-size:13px}
+.logo b{font-family:var(--f-display);font-weight:400;font-size:17px;letter-spacing:.02em}
+.nav nav{display:flex;gap:18px;flex-wrap:wrap}
+.nav nav a{color:var(--gold);text-decoration:none;font-weight:800;font-size:13px;letter-spacing:.1em}
+.nav nav a:hover{color:var(--amber);text-decoration:underline;text-underline-offset:4px}
+.nav .chips{margin-left:auto;display:flex;gap:8px}
+.nav .chips .btn{min-height:32px;padding:6px 12px;font-size:12px}
+.sub{background:var(--sky);border-bottom:1px solid var(--edge)}
+.sub .wrap{display:flex;gap:0;flex-wrap:wrap;padding-block:5px;font-weight:800;font-size:12px;letter-spacing:.06em}
+.sub span{padding:0 12px;border-left:1px solid var(--edge-soft)}
+.sub span:first-child{padding-left:0;border:0}
+.sub .rec{color:var(--alert)}
+
+.mast .wrap{display:flex;align-items:flex-end;gap:16px;padding-block:22px 6px}
+#mascot{width:76px;height:76px;image-rendering:pixelated;flex:none}
+.bubble{position:relative;background:var(--white);border-radius:10px;padding:10px 14px;font-family:var(--f-pixel);font-size:15px;line-height:1.5;box-shadow:0 2px 0 var(--edge);max-width:520px;margin-bottom:22px}
+.bubble::after{content:"";position:absolute;left:-10px;bottom:14px;border:6px solid transparent;border-right:10px solid var(--white);border-left:0}
+.wordmark{font-family:var(--f-display);font-weight:400;font-size:clamp(40px,7vw,78px);line-height:1;letter-spacing:.01em;color:var(--white);-webkit-text-stroke:3px var(--carbon);paint-order:stroke fill;text-shadow:5px 5px 0 var(--edge);margin:0 0 6px;text-wrap:balance}
+
+.main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;padding-block:12px 24px}
+.col{display:grid;gap:16px;align-content:start;min-width:0}
+
+.console{padding:18px;background:linear-gradient(180deg,#8fa2d3,var(--chrome) 60%);border-top:3px solid rgba(255,255,255,.5);border-bottom:4px solid var(--edge)}
+.bezel{background:var(--edge-soft);padding:14px 14px 10px;border-radius:6px 6px 26px 6px;box-shadow:inset 0 3px 0 rgba(0,0,0,.25)}
+.bezel .top{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--sky);font-size:11px;font-weight:800;letter-spacing:.14em}
+.led{width:8px;height:8px;border-radius:50%;background:#5b1015;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.led.on{background:var(--alert);box-shadow:0 0 8px var(--alert)}
+.screen{position:relative;background:var(--carbon);aspect-ratio:16/9;width:100%;max-width:100%;overflow:hidden;border:3px solid #10121a}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+.osd{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;font-family:var(--f-pixel);font-size:13px;color:var(--ice);z-index:2;pointer-events:none}
+.start{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;z-index:3;background:transparent;border:0;cursor:pointer;color:var(--ice);font-family:var(--f-pixel);font-size:clamp(16px,2.6vw,26px);letter-spacing:.12em}
+.start small{font-size:13px;letter-spacing:.06em;color:var(--sky)}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;flex-wrap:wrap}
+.dpad{display:grid;grid-template-columns:repeat(3,26px);grid-template-rows:repeat(3,26px)}
+.dpad button{background:var(--carbon);border:0;cursor:pointer;color:var(--sky);font-size:11px;box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
+.dpad button:active{background:#000}
+.dpad .c{background:var(--carbon)}
+.ab{display:flex;gap:12px}
+.ab button{width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;background:var(--race);color:var(--white);font-family:var(--f-display);font-size:16px;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 3px 0 #5b1015}
+.ab button:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 1px 0 #5b1015}
+.speaker{width:70px;height:40px;background:radial-gradient(var(--edge) 2px,transparent 2.5px) 0 0/10px 10px;transform:rotate(-24deg);opacity:.8}
+.slot-label{font-family:var(--f-pixel);font-size:13px;color:var(--carbon)}
+
+.shelf{padding:0 0 14px}
+.shelf .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:14px}
+.cart{position:relative;border:0;cursor:pointer;padding:10px 10px 22px;text-align:left;background:#4a4d5c;color:var(--white);
+  clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.18),inset 0 -6px 0 rgba(0,0,0,.25);transition:transform .18s cubic-bezier(.3,1.6,.5,1);min-width:0}
+.cart::after{content:"";position:absolute;left:10px;right:10px;bottom:6px;height:8px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.35) 0 3px,transparent 3px 7px)}
+.cart:hover{transform:translateY(-4px) rotate(-1deg)}
+.cart[aria-pressed="true"]{transform:translateY(-14px);outline:3px solid var(--signal);outline-offset:-3px}
+.cart .sticker{display:block;aspect-ratio:4/3;max-width:100%;border:2px solid rgba(0,0,0,.35);position:relative;overflow:hidden}
+.cart .sticker b{position:absolute;left:6px;right:6px;bottom:4px;font-family:var(--f-display);font-weight:400;font-size:clamp(11px,1.25vw,15px);line-height:1.15;color:var(--white);-webkit-text-stroke:2px var(--carbon);paint-order:stroke fill}
+.cart .sticker i{position:absolute;top:4px;left:6px;font-style:normal;font-family:var(--f-pixel);font-size:11px;color:var(--carbon);background:var(--white);padding:0 4px}
+.cart .meta{display:block;font-family:var(--f-pixel);font-size:11px;margin-top:6px;color:var(--sky);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.readout{background:var(--white);border-bottom:2px solid var(--edge)}
+.readout .body{padding:14px 16px;display:grid;gap:8px}
+.readout h2{font-family:var(--f-display);font-weight:400;font-size:clamp(22px,2.6vw,30px);line-height:1.2;margin:0}
+.readout p{margin:0;max-width:44em}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{background:var(--plat);font-weight:700;font-size:12px;padding:2px 8px;border-radius:2px;box-shadow:inset 0 -1px 0 rgba(0,0,0,.15)}
+.note{font-family:var(--f-pixel);font-size:12px;color:var(--edge)}
+.devlog{background:var(--plat);border-left:4px solid var(--carbon);padding:10px 12px;display:grid;gap:6px}
+.devlog .lbl{color:var(--edge)}
+.devlog ol{margin:0;padding-left:1.4em;display:grid;gap:4px;font-size:14px}
+
+.lib .rows{display:grid;gap:6px;padding:10px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--plat);border-radius:4px;padding:10px 10px 10px 12px;text-decoration:none;cursor:pointer;border:0;text-align:left;width:100%;box-shadow:inset 0 -2px 0 rgba(61,79,151,.25)}
+.row:hover{background:var(--white)}
+.row .ic{width:30px;height:30px;display:grid;place-items:center;font-family:var(--f-pixel);color:var(--white);font-size:13px}
+.row strong{display:block;color:var(--edge);font-size:15px}
+.row small{display:block;font-size:13px;line-height:1.6;color:var(--carbon)}
+
+.info{background:var(--white);border-radius:4px;overflow:hidden;border-bottom:2px solid var(--edge)}
+.info .tab{background:var(--amber);padding:6px 12px;font-weight:800;font-size:12px;letter-spacing:.1em}
+.info .in{padding:12px 14px}
+.info p{margin:0 0 10px}
+.spec{width:100%;border-collapse:collapse;font-size:13px}
+.spec th,.spec td{text-align:left;padding:7px 0;border-top:1px dotted var(--edge-soft);vertical-align:top}
+.spec th{width:5.5em;font-weight:800;color:var(--edge);font-size:12px;letter-spacing:.06em}
+.rail-btns{display:grid;gap:4px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--amber);color:var(--carbon);font-weight:800;font-size:11px;padding:2px 6px;border-radius:2px;letter-spacing:.06em}
+.secret{background:var(--lavender);border-radius:4px;padding:12px 14px;border-bottom:2px solid var(--edge)}
+.secret ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:13px}
+.secret li{display:flex;gap:8px;align-items:center}
+.secret kbd{font-family:var(--f-pixel);background:var(--white);padding:0 6px;border-radius:2px;box-shadow:0 2px 0 var(--edge)}
+.news .rows{display:grid;gap:6px;padding:10px}
+.news .n{display:flex;gap:10px;background:var(--plat);border-radius:4px;padding:8px 10px;font-size:13px}
+.news .n time{font-family:var(--f-pixel);color:var(--edge);flex:none}
+
+footer{margin-top:8px}
+footer .slab{clip-path:polygon(18px 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%,0 18px)}
+footer .wrap{padding-block:22px calc(22px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--sky);font-size:12px}
+footer .badge{margin-left:8px}
+
+#sparks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--carbon);color:var(--amber);font-family:var(--f-pixel);font-size:15px;padding:10px 16px;border:2px solid var(--amber);max-width:calc(100vw - 32px);text-align:center}
+.cmd{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--carbon);color:var(--amber);font-family:var(--f-pixel);font-size:15px;letter-spacing:.3em;padding:8px 6px 8px 12px;transition:opacity .2s}
+.cmd span{opacity:.35}
+html.gold{--chrome:#c9a13a;--chrome-up:#ddb54c;--edge:#7a5512;--edge-soft:#9a7322;--sky:#f3dc95}
+html.gold body{transition:background-color .6s}
+.stamp{position:fixed;left:50%;top:50%;z-index:55;pointer-events:none;transform:translate(-50%,-50%) rotate(-6deg);background:var(--white);border:4px solid var(--carbon);box-shadow:8px 8px 0 var(--edge);padding:16px 26px;text-align:center;max-width:calc(100vw - 32px)}
+.stamp .s2{font-family:var(--f-display);font-size:clamp(34px,7vw,72px);line-height:1;color:var(--white);-webkit-text-stroke:3px var(--carbon);paint-order:stroke fill;text-shadow:4px 4px 0 var(--race);margin:6px 0}
+.stamp .s1,.stamp .s3{font-family:var(--f-pixel);font-size:14px}
+
+@media (max-width:900px){
+  .main{grid-template-columns:1fr}
+  .shelf .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:620px){
+  .nav nav{display:none}
+  .shelf .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .speaker{display:none}
+  #mascot{width:56px;height:56px}
+  .bubble{font-size:13px}
+  .row{grid-template-columns:auto minmax(0,1fr)}
+  .row .arrow{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .blink{animation:none}
+  .cart,.cart:hover{transition:none;transform:none}
+  .cart[aria-pressed="true"]{transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="nav halftone">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="RYO LAB トップへ"><i>R</i><b>RYO LAB</b></a>
+    <nav aria-label="セクション">
+      <a href="#console">PLAY</a>
+      <a href="#library">LIBRARY</a>
+      <a href="#arcade">ARCADE</a>
+      <a href="#about">PROFILE</a>
+      <a href="#news">NEWS</a>
+    </nav>
+    <div class="chips">
+      <a class="btn amber" href="https://github.com/ryouriu159" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn go" href="#contact">リンク</a>
+    </div>
+  </div>
+</header>
+<div class="sub">
+  <div class="wrap">
+    <span>28卒 エンジニア志望</span>
+    <span>山形県鶴岡市</span>
+    <span>情報通信システム系 1年</span>
+    <span class="rec">● 隠しコマンド ×2</span>
+  </div>
+</div>
+
+<div class="mast" id="top">
+  <div class="wrap">
+    <canvas id="mascot" width="16" height="16" aria-hidden="true"></canvas>
+    <div>
+      <div class="bubble">ようこそ！ 永山 諒のラボへ。<br>下のカートリッジを挿すと、作品が起動するよ。</div>
+      <h1 class="wordmark">好奇心で作った、遊べる作品集。</h1>
+    </div>
+  </div>
+</div>
+
+<main class="wrap main">
+  <div class="col">
+    <section class="console chamfer" id="console" aria-label="作品プレイヤー">
+      <div class="bezel">
+        <div class="top"><span class="led" id="led"></span>POWER<span style="margin-left:auto">RYO-SYSTEM ／ DOT MATRIX WITH CURIOSITY</span></div>
+        <div class="screen" id="screen">
+          <canvas id="scr" width="320" height="180"></canvas>
+          <div class="osd"><span id="osdL">INSERT CARTRIDGE</span><span id="osdR"></span></div>
+          <button class="start" id="startBtn" type="button"><span class="blink">▶ PRESS START</span><small>押すと Chess AI から起動</small></button>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="dpad" aria-label="作品切り替え">
+          <span></span><button type="button" data-step="-1" aria-label="前の作品">▲</button><span></span>
+          <button type="button" data-step="-1" aria-label="前の作品">◀</button><span class="c"></span><button type="button" data-step="1" aria-label="次の作品">▶</button>
+          <span></span><button type="button" data-step="1" aria-label="次の作品">▼</button><span></span>
+        </div>
+        <div class="slot-label" id="slotLabel">SLOT: EMPTY</div>
+        <div class="speaker" aria-hidden="true"></div>
+        <div class="ab">
+          <button type="button" id="bBtn" aria-label="Bボタン：作品を抜く">B</button>
+          <button type="button" id="aBtn" aria-label="Aボタン：起動">A</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="plate shelf" aria-labelledby="shelf-title">
+      <div class="bar" id="shelf-title">CARTRIDGE SHELF — 挿したい作品をクリック</div>
+      <div class="grid" id="shelf"></div>
+    </section>
+
+    <section class="readout" aria-live="polite">
+      <div class="bar">NOW PLAYING</div>
+      <div class="body" id="readout">
+        <h2>まだ何も挿さっていません</h2>
+        <p>カートリッジを選ぶか、▶ PRESS START を押してね。画面に映るのは作品のイメージ映像で、下に本物の説明が出ます。</p>
+      </div>
+    </section>
+
+    <section class="plate lib" id="library" aria-labelledby="lib-title">
+      <div class="bar" id="lib-title">GAME LIBRARY — 全6タイトル</div>
+      <div class="rows" id="rows"></div>
+    </section>
+
+    <section class="plate lib" id="arcade" aria-labelledby="arcade-title">
+      <div class="bar" id="arcade-title">ARCADE — ブラウザでそのまま遊べる</div>
+      <div class="rows">
+        <a class="row" href="games/mondblitz.html"><span class="ic" style="background:#2a2140">MB</span><span><strong>MONDBLITZ</strong><small>pixelfx を使った2Dアクション。生成AIを活用して制作。</small></span><span class="arrow">▶</span></a>
+        <a class="row" href="games/planet-forge.html"><span class="ic" style="background:#e2702a">PF</span><span><strong>PLANET FORGE</strong><small>Three.js の3D惑星開拓オートメーション。AIエージェントに仕様を渡して作らせた作品。</small></span><span class="arrow">▶</span></a>
+        <a class="row" href="games/ashen-anvil.html"><span class="ic" style="background:#8a4a24">灰</span><span><strong>灰鉄の鍛冶屋</strong><small>武器を作って売り、戦って素材を集める鍛冶屋ゲーム。生成AIを活用して制作。</small></span><span class="arrow">▶</span></a>
+        <a class="row" href="games/chess3d.html"><span class="ic" style="background:#c9a24d;color:#21242e">♞</span><span><strong>3D Chess</strong><small>ブラウザで遊べる3Dチェス。生成AIを活用して制作。</small></span><span class="arrow">▶</span></a>
+        <a class="row" href="games/delve.html"><span class="ic" style="background:#0d9488">DV</span><span><strong>DELVE 深層迷宮</strong><small>ダンジョン探索ゲーム。生成AIを活用して制作。</small></span><span class="arrow">▶</span></a>
+        <a class="row" href="games/neon-typer.html"><span class="ic" style="background:#06040f;color:#00f0ff">06</span><span><strong>NEON//TYPER（ブラウザ版）</strong><small>JavaFX版のローマ字判定をJavaScriptに移植した60秒版。</small></span><span class="arrow">▶</span></a>
+      </div>
+    </section>
+  </div>
+
+  <aside class="col" id="about" aria-label="プロフィール">
+    <div class="info">
+      <div class="tab">WHAT IS — RYO?</div>
+      <div class="in">
+        <p>鶴岡生まれのエンジニア志望。気になったものは、とりあえず作って動かしてみる派。最近はAIと組んで作るのが中心だけど、1から書く力も積み直し中。</p>
+        <table class="spec">
+          <tr><th>NAME</th><td>永山 諒</td></tr>
+          <tr><th>SCHOOL</th><td>山形県立産業技術短期大学校 庄内校<br>情報通信システム系 1年</td></tr>
+          <tr><th>FROM</th><td>鶴岡工業高等学校 情報通信科</td></tr>
+          <tr><th>LICENSE</th><td>情報技術検定 2級<br>計算技術検定 2級</td></tr>
+          <tr><th>CLASS</th><td>2028年春 卒業予定（28卒）</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="rail-btns" id="contact">
+      <a class="btn dark" href="https://github.com/ryouriu159" target="_blank" rel="noopener">⌘ GitHub（ryouriu159）</a>
+      <a class="btn dark" href="https://github.com/s26naga" target="_blank" rel="noopener">⌘ GitHub（s26naga）</a>
+      <a class="btn dark" href="#console">▶ 作品で遊ぶ</a>
+    </div>
+
+    <div class="secret">
+      <div class="lbl">SECRET CODES</div>
+      <ul>
+        <li><kbd>?????</kbd> 5文字。ヒントは Cartridge 03</li>
+        <li><kbd>↑↑↓↓←→←→BA</kbd> あの有名なやつ</li>
+      </ul>
+      <p class="note" style="margin:8px 0 0">スマホは「28卒」を5回タップ／ロゴを長押し</p>
+    </div>
+
+    <section class="plate news" id="news" aria-labelledby="news-title">
+      <div class="bar" id="news-title">OFFICIAL NEWS</div>
+      <div class="rows">
+        <div class="n"><time>2026.11</time><span>この作品集を GitHub Pages で公開</span></div>
+        <div class="n"><time>2026.10</time><span>NEW！ カートリッジ06「NEON//TYPER」を追加。画面の中で遊べます</span></div>
+        <div class="n"><time>2026.10</time><span>この作品集を制作。カートリッジ5本でスタート</span></div>
+        <div class="n"><time>UPDATE</time><span>TalkRank は v4 以降も作り直し中</span></div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<footer class="halftone slab">
+  <div class="wrap">
+    <span>© 2026 永山 諒 ／ RYO LAB</span>
+    <span>画面の映像はイメージです<span class="badge">HANDMADE</span></span>
+  </div>
+</footer>
+
+<script>
+const GAMES=[
+  {id:"chess",no:"01",title:"CHESS AI",jp:"チェスAI",color:"var(--plat)",ink:"#21242e",
+   head:"ブラウザの中で、Stockfishに考えさせる。",
+   text:"世界トップクラスのチェスエンジンStockfishをWebAssemblyでブラウザに載せ、JavaScript／TypeScriptで対局と解析の画面を作っています。高校ではチームでLLMにチェスを作らせて、仮説と検証を繰り返しました。そこで詰まった経験が出発点です。",
+   tags:["Stockfish","WebAssembly","TypeScript"],meta:"ENGINE"},
+  {id:"talk",no:"02",title:"TALKRANK",jp:"会話採点ゲーム",color:"var(--lavender)",ink:"#21242e",
+   head:"AIと話して、別のAIに採点される。",
+   text:"React と Claude API で作った会話スコアリングゲーム。ロールプレイ相手との会話を、審査役のAIが評価します。複数のゲームモード、毎日のお題（Daily Challenge）、相手の機嫌を表すムードメーター、面接練習モード。v1からv4以上まで設計を作り直してきた代表作です。",
+   tags:["React","Claude API","v1 → v4+"],meta:"TALK"},
+  {id:"drift",no:"03",title:"SHONAI DRIFT",jp:"3Dレース",color:"var(--race)",ink:"#ffffff",
+   head:"HTMLファイル1枚で走る、3Dドリフト。",
+   text:"Three.js で作ったブラウザのレースゲーム。HTML1ファイルで完結し、画面分割のローカル対戦、Jungle Ruins と Neon Circuit を含む複数コース、ブーストパッド、車種ごとの性格、タイムボーナス制のスコアを入れています。",
+   tags:["Three.js","単一HTML","2人対戦"],meta:"RACING"},
+  {id:"kabu",no:"04",title:"KABU-SCOPE",jp:"株式分析",color:"var(--teal)",ink:"#ffffff",
+   head:"銘柄を調べて、AIに読ませる。",
+   text:"Claude API のWeb検索を使って銘柄の最新情報を集め、分析する React アプリです。",
+   tags:["React","Claude API","Web検索"],meta:"FINANCE"},
+  {id:"juke",no:"05",title:"WEATHER JUKEBOX",jp:"天気で選曲",color:"var(--ice)",ink:"#21242e",
+   head:"今日の天気で、曲が決まる。",
+   text:"授業で配られたGASのサンプル（iTunes API × YouTube検索URL × QRコード）を大きく作り変え、天気に合わせて選曲するWebアプリにして公開しました。",
+   tags:["Google Apps Script","iTunes API","QR"],meta:"MUSIC"},
+  {id:"neon",no:"06",title:"NEON//TYPER",jp:"タイピング",color:"#06040f",ink:"#00f0ff",
+   head:"打つたびに、光って、弾けて、鳴る。",
+   text:"JavaFX で作ったサイバーパンク系タイピングゲーム。日本語（ローマ字）と英単語の2モード、EASY／NORMAL／HARD の3難易度で60秒勝負。ローマ字は shi/si/ci、tsu/tu、n/nn/xn、「っ」の重ね打ちなど、複数の打ち方を受け付ける判定を自作しました。コンボ10・25・50・100でテーマ色と背景が変わり、効果音はすべてプログラムで合成。ゲームロジック（core）と画面・演出（ui）を分けて、ロジックはJUnitで14件テストしています（単語リストの全単語が打ち切れるかまで確認）。",
+   tags:["Java 17","JavaFX 21","JUnit 5","Maven","GitHub Copilot"],meta:"TYPING",
+   log:["最初は2人で作る想定。ロジック（core）と画面（ui）の境目を決めて、同時に作業してもぶつからない構成にした。","結果的にメンバーは1人に。両方とも自分で作り切った。","AIはあえて性能控えめの GitHub Copilot（VS Code）を使用。任せきれない分、自分で考える場面を増やした。","一番苦労したのはローマ字判定。最終的に、入力途中の「n」を保留して次の文字で確定させる仕組みと、「っ」は次の子音を重ねる候補を作る仕組みで、複数の打ち方を受け付けられるようになった。","直したところが壊れないように、打ち方のパターンをJUnitのテストにして確認できるようにした。"],
+   note:"この画面では、ローマ字判定をJavaScriptに移植した30秒版が遊べます。PCならキーボードで（IMEはオフに）。放っておくとデモで自動プレイします。"}
+];
+const $=s=>document.querySelector(s);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+const shelf=$("#shelf"), rows=$("#rows");
+GAMES.forEach((g,i)=>{
+  const b=document.createElement("button");
+  b.className="cart"; b.type="button"; b.id="cart-"+g.id; b.setAttribute("aria-pressed","false");
+  b.innerHTML=`<span class="sticker" style="background:${g.color}"><i>${g.no}</i><b>${g.title}</b></span><span class="meta">${g.meta} ／ ${g.jp}</span>`;
+  b.addEventListener("click",()=>insert(i));
+  shelf.appendChild(b);
+  const r=document.createElement("button");
+  r.className="row"; r.type="button";
+  r.innerHTML=`<span class="ic" style="background:${g.color};color:${g.ink}">${g.no}</span><span><strong>${g.title}<span style="font-weight:400;color:var(--carbon)">　${g.jp}</span></strong><small>${g.head} ${g.text}</small></span><span class="arrow">▶</span>`;
+  r.addEventListener("click",()=>{insert(i); $("#console").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});});
+  rows.appendChild(r);
+});
+
+const cv=$("#scr"), x=cv.getContext("2d"); x.imageSmoothingEnabled=false;
+const W=320,H=180;
+let cur=-1, t0=0, raf=0, bootUntil=0;
+const C={bg:"#21242e",ice:"#c0d5e6",sky:"#9fbee7",amber:"#ecab37",sig:"#f68d1f",red:"#e60012",lav:"#acace7",teal:"#206479",race:"#a7282b",plat:"#dedede",dim:"#3a3f52"};
+function px(t,xx,yy,c,size){x.fillStyle=c||C.ice;x.font=`${size||10}px DotGothic16, monospace`;x.textBaseline="top";x.fillText(t,xx,yy);}
+function clear(){x.fillStyle=C.bg;x.fillRect(0,0,W,H);}
+
+function idle(t){
+  clear();
+  for(let i=0;i<40;i++){const sx=(i*73)%W, sy=(i*41+Math.floor(t/90))%H; x.fillStyle=i%5?C.dim:C.sky; x.fillRect(sx,sy,1,1);}
+  px("RYO-SYSTEM",112,46,C.amber,16);
+}
+function boot(t,g){
+  clear();
+  const p=Math.min(1,t/900);
+  px("LOADING",120,64,C.ice,14);
+  px(g.title,160-g.title.length*4,84,C.amber,14);
+  x.fillStyle=C.dim; x.fillRect(80,110,160,8);
+  x.fillStyle=C.sig; x.fillRect(80,110,Math.floor(160*p/8)*8,8);
+}
+const demos={
+  chess(t){
+    clear();
+    const s=18, ox=24, oy=18;
+    for(let r=0;r<8;r++)for(let f=0;f<8;f++){x.fillStyle=(r+f)%2?C.dim:"#4e5670";x.fillRect(ox+f*s,oy+r*s,s,s);}
+    const ph=Math.floor(t/1400)%3;
+    const pawnRow=(f,row,c)=>{x.fillStyle=c;x.fillRect(ox+f*s+6,oy+row*s+5,6,9);x.fillRect(ox+f*s+4,oy+row*s+12,10,3);};
+    const piece=(f,row,c)=>{x.fillStyle=c;x.fillRect(ox+f*s+4,oy+row*s+4,10,11);x.fillStyle=C.bg;x.fillRect(ox+f*s+7,oy+row*s+6,4,3);};
+    for(let f=0;f<8;f++){piece(f,0,C.plat);piece(f,7,C.ice); if(!(f===4&&ph>=2))pawnRow(f,1,C.plat); if(!(f===4&&ph>=1))pawnRow(f,6,C.ice);}
+    if(ph>=1){pawnRow(4,4,C.ice); x.strokeStyle=C.amber; x.lineWidth=2; x.strokeRect(ox+4*s+1,oy+6*s+1,s-2,s-2); x.strokeRect(ox+4*s+1,oy+4*s+1,s-2,s-2);}
+    if(ph>=2){pawnRow(4,3,C.plat);}
+    x.fillStyle=C.dim;x.fillRect(184,18,10,144); const ev=ph===1?.58:.5; x.fillStyle=C.ice;x.fillRect(184,18+144*(1-ev),10,144*ev);
+    px("STOCKFISH",204,22,C.amber,12);
+    px(ph===0?"思考中…":ph===1?"1. e4":"1... e5",204,44,C.ice,12);
+    px("depth "+(12+Math.floor(t/200)%10),204,64,C.sky,10);
+    px("WASM",204,140,C.sig,12);
+  },
+  talk(t){
+    clear();
+    const lines=[["AI","自己紹介をどうぞ。",C.lav],["YOU","庄内でゲームを作ってます！",C.ice],["AI","どんなゲーム？",C.lav],["YOU","ドリフトするレースです。",C.ice]];
+    const n=Math.min(lines.length,Math.floor(t/900)+1);
+    for(let i=0;i<n;i++){const [who,msg,c]=lines[i]; const y=12+i*30, left=who==="AI"; const w=msg.length*10+16;
+      x.fillStyle=c; x.fillRect(left?12:W-20-w-60,y,w,20); px(msg,(left?20:W-12-w-60),y+5,C.bg,10); px(who,left?w+18:W-74,y+5,C.sky,10);}
+    x.fillStyle="#15171f";x.fillRect(236,12,72,126); px("JUDGE",250,18,C.amber,12);
+    const m=(Math.sin(t/600)+1)/2; px("MOOD",246,46,C.sky,10); x.fillStyle=C.dim;x.fillRect(246,60,52,6); x.fillStyle=C.sig;x.fillRect(246,60,8+44*m,6);
+    px("採点中",248,80,C.ice,10); for(let i=0;i<3;i++){x.fillStyle=(Math.floor(t/300)%3)===i?C.amber:C.dim;x.fillRect(250+i*14,100,8,8);}
+    px("※ イメージ映像",12,158,C.sky,10);
+  },
+  drift(t){
+    clear();
+    const cx=160,cy=92,rx=118,ry=58;
+    x.fillStyle="#2c3142"; x.beginPath(); x.ellipse(cx,cy,rx+14,ry+14,0,0,Math.PI*2); x.fill();
+    x.fillStyle=C.bg; x.beginPath(); x.ellipse(cx,cy,rx-14,ry-14,0,0,Math.PI*2); x.fill();
+    for(let a=0;a<Math.PI*2;a+=.18){x.fillStyle=C.dim;x.fillRect(cx+Math.cos(a)*rx-1,cy+Math.sin(a)*ry-1,2,2);}
+    x.fillStyle=C.amber; for(let i=0;i<3;i++) x.fillRect(cx-4+i*6,cy-ry-4,3,8);
+    const a=t/700, carX=cx+Math.cos(a)*rx, carY=cy+Math.sin(a)*ry;
+    const dir=Math.atan2(Math.cos(a)*ry,-Math.sin(a)*rx);
+    x.fillStyle="#555b70"; for(let k=1;k<26;k++){const b=a-k*.035; const sx=cx+Math.cos(b)*rx, sy=cy+Math.sin(b)*ry; x.fillRect(sx-1,sy-1,2,2);}
+    x.save(); x.translate(carX,carY); x.rotate(dir+.55); x.fillStyle=C.race; x.fillRect(-9,-5,18,10); x.fillStyle=C.ice; x.fillRect(2,-3,4,6); x.fillStyle="#000"; x.fillRect(-7,-7,5,2);x.fillRect(-7,5,5,2);x.fillRect(3,-7,5,2);x.fillRect(3,5,5,2); x.restore();
+    px("LAP "+(1+Math.floor(a/(Math.PI*2))%3)+"/3",12,10,C.ice,12);
+    px("DRIFT BONUS +"+(Math.floor(t/100)%90+10),194,10,C.amber,12);
+    px("NEON CIRCUIT",120,86,C.lav,10);
+  },
+  kabu(t){
+    clear();
+    x.strokeStyle=C.dim; for(let i=0;i<5;i++){x.beginPath();x.moveTo(20,30+i*28);x.lineTo(300,30+i*28);x.stroke();}
+    const n=Math.min(56,Math.floor(t/50)); let v=90, s=7;
+    x.fillStyle=C.ice;
+    for(let i=0;i<n;i++){ s=(s*16807)%2147483647; v+=((s%200)/100-1)*6; v=Math.max(34,Math.min(146,v)); x.fillRect(20+i*5,v,4,3);}
+    px("SEARCH ▶ 最新ニュースを収集",20,8,C.amber,10);
+    px("AI MEMO：材料を整理中…",20,160,C.sky,10);
+    px("※ サンプル波形",226,160,C.sky,10);
+  },
+  juke(t){
+    clear();
+    const ph=Math.floor(t/1800)%3;
+    if(ph===0){x.fillStyle=C.amber;x.fillRect(48,48,32,32); for(let i=0;i<8;i++){const a=i*Math.PI/4+t/800; x.fillRect(64+Math.cos(a)*30-2,64+Math.sin(a)*30-2,4,4);} px("SUNNY",42,96,C.amber,12);}
+    else if(ph===1){x.fillStyle=C.plat;x.fillRect(36,52,56,22);x.fillRect(48,42,30,14); x.fillStyle=C.sky; for(let i=0;i<6;i++) x.fillRect(42+i*9,82+((t/12+i*7)%30),2,6); px("RAINY",42,118,C.sky,12);}
+    else {x.fillStyle=C.plat;x.fillRect(40,50,48,24);x.fillRect(52,40,26,14); x.fillStyle=C.ice; for(let i=0;i<8;i++) x.fillRect(40+((i*13+t/40)%60),80+((i*17+t/20)%40),2,2); px("SNOWY",42,124,C.ice,12);}
+    for(let i=0;i<4;i++){const nx=150+i*36, ny=60+Math.sin(t/250+i)*12; x.fillStyle=[C.lav,C.sig,C.ice,C.amber][i]; x.fillRect(nx,ny,8,6); x.fillRect(nx+6,ny-18,2,18);}
+    px("NOW PLAYING ▶ 天気で選んだ1曲",140,110,C.ice,10);
+    for(let i=0;i<7;i++)for(let j=0;j<7;j++){ if(((i*7+j)*2654435761>>>3)%3===0||i%6===0&&j%6===0) {x.fillStyle=C.plat;x.fillRect(262+i*5,128+j*5,5,5);} }
+    px("※ イメージ映像",140,160,C.sky,10);
+  }
+};
+const RT={}; const put=(k,...r)=>{RT[k]=r;};
+put("あ","a");put("い","i","yi");put("う","u","wu","whu");put("え","e");put("お","o");
+put("か","ka","ca");put("き","ki");put("く","ku","cu","qu");put("け","ke");put("こ","ko","co");
+put("さ","sa");put("し","shi","si","ci");put("す","su");put("せ","se","ce");put("そ","so");
+put("た","ta");put("ち","chi","ti");put("つ","tsu","tu");put("て","te");put("と","to");
+put("な","na");put("に","ni");put("ぬ","nu");put("ね","ne");put("の","no");
+put("は","ha");put("ひ","hi");put("ふ","fu","hu");put("へ","he");put("ほ","ho");
+put("ま","ma");put("み","mi");put("む","mu");put("め","me");put("も","mo");
+put("や","ya");put("ゆ","yu");put("よ","yo");
+put("ら","ra");put("り","ri");put("る","ru");put("れ","re");put("ろ","ro");
+put("わ","wa");put("を","wo");
+put("が","ga");put("ぎ","gi");put("ぐ","gu");put("げ","ge");put("ご","go");
+put("ざ","za");put("じ","ji","zi");put("ず","zu");put("ぜ","ze");put("ぞ","zo");
+put("だ","da");put("ぢ","di");put("づ","du");put("で","de");put("ど","do");
+put("ば","ba");put("び","bi");put("ぶ","bu");put("べ","be");put("ぼ","bo");
+put("ぱ","pa");put("ぴ","pi");put("ぷ","pu");put("ぺ","pe");put("ぽ","po");put("ゔ","vu");
+put("ぁ","xa","la");put("ぃ","xi","li");put("ぅ","xu","lu");put("ぇ","xe","le");put("ぉ","xo","lo");
+put("ゃ","xya","lya");put("ゅ","xyu","lyu");put("ょ","xyo","lyo");put("ゎ","xwa","lwa");
+put("ー","-");put("、",",");put("。",".");put("！","!");put("？","?");
+put("きゃ","kya");put("きぃ","kyi");put("きゅ","kyu");put("きぇ","kye");put("きょ","kyo");
+put("しゃ","sha","sya");put("しゅ","shu","syu");put("しぇ","she","sye");put("しょ","sho","syo");
+put("ちゃ","cha","tya","cya");put("ちゅ","chu","tyu","cyu");put("ちぇ","che","tye","cye");put("ちょ","cho","tyo","cyo");
+put("にゃ","nya");put("にゅ","nyu");put("にょ","nyo");put("ひゃ","hya");put("ひゅ","hyu");put("ひょ","hyo");
+put("みゃ","mya");put("みゅ","myu");put("みょ","myo");put("りゃ","rya");put("りゅ","ryu");put("りょ","ryo");
+put("ぎゃ","gya");put("ぎゅ","gyu");put("ぎょ","gyo");
+put("じゃ","ja","jya","zya");put("じゅ","ju","jyu","zyu");put("じぇ","je","jye","zye");put("じょ","jo","jyo","zyo");
+put("ぢゃ","dya");put("ぢゅ","dyu");put("ぢょ","dyo");put("びゃ","bya");put("びゅ","byu");put("びょ","byo");
+put("ぴゃ","pya");put("ぴゅ","pyu");put("ぴょ","pyo");
+put("ふぁ","fa");put("ふぃ","fi");put("ふぇ","fe");put("ふぉ","fo");put("ふゅ","fyu");
+put("てぃ","thi");put("でぃ","dhi");put("でゅ","dhu");put("とぅ","twu");put("どぅ","dwu");
+put("うぃ","wi");put("うぇ","we");put("うぉ","who");
+put("ゔぁ","va");put("ゔぃ","vi");put("ゔぇ","ve");put("ゔぉ","vo");put("つぁ","tsa");
+const toHira=s=>[...s].map(c=>{const n=c.charCodeAt(0);return n>=0x30A1&&n<=0x30F6?String.fromCharCode(n-0x60):c;}).join("");
+class Judge{
+  constructor(reading){this.k=toHira(reading);this.pos=0;this.buf="";this.typed="";}
+  done(){return this.pos>=this.k.length;}
+  cands(p){
+    const L=[],k=this.k; if(p>=k.length) return L; const ch=k[p];
+    if(ch==="ん"){ if(this.singleN(p+1)) L.push(["n",1]); L.push(["nn",1],["xn",1]); return L; }
+    if(ch==="っ"){ for(const n of this.cands(p+1)){const f=n[0][0]; if(f>="a"&&f<="z"&&!"aiueon".includes(f)) L.push([f+n[0],1+n[1]]);} for(const r of ["xtu","ltu","xtsu","ltsu"]) L.push([r,1]); return L; }
+    if(p+1<k.length){const two=RT[k.substr(p,2)]; if(two) for(const r of two) L.push([r,2]);}
+    const one=RT[ch]; if(one) for(const r of one) L.push([r,1]); else L.push([ch.toLowerCase(),1]);
+    return L;
+  }
+  singleN(n){ if(n>=this.k.length) return false; for(const c of this.cands(n)) if("aiueoyn".includes(c[0][0])) return false; return true; }
+  input(c){
+    if(this.done()) return "COMPLETE"; c=c.toLowerCase();
+    const cs=this.cands(this.pos), m=cs.filter(x=>x[0].startsWith(this.buf+c));
+    if(m.length){ this.accept(c,m); return this.done()?"COMPLETE":"CORRECT"; }
+    const pend=this.buf?cs.find(x=>x[0]===this.buf):null;
+    if(pend){ const af=this.cands(this.pos+pend[1]).filter(x=>x[0].startsWith(c)); if(af.length){ this.commit(pend); this.accept(c,af); return this.done()?"COMPLETE":"CORRECT"; } }
+    return "MISS";
+  }
+  accept(c,m){ this.buf+=c; this.typed+=c; const s=this.buf, d=m.find(x=>x[0]===s), longer=m.some(x=>x[0].length>s.length); if(d&&!longer) this.commit(d); }
+  commit(c){ this.pos+=c[1]; this.buf=""; }
+  remaining(){
+    let s="",p=this.pos; const b=this.buf;
+    if(p<this.k.length){ const cur=this.cands(p).filter(x=>x[0].startsWith(b)); const c=cur.length?cur[0]:this.cands(p)[0]; s+=c[0].slice(Math.min(b.length,c[0].length)); p+=c[1]; }
+    while(p<this.k.length){ const d=this.cands(p)[0]; s+=d[0]; p+=d[1]; }
+    return s;
+  }
+}
+const NWORDS=[["寿司","すし"],["電脳","でんのう"],["東京","とうきょう"],["忍者","にんじゃ"],["花火","はなび"],["月夜","つきよ"],["疾風","しっぷう"],["衝撃","しょうげき"],["覚醒","かくせい"],["ロボット","ロボット"],["電流","でんりゅう"],["秘密基地","ひみつきち"],["未来都市","みらいとし"],["電光石火","でんこうせっか"],["キーボード","キーボード"],["デバッグ作業","デバッグさぎょう"],["チーム開発","チームかいはつ"],["一撃必殺","いちげきひっさつ"],["フルコンボ","フルコンボ"],["コードを書く","コードをかく"]];
+const NC={bg:"#06040f",cyan:"#00f0ff",mag:"#ff2bd6",green:"#3dffb0",gold:"#ffc400",red:"#ff3355",dim:"#5a6080",text:"#eef6ff"};
+const NT={
+  ROUND:30,
+  reset(){ Object.assign(this,{st:"ready",bot:false,t0:0,readyAt:performance.now(),score:0,combo:0,max:0,ok:0,miss:0,mw:0,wStart:0,wKeys:0,cx:160,jText:"",jAt:0,shake:0,flash:0,parts:[],lastBot:0,res:null}); this.next(); },
+  next(){ const w=NWORDS[Math.floor(Math.random()*NWORDS.length)]; this.word=w; this.j=new Judge(w[1]); this.wStart=0; this.wKeys=0; this.mw=0; },
+  start(bot){ this.reset(); this.st="play"; this.bot=bot; this.t0=performance.now(); },
+  mult(){ return this.combo>=50?5:this.combo>=25?3:this.combo>=10?2:1; },
+  level(){ return [10,25,50,100].filter(m=>this.combo>=m).length; },
+  color(now){ return [NC.cyan,NC.green,NC.mag,NC.gold][this.level()]||`hsl(${(now/6)%360},100%,60%)`; },
+  key(c,now){
+    if(this.st!=="play") return;
+    if(!this.wStart) this.wStart=now;
+    const r=this.j.input(c);
+    if(r==="MISS"){ this.combo=0; this.miss++; this.mw++; this.shake=6; this.flash=1; return; }
+    this.combo++; this.ok++; this.wKeys++; this.max=Math.max(this.max,this.combo);
+    this.score+=Math.round(10*this.mult()*1.5);
+    for(let i=0;i<8;i++){const a=Math.random()*Math.PI*2,s=1+Math.random()*2.5; this.parts.push({x:this.cx,y:122,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,l:16,c:this.color(now)});}
+    if(r==="COMPLETE"){
+      const sec=(now-this.wStart)/1000, kps=this.wKeys<=1?99:(this.wKeys-1)/Math.max(sec,.05);
+      const J=this.mw===0&&kps>=3.5?["PERFECT!",30]:this.mw===0?["GREAT!",20]:this.mw<=2?["GOOD",10]:["CLEAR",5];
+      this.score+=Math.round(this.wKeys*J[1]*this.mult()*1.5); this.jText=J[0]; this.jAt=now; this.next();
+    }
+  },
+  finish(now){
+    const sec=this.ROUND, wpm=(this.ok/5)/(sec/60), acc=this.ok+this.miss?this.ok*100/(this.ok+this.miss):0;
+    const rank=wpm>=55&&acc>=95?"S":wpm>=40&&acc>=90?"A":wpm>=25&&acc>=80?"B":"C";
+    this.res={wpm,acc,rank}; this.st="result"; this.resAt=now;
+  }
+};
+NT.reset();
+demos.neon=function(){
+  const now=performance.now(), N=NT;
+  if(N.st==="ready"&&now-N.readyAt>2200&&!reduce) N.start(true);
+  if(N.st==="result"&&N.bot&&now-N.resAt>4000) N.start(true);
+  if(N.st==="play"){
+    if(N.bot&&now-N.lastBot>130){ N.lastBot=now; const r=N.j.remaining(); if(r) N.key(r[0],now); }
+    if(now-N.t0>=N.ROUND*1000) N.finish(now);
+  }
+  const col=N.color(now);
+  x.save();
+  if(N.shake>0){ x.translate((Math.random()-.5)*N.shake,(Math.random()-.5)*N.shake); N.shake*=.8; if(N.shake<.5) N.shake=0; }
+  x.fillStyle=NC.bg; x.fillRect(-8,-8,W+16,H+16);
+  x.globalAlpha=.55; x.strokeStyle=col; x.lineWidth=1;
+  const speed=1+N.level()*.6, off=(now/40*speed)%20;
+  for(let i=0;i<10;i++){ const y=96+Math.pow((i*20+off)/200,1.8)*90; x.beginPath(); x.moveTo(0,y); x.lineTo(W,y); x.stroke(); }
+  for(let i=-8;i<=8;i++){ x.beginPath(); x.moveTo(W/2+i*6,96); x.lineTo(W/2+i*48,H); x.stroke(); }
+  x.globalAlpha=1;
+  const glow=(t,xx,yy,c,size,align)=>{ x.font=`${size}px DotGothic16, monospace`; x.textAlign=align||"center"; x.textBaseline="middle"; x.fillStyle=c; x.globalAlpha=.35; x.fillText(t,xx+1,yy+1); x.fillText(t,xx-1,yy-1); x.globalAlpha=1; x.fillText(t,xx,yy); };
+  if(N.st==="ready"){
+    glow("NEON//TYPER",W/2,64,NC.cyan,26); glow("キーを打つか Enter で開始",W/2,104,NC.text,12);
+    glow(reduce?"PC のキーボードで遊べます":"放っておくとデモ再生",W/2,124,NC.dim,10);
+  } else if(N.st==="play"||N.st==="result"&&!N.res){
+    const left=Math.max(0,N.ROUND-(now-N.t0)/1000);
+    glow("SCORE "+N.score,14,28,NC.text,11,"left"); glow((N.bot?"DEMO  ":"")+"TIME "+Math.ceil(left),W-14,28,left<=10?NC.red:NC.text,11,"right");
+    x.fillStyle="#1a1830"; x.fillRect(14,38,W-28,3); x.fillStyle=left<=10?NC.red:col; x.fillRect(14,38,(W-28)*left/N.ROUND,3);
+    if(N.jText&&now-N.jAt<700){ const k=1+(1-(now-N.jAt)/700)*.4; glow(N.jText,W/2,56,N.jText==="PERFECT!"?NC.gold:col,Math.round(14*k)); }
+    glow(N.word[0],W/2,82,NC.text,22);
+    glow(N.word[1],W/2,103,NC.dim,10);
+    const typed=N.j.typed, rest=N.j.remaining(); x.font="12px DotGothic16, monospace"; x.textBaseline="middle"; x.textAlign="left";
+    const tw=x.measureText(typed).width, rw=x.measureText(rest).width, sx=W/2-(tw+rw)/2;
+    x.fillStyle=col; x.fillText(typed,sx,122); x.fillStyle=NC.dim; x.fillText(rest,sx+tw,122); N.cx=sx+tw;
+    if(N.combo>0) glow(N.combo+" COMBO"+(N.mult()>1?"  ×"+N.mult():""),W/2,152,col,N.level()>=2?16:13);
+  } else {
+    const r=N.res;
+    glow(N.bot?"DEMO RESULT":"RESULT",W/2,30,NC.dim,11);
+    glow(r.rank,74,94,r.rank==="S"?NC.gold:col,64);
+    glow("SCORE  "+N.score,200,62,NC.text,13); glow("WPM  "+r.wpm.toFixed(1),200,84,NC.text,13);
+    glow("ACC  "+r.acc.toFixed(1)+"%",200,106,NC.text,13); glow("MAX COMBO  "+N.max,200,128,NC.text,13);
+    glow(N.bot?"キーを打つとあなたの番":"Enter でもう一度",W/2,160,NC.cyan,11);
+  }
+  N.parts=N.parts.filter(p=>p.l>0); for(const p of N.parts){ p.x+=p.vx; p.y+=p.vy; p.vy+=.12; p.l--; x.fillStyle=p.c; x.fillRect(Math.round(p.x),Math.round(p.y),2,2); }
+  if(N.flash>0){ x.fillStyle=`rgba(255,51,85,${N.flash*.35})`; x.fillRect(0,0,W,H); N.flash=Math.max(0,N.flash-.08); }
+  x.restore(); x.textAlign="left"; x.textBaseline="top";
+};
+addEventListener("keydown",e=>{
+  if(!window.__neonActive||e.metaKey||e.ctrlKey||e.altKey) return;
+  const tg=e.target; if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+  const now=performance.now(), k=e.key;
+  if(performance.now()<bootUntil) return;
+  if(k==="Enter"){ if(NT.st!=="play"||NT.bot){ NT.start(false); e.preventDefault(); } render(); return; }
+  if(k.length!==1||!/[a-zA-Z\-,.!?]/.test(k)) return;
+  if(NT.st!=="play"||NT.bot) NT.start(false);
+  NT.key(k,now); render();
+});
+
+function loop(now){
+  if(cur<0){ idle(now); }
+  else{
+    const g=GAMES[cur];
+    if(now<bootUntil) boot(now-(bootUntil-900),g); else demos[g.id](now-bootUntil);
+  }
+  raf=reduce?0:requestAnimationFrame(loop);
+}
+function render(){ if(reduce){ loop(performance.now()+(cur<0?0:2000)); } }
+
+function insert(i){
+  cur=(i+GAMES.length)%GAMES.length;
+  const g=GAMES[cur];
+  window.__neonActive=g.id==="neon"; if(g.id==="neon") NT.reset();
+  document.querySelectorAll(".cart").forEach((c,k)=>c.setAttribute("aria-pressed",String(k===cur)));
+  $("#startBtn").hidden=true;
+  $("#led").classList.add("on");
+  $("#osdL").textContent="CARTRIDGE "+g.no;
+  $("#osdR").textContent=g.title;
+  $("#slotLabel").textContent="SLOT: "+g.title;
+  bootUntil=performance.now()+(reduce?0:900);
+  $("#readout").innerHTML=`<div class="lbl" style="color:var(--edge)">CARTRIDGE ${g.no} ／ ${g.jp}</div><h2>${g.title}</h2><p><b>${g.head}</b></p><p>${g.text}</p><div class="tags">${g.tags.map(s=>`<span>${s}</span>`).join("")}</div>${g.log?`<div class="devlog"><div class="lbl">DEV LOG ／ 開発ログ</div><ol>${g.log.map(s=>`<li>${s}</li>`).join("")}</ol></div>`:""}<p class="note">${g.note||"画面の映像はイメージです。実際の画面は近日差し替え。"}</p>`;
+  render();
+}
+function eject(){
+  cur=-1; window.__neonActive=false; $("#startBtn").hidden=false; $("#led").classList.remove("on");
+  $("#osdL").textContent="INSERT CARTRIDGE"; $("#osdR").textContent=""; $("#slotLabel").textContent="SLOT: EMPTY";
+  document.querySelectorAll(".cart").forEach(c=>c.setAttribute("aria-pressed","false"));
+  render();
+}
+$("#startBtn").addEventListener("click",()=>insert(0));
+$("#aBtn").addEventListener("click",()=>insert(cur<0?0:cur));
+$("#bBtn").addEventListener("click",eject);
+document.querySelectorAll(".dpad button").forEach(b=>b.addEventListener("click",()=>insert(cur<0?0:cur+Number(b.dataset.step))));
+if(reduce){ idle(0); } else raf=requestAnimationFrame(loop);
+if(document.fonts) document.fonts.ready.then(render);
+
+(function(){
+  const m=$("#mascot").getContext("2d");
+  const art=[
+    "......aa........",
+    "......aa........",
+    "....pppppppp....",
+    "...pwwwwwwwwp...",
+    "...pwccwwccwp...",
+    "...pwccwwccwp...",
+    "...pwwwwwwwwp...",
+    "...pwwoooowwp...",
+    "....pppppppp....",
+    "......pppp......",
+    "..eppppppppppe..",
+    "..e.pwwwwwwp.e..",
+    "..e.pwrwwswp.e..",
+    "....pwwwwwwp....",
+    "....pp....pp....",
+    "...ccc....ccc..."];
+  const col={a:"#ecab37",p:"#21242e",w:"#ffffff",c:"#21242e",o:"#f68d1f",e:"#3d4f97",r:"#e60012",s:"#9fbee7"};
+  art.forEach((row,y)=>[...row].forEach((ch,xx)=>{ if(col[ch]){ m.fillStyle=col[ch]; m.fillRect(xx,y,1,1);} }));
+})();
+
+(function(){
+  if(reduce) return;
+  const c=document.createElement("canvas"); c.id="sparks"; document.body.appendChild(c);
+  const g=c.getContext("2d"); let parts=[], run=false;
+  function size(){const d=devicePixelRatio||1; c.width=innerWidth*d; c.height=innerHeight*d; g.setTransform(d,0,0,d,0,0);}
+  size(); addEventListener("resize",size);
+  const cols=["#ecab37","#f68d1f","#ffffff","#e48600"];
+  function tick(){
+    g.clearRect(0,0,innerWidth,innerHeight);
+    parts=parts.filter(p=>p.l>0);
+    for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.l--; g.fillStyle=p.c; g.fillRect(Math.round(p.x),Math.round(p.y),3,3);}
+    if(parts.length) requestAnimationFrame(tick); else run=false;
+  }
+  addEventListener("pointerdown",e=>{
+    if(!e.target.closest("button,a.btn,.cart")) return;
+    for(let i=0;i<14;i++){const a=Math.random()*Math.PI*2, s=2+Math.random()*3; parts.push({x:e.clientX,y:e.clientY,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2,l:22+Math.random()*12,c:cols[i%4]});}
+    if(!run){run=true;requestAnimationFrame(tick);}
+  });
+})();
+
+(function(){
+  let chip, chipT;
+  function toast(msg,ms){const t=document.createElement("div"); t.className="toast"; t.setAttribute("role","status"); t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),ms||2600);}
+  function showChip(word,pos){
+    if(!chip){chip=document.createElement("div"); chip.className="cmd"; document.body.appendChild(chip);}
+    chip.innerHTML=[...word].map((c,i)=>i<pos?c.toUpperCase():"<span>_</span>").join("");
+    chip.style.opacity=1; clearTimeout(chipT); chipT=setTimeout(()=>chip.style.opacity=0,1500);
+  }
+  let busy=false;
+  function drift(){
+    if(busy) return; busy=true;
+    const stamp=()=>{const s=document.createElement("div"); s.className="stamp"; s.setAttribute("role","status"); s.innerHTML='<div class="s1">SECRET UNLOCKED</div><div class="s2">SHONAI DRIFT</div><div class="s3">筐体の上を走ってみた。</div>'; document.body.appendChild(s); setTimeout(()=>{s.remove(); busy=false;},3000);};
+    if(reduce){stamp();return;}
+    const c=document.createElement("canvas"); c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50"; document.body.appendChild(c);
+    const d=devicePixelRatio||1, Wd=innerWidth, Hd=innerHeight; c.width=Wd*d; c.height=Hd*d; const g=c.getContext("2d"); g.scale(d,d);
+    const P=[[-80,Hd*.8],[Wd*.3,Hd*.84],[Wd*.42,Hd*.35],[Wd*.14,Hd*.25],[Wd*.3,Hd*.12],[Wd*.72,Hd*.2],[Wd*.6,Hd*.7],[Wd*.9,Hd*.6],[Wd+120,Hd*.4]];
+    const pt=t=>{const n=P.length-1,s=Math.min(n-1e-6,t*n),i=Math.floor(s),u=s-i,p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(n,i+2)],f=(a,b,c2,e)=>.5*(2*b+(-a+c2)*u+(2*a-5*b+4*c2-e)*u*u+(-a+3*b-3*c2+e)*u*u*u);return[f(p0[0],p1[0],p2[0],p3[0]),f(p0[1],p1[1],p2[1],p3[1])];};
+    const marks=[]; let prev=pt(0), hd=0; const st=performance.now();
+    (function fr(now){
+      const t=Math.min(1,(now-st)/4200), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2, p=pt(e);
+      const dir=Math.atan2(p[1]-prev[1],p[0]-prev[0]); let df=dir-hd; while(df>Math.PI)df-=2*Math.PI; while(df<-Math.PI)df+=2*Math.PI; hd+=df*.12;
+      const co=Math.cos(hd), si=Math.sin(hd);
+      if(Math.abs(df)>.12)[-1,1].forEach(sd=>marks.push([p[0]-co*16-si*sd*10,p[1]-si*16+co*sd*10]));
+      g.clearRect(0,0,Wd,Hd); g.fillStyle="rgba(33,36,46,.45)"; for(const m of marks) g.fillRect(m[0]-2,m[1]-2,4,4);
+      g.save(); g.translate(p[0],p[1]); g.rotate(hd); g.fillStyle="#a7282b"; g.fillRect(-24,-12,48,24); g.fillStyle="#c0d5e6"; g.fillRect(4,-8,10,16); g.fillStyle="#21242e"; [[-17,-15],[-17,11],[9,-15],[9,11]].forEach(w=>g.fillRect(w[0],w[1],10,4)); g.fillStyle="#ecab37"; g.fillRect(20,-10,4,4); g.fillRect(20,6,4,4); g.restore();
+      prev=p;
+      if(t<1) requestAnimationFrame(fr); else {stamp(); c.style.transition="opacity .8s"; c.style.opacity=0; setTimeout(()=>c.remove(),900);}
+    })(st);
+  }
+  function gold(){
+    const h=document.documentElement; if(h.classList.contains("gold")) return;
+    h.classList.add("gold"); toast("★ GOLD EDITION ★ 10秒間だけ金色の筐体に",3000);
+    setTimeout(()=>h.classList.remove("gold"),10000);
+  }
+  const WORD="drift"; let wp=0, last=0;
+  const KON=["arrowup","arrowup","arrowdown","arrowdown","arrowleft","arrowright","arrowleft","arrowright","b","a"]; let kp=0;
+  addEventListener("keydown",e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    const tg=e.target; if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) return;
+    const k=(e.key||"").toLowerCase(); const now=performance.now(); if(now-last>1800){wp=0;kp=0;} last=now;
+    if(k===KON[kp]){kp++; if(kp===KON.length){kp=0; gold();}} else kp=(k===KON[0])?1:0;
+    if(k.length===1&&!window.__neonActive){ if(k===WORD[wp]) wp++; else wp=(k===WORD[0])?1:0; if(wp>0) showChip(WORD,wp); if(wp===WORD.length){wp=0; drift();} }
+    if(k==="escape") document.querySelectorAll(".stamp,.toast").forEach(n=>n.remove());
+  });
+  const tag=document.querySelector(".sub span"); let taps=[];
+  tag.addEventListener("click",()=>{const n=Date.now(); taps=taps.filter(t=>n-t<2000); taps.push(n); if(taps.length>=5){taps=[]; drift();}});
+  const logo=document.querySelector(".logo"); let lt;
+  logo.addEventListener("pointerdown",()=>{lt=setTimeout(gold,900);});
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>logo.addEventListener(ev,()=>clearTimeout(lt)));
+  logo.addEventListener("contextmenu",e=>e.preventDefault());
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Chess</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1d1a16;
+    --panel: #26221d;
+    --ink: #e9e0d0;
+    --ink-dim: #a3988a;
+    --line: #3b352d;
+    --accent: #c9a24d;
+    --danger: #d06a5a;
+  }
+  :root:not([data-theme="light"]) { color-scheme: dark; }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #ece4d6; --panel: #f6f0e6; --ink: #241f19; --ink-dim: #6d6357; --line: #d6ccbc;
+      --accent: #8a6a1e; --danger: #b8463a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;
+    overflow: hidden; user-select: none;
+  }
+  #scene { position: fixed; inset: 0; cursor: grab; }
+  #scene.pick { cursor: pointer; }
+  #scene:active { cursor: grabbing; }
+
+  .hud {
+    position: fixed; left: 0; right: 0; top: 0;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 18px 22px; pointer-events: none;
+  }
+  .hud > * { pointer-events: auto; }
+  h1 {
+    margin: 0; font-family: "Cormorant Garamond", serif; font-weight: 500;
+    font-size: 30px; letter-spacing: .04em; line-height: 1;
+  }
+  h1 small { display: block; font-family: "Zen Kaku Gothic New", sans-serif; font-size: 12px; color: var(--ink-dim); margin-top: 6px; letter-spacing: .08em; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  button, select {
+    background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+    font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: default; }
+
+  .status {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    font-family: "Cormorant Garamond", serif; font-size: 26px; font-weight: 500;
+    text-align: center; white-space: nowrap; letter-spacing: .02em;
+  }
+  .status .sub { display: block; font-family: "Zen Kaku Gothic New", sans-serif; font-size: 12px; color: var(--ink-dim); margin-top: 4px; letter-spacing: .06em; }
+  .status.check { color: var(--danger); }
+  .status.over { color: var(--accent); }
+
+  .moves {
+    position: fixed; right: 22px; bottom: 26px; width: 150px; max-height: 42vh;
+    overflow-y: auto; font-size: 12px; color: var(--ink-dim); line-height: 1.7;
+    font-variant-numeric: tabular-nums;
+  }
+  .moves div { display: grid; grid-template-columns: 28px 1fr 1fr; }
+  .moves div span:nth-child(1) { color: var(--line); }
+  .moves div span:nth-child(n+2) { color: var(--ink); }
+
+  .hint { position: fixed; left: 22px; bottom: 26px; font-size: 12px; color: var(--ink-dim); line-height: 1.6; }
+
+  #overlay {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(0,0,0,.45);
+  }
+  #overlay.on { display: flex; }
+  .promo { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; text-align: center; }
+  .promo p { margin: 0 0 12px; font-size: 14px; }
+  .promo button { font-family: "Cormorant Garamond", serif; font-size: 22px; padding: 8px 16px; margin: 0 4px; }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 22px; }
+    .moves { display: none; }
+    .hint { display: none; }
+    .status { font-size: 20px; bottom: 18px; }
+    .hud { padding: 14px; }
+    button, select { padding: 7px 10px; font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+
+<div class="hud">
+  <h1>3D Chess<small>ドラッグで回転・ホイールで拡大</small></h1>
+  <div class="controls">
+    <select id="mode" aria-label="対戦モード">
+      <option value="ai">AIと対戦（あなたは白）</option>
+      <option value="pvp">2人で対戦</option>
+    </select>
+    <button id="undo">1手戻す</button>
+    <button id="flip">盤を回す</button>
+    <button id="reset">新しいゲーム</button>
+  </div>
+</div>
+
+<div class="hint">駒をクリックで選択<br>光っているマスへ移動</div>
+<div class="moves" id="moves"></div>
+<div class="status" id="status">白の番<span class="sub">選んだ駒の行き先が光ります</span></div>
+
+<div id="overlay">
+  <div class="promo">
+    <p>どの駒に昇格する？</p>
+    <button data-p="q">♕ クイーン</button>
+    <button data-p="r">♖ ルーク</button>
+    <button data-p="b">♗ ビショップ</button>
+    <button data-p="n">♘ ナイト</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+(function () {
+  if (!window.THREE || !window.Chess) {
+    document.getElementById('status').textContent = 'ライブラリの読み込みに失敗しました。再読み込みしてください。';
+    return;
+  }
+  const game = new Chess();
+  const FILES = 'abcdefgh';
+  const SQ = 1;
+
+  // ---------- renderer / scene ----------
+  const wrap = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  wrap.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const dark = !document.documentElement.matches('[data-theme="light"]') &&
+    (document.documentElement.matches('[data-theme="dark"]') || matchMedia('(prefers-color-scheme: dark)').matches);
+  scene.background = new THREE.Color(dark ? 0x1d1a16 : 0xece4d6);
+  scene.fog = new THREE.Fog(scene.background, 18, 40);
+
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+  const cam = { theta: -Math.PI / 2, phi: 0.95, r: 13 };
+  function updateCamera() {
+    camera.position.set(
+      cam.r * Math.sin(cam.phi) * Math.cos(cam.theta),
+      cam.r * Math.cos(cam.phi),
+      cam.r * Math.sin(cam.phi) * Math.sin(cam.theta)
+    );
+    camera.lookAt(0, 0.2, 0);
+  }
+  updateCamera();
+
+  // lights
+  scene.add(new THREE.HemisphereLight(0xfff2dc, 0x2a2118, dark ? 0.55 : 0.8));
+  const key = new THREE.DirectionalLight(0xfff0d8, dark ? 1.1 : 1.0);
+  key.position.set(5, 12, 4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = key.shadow.camera.bottom = -7;
+  key.shadow.camera.right = key.shadow.camera.top = 7;
+  key.shadow.bias = -0.0005;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xc9a24d, 0.35);
+  rim.position.set(-6, 4, -6);
+  scene.add(rim);
+
+  // ---------- board ----------
+  const matLight = new THREE.MeshStandardMaterial({ color: 0xd9c4a0, roughness: 0.6 });
+  const matDark = new THREE.MeshStandardMaterial({ color: 0x5a3b28, roughness: 0.55 });
+  const squares = {};
+  const boardGroup = new THREE.Group();
+  scene.add(boardGroup);
+
+  function squarePos(sq) {
+    const f = FILES.indexOf(sq[0]), r = parseInt(sq[1]) - 1;
+    return { x: (f - 3.5) * SQ, z: (3.5 - r) * SQ };
+  }
+  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+    const sq = FILES[f] + (r + 1);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(SQ, 0.2, SQ), (f + r) % 2 ? matLight : matDark);
+    const p = squarePos(sq);
+    m.position.set(p.x, -0.1, p.z);
+    m.receiveShadow = true;
+    m.userData.square = sq;
+    boardGroup.add(m);
+    squares[sq] = m;
+  }
+  const frame = new THREE.Mesh(
+    new THREE.BoxGeometry(8 * SQ + 0.7, 0.36, 8 * SQ + 0.7),
+    new THREE.MeshStandardMaterial({ color: 0x2c1c12, roughness: 0.5 })
+  );
+  frame.position.y = -0.2;
+  frame.receiveShadow = true;
+  boardGroup.add(frame);
+
+  // coordinate labels
+  function label(text, x, z) {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d');
+    g.fillStyle = '#d9c4a0'; g.font = '500 40px Cormorant Garamond, serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 32, 34);
+    const t = new THREE.CanvasTexture(c);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.28), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+    s.rotation.x = -Math.PI / 2; s.position.set(x, -0.015, z);
+    boardGroup.add(s);
+  }
+  for (let i = 0; i < 8; i++) {
+    label(FILES[i], (i - 3.5) * SQ, 4.18);
+    label(String(i + 1), -4.18, (3.5 - i) * SQ);
+  }
+
+  // highlight rings
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0xc9a24d, transparent: true, opacity: 0.85 });
+  const capMat = new THREE.MeshBasicMaterial({ color: 0xd06a5a, transparent: true, opacity: 0.8 });
+  const selMat = new THREE.MeshBasicMaterial({ color: 0xc9a24d, transparent: true, opacity: 0.35 });
+  const hlGroup = new THREE.Group(); scene.add(hlGroup);
+
+  // ---------- pieces (Staunton style) ----------
+  const whiteMat = new THREE.MeshPhysicalMaterial({ color: 0xf3e9d6, roughness: 0.32, clearcoat: 0.5, clearcoatRoughness: 0.35 });
+  const blackMat = new THREE.MeshPhysicalMaterial({ color: 0x1e1613, roughness: 0.38, clearcoat: 0.7, clearcoatRoughness: 0.3 });
+  const feltMat = new THREE.MeshStandardMaterial({ color: 0x3a6b3a, roughness: 1 });
+
+  function lathe(profile, segs = 48) {
+    return new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), segs);
+  }
+  // shared plinth: wide foot, cove, and a couple of turned rings
+  const base = [[0, 0.01], [0.37, 0.01], [0.39, 0.06], [0.37, 0.11], [0.31, 0.14], [0.33, 0.18], [0.29, 0.21], [0.24, 0.24]];
+  // stem that tapers toward y=top with a collar ring near the top
+  function stem(r0, r1, top) {
+    return [[r0, 0.27], [r1 + 0.02, top * 0.55], [r1, top - 0.06], [r1 + 0.06, top - 0.03], [r1 + 0.06, top], [r1, top + 0.02]];
+  }
+  const geo = {
+    p: lathe([...base, ...stem(0.2, 0.11, 0.42), [0.19, 0.46], [0.19, 0.5], [0.12, 0.53], [0.14, 0.58], [0.15, 0.66], [0.12, 0.74], [0.06, 0.78], [0, 0.79]]),
+    r: lathe([...base, ...stem(0.24, 0.17, 0.62), [0.25, 0.66], [0.27, 0.68], [0.27, 0.93], [0.2, 0.93], [0.2, 0.9], [0, 0.9]], 32),
+    b: lathe([...base, ...stem(0.22, 0.12, 0.6), [0.2, 0.64], [0.22, 0.67], [0.16, 0.72], [0.19, 0.8], [0.19, 0.9], [0.14, 1.02], [0.07, 1.1], [0.06, 1.13], [0.08, 1.15], [0, 1.16]]),
+    q: lathe([...base, ...stem(0.25, 0.13, 0.72), [0.22, 0.76], [0.25, 0.8], [0.18, 0.86], [0.21, 0.98], [0.21, 1.1], [0.28, 1.2], [0.27, 1.25], [0.17, 1.24], [0.12, 1.28], [0, 1.3]]),
+    k: lathe([...base, ...stem(0.25, 0.14, 0.78), [0.23, 0.82], [0.26, 0.86], [0.19, 0.92], [0.22, 1.05], [0.22, 1.16], [0.3, 1.24], [0.3, 1.28], [0.18, 1.3], [0.1, 1.32], [0, 1.33]]),
+    n: lathe([...base, ...stem(0.24, 0.16, 0.46), [0.22, 0.5], [0.22, 0.52], [0, 0.52]]),
+  };
+
+  // knight head: extruded silhouette
+  const knightShape = (() => {
+    const pts = [
+      [-0.14, 0.5], [0.13, 0.5], [0.17, 0.62], [0.2, 0.7], [0.32, 0.8], [0.4, 0.84], [0.42, 0.9], [0.38, 0.95],
+      [0.3, 0.96], [0.22, 0.99], [0.2, 1.05], [0.12, 1.12], [0.09, 1.25], [0.03, 1.13], [-0.03, 1.12], [-0.05, 1.26],
+      [-0.11, 1.12], [-0.16, 1.02], [-0.2, 0.88], [-0.23, 0.72], [-0.21, 0.58]
+    ];
+    const s = new THREE.Shape();
+    s.moveTo(pts[0][0], pts[0][1]);
+    pts.slice(1).forEach(p => s.lineTo(p[0], p[1]));
+    s.closePath();
+    // eye
+    const eye = new THREE.Path();
+    eye.absarc(0.22, 0.9, 0.035, 0, Math.PI * 2, false);
+    s.holes.push(eye);
+    return s;
+  })();
+  const knightGeo = new THREE.ExtrudeGeometry(knightShape, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.03, bevelSegments: 3 });
+  knightGeo.translate(0, 0, -0.11);
+  const knightMane = (() => {
+    const s = new THREE.Shape();
+    [[-0.2, 0.58], [-0.12, 0.6], [-0.1, 0.72], [-0.07, 0.85], [-0.06, 1.0], [-0.1, 1.08], [-0.2, 0.9], [-0.25, 0.75]].forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]));
+    s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 });
+    g.translate(0, 0, -0.15);
+    return g;
+  })();
+
+  const crenel = new THREE.BoxGeometry(0.1, 0.12, 0.13);
+  const crownBall = new THREE.SphereGeometry(0.045, 12, 10);
+  const orb = new THREE.SphereGeometry(0.075, 20, 16);
+  const smallOrb = new THREE.SphereGeometry(0.05, 16, 12);
+  const crossV = new THREE.BoxGeometry(0.06, 0.28, 0.06);
+  const crossH = new THREE.BoxGeometry(0.2, 0.06, 0.06);
+  const feltDisc = new THREE.CylinderGeometry(0.34, 0.34, 0.012, 32);
+  const slit = new THREE.BoxGeometry(0.03, 0.14, 0.3);
+
+  function mesh(g, m) { const o = new THREE.Mesh(g, m); o.castShadow = true; o.receiveShadow = true; return o; }
+
+  function makePiece(type, color) {
+    const mat = color === 'w' ? whiteMat : blackMat;
+    const g = new THREE.Group();
+    g.add(mesh(geo[type], mat));
+    const felt = new THREE.Mesh(feltDisc, feltMat); felt.position.y = 0.006; g.add(felt);
+
+    if (type === 'n') {
+      const head = mesh(knightGeo, mat); head.rotation.y = Math.PI / 2; g.add(head);
+      const mane = mesh(knightMane, mat); mane.rotation.y = Math.PI / 2; g.add(mane);
+    }
+    if (type === 'r') {
+      for (let i = 0; i < 6; i++) {
+        const c = mesh(crenel, mat);
+        const a = i / 6 * Math.PI * 2;
+        c.position.set(Math.cos(a) * 0.22, 0.98, Math.sin(a) * 0.22);
+        c.rotation.y = -a; g.add(c);
+      }
+    }
+    if (type === 'k') {
+      const v = mesh(crossV, mat); v.position.y = 1.45;
+      const h = mesh(crossH, mat); h.position.y = 1.5;
+      g.add(v, h);
+    }
+    if (type === 'q') {
+      for (let i = 0; i < 8; i++) {
+        const b = mesh(crownBall, mat);
+        const a = i / 8 * Math.PI * 2;
+        b.position.set(Math.cos(a) * 0.24, 1.25, Math.sin(a) * 0.24); g.add(b);
+      }
+      const o = mesh(orb, mat); o.position.y = 1.36; g.add(o);
+    }
+    if (type === 'b') {
+      const o = mesh(smallOrb, mat); o.position.y = 1.19; g.add(o);
+      const s = new THREE.Mesh(slit, color === 'w' ? new THREE.MeshStandardMaterial({ color: 0xc9b596, roughness: 0.6 }) : new THREE.MeshStandardMaterial({ color: 0x0b0806, roughness: 0.7 }));
+      s.position.set(0, 0.98, 0.16); s.rotation.x = -0.45; g.add(s);
+    }
+    g.traverse(o => { o.userData.piece = true; });
+    if (color === 'b') g.rotation.y = Math.PI;
+    return g;
+  }
+
+  const pieces = {}; // square -> group
+  const piecesGroup = new THREE.Group(); scene.add(piecesGroup);
+  function syncPieces() {
+    for (const k in pieces) { piecesGroup.remove(pieces[k]); delete pieces[k]; }
+    game.board().forEach((row, ri) => row.forEach((cell, fi) => {
+      if (!cell) return;
+      const sq = FILES[fi] + (8 - ri);
+      const p = makePiece(cell.type, cell.color);
+      const pos = squarePos(sq);
+      p.position.set(pos.x, 0, pos.z);
+      p.userData.square = sq;
+      piecesGroup.add(p); pieces[sq] = p;
+    }));
+  }
+
+  // animation of a move
+  let anim = null;
+  function animateMove(from, to, done) {
+    const p = pieces[from];
+    if (!p) { done(); return; }
+    const a = squarePos(from), b = squarePos(to);
+    const dist = Math.hypot(b.x - a.x, b.z - a.z);
+    const dur = Math.min(520, 220 + dist * 90);
+    anim = { p, a, b, t0: performance.now(), dur, done, hop: dist > 1.5 ? 0.6 : 0.25 };
+  }
+
+  // ---------- highlights / state ----------
+  let selected = null;
+  let legal = [];
+  let pendingPromo = null;
+  let flipped = false;
+  const history = [];
+
+  function clearHl() { while (hlGroup.children.length) hlGroup.remove(hlGroup.children[0]); }
+  function showHl() {
+    clearHl();
+    if (selected) {
+      const pos = squarePos(selected);
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(SQ, SQ), selMat);
+      s.rotation.x = -Math.PI / 2; s.position.set(pos.x, 0.005, pos.z); hlGroup.add(s);
+    }
+    legal.forEach(m => {
+      const pos = squarePos(m.to);
+      const cap = m.flags.includes('c') || m.flags.includes('e');
+      const r = new THREE.Mesh(cap ? new THREE.RingGeometry(0.36, 0.46, 32) : new THREE.CircleGeometry(0.12, 24), cap ? capMat : ringMat);
+      r.rotation.x = -Math.PI / 2; r.position.set(pos.x, 0.006, pos.z); hlGroup.add(r);
+    });
+    const last = history[history.length - 1];
+    if (last) [last.from, last.to].forEach(sq => {
+      const pos = squarePos(sq);
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(SQ, SQ), new THREE.MeshBasicMaterial({ color: 0xc9a24d, transparent: true, opacity: 0.16 }));
+      s.rotation.x = -Math.PI / 2; s.position.set(pos.x, 0.004, pos.z); hlGroup.add(s);
+    });
+  }
+
+  const statusEl = document.getElementById('status');
+  const movesEl = document.getElementById('moves');
+  function updateStatus() {
+    const turn = game.turn() === 'w' ? '白' : '黒';
+    statusEl.className = 'status';
+    let main, sub = '';
+    if (game.in_checkmate()) { main = `チェックメイト — ${game.turn() === 'w' ? '黒' : '白'}の勝ち`; statusEl.classList.add('over'); sub = '新しいゲームで再戦できます'; }
+    else if (game.in_stalemate()) { main = 'ステイルメイト — 引き分け'; statusEl.classList.add('over'); }
+    else if (game.in_threefold_repetition()) { main = '三回同型 — 引き分け'; statusEl.classList.add('over'); }
+    else if (game.insufficient_material()) { main = '駒不足 — 引き分け'; statusEl.classList.add('over'); }
+    else if (game.in_draw()) { main = '引き分け'; statusEl.classList.add('over'); }
+    else if (game.in_check()) { main = `チェック！ ${turn}の番`; statusEl.classList.add('check'); sub = 'キングを守る手だけ指せます'; }
+    else { main = `${turn}の番`; sub = isAiTurn() ? '考え中…' : '駒を選んでください'; }
+    statusEl.innerHTML = main + (sub ? `<span class="sub">${sub}</span>` : '');
+
+    const h = game.history();
+    let html = '';
+    for (let i = 0; i < h.length; i += 2) html += `<div><span>${i / 2 + 1}.</span><span>${h[i]}</span><span>${h[i + 1] || ''}</span></div>`;
+    movesEl.innerHTML = html;
+    movesEl.scrollTop = movesEl.scrollHeight;
+    document.getElementById('undo').disabled = h.length === 0 || busy;
+  }
+
+  // ---------- AI (alpha-beta, depth 3) ----------
+  const VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+  const PST_P = [0,0,0,0,0,0,0,0, 50,50,50,50,50,50,50,50, 10,10,20,30,30,20,10,10, 5,5,10,25,25,10,5,5, 0,0,0,20,20,0,0,0, 5,-5,-10,0,0,-10,-5,5, 5,10,10,-20,-20,10,10,5, 0,0,0,0,0,0,0,0];
+  const PST_N = [-50,-40,-30,-30,-30,-30,-40,-50, -40,-20,0,0,0,0,-20,-40, -30,0,10,15,15,10,0,-30, -30,5,15,20,20,15,5,-30, -30,0,15,20,20,15,0,-30, -30,5,10,15,15,10,5,-30, -40,-20,0,5,5,0,-20,-40, -50,-40,-30,-30,-30,-30,-40,-50];
+  function evaluate(g) {
+    let s = 0;
+    g.board().forEach((row, ri) => row.forEach((c, fi) => {
+      if (!c) return;
+      let v = VAL[c.type];
+      const idx = c.color === 'w' ? ri * 8 + fi : (7 - ri) * 8 + fi;
+      if (c.type === 'p') v += PST_P[idx];
+      if (c.type === 'n') v += PST_N[idx];
+      s += c.color === 'w' ? v : -v;
+    }));
+    return s;
+  }
+  function search(g, depth, alpha, beta, maximizing) {
+    if (depth === 0) return evaluate(g);
+    const moves = g.moves({ verbose: true });
+    if (moves.length === 0) {
+      if (g.in_checkmate()) return maximizing ? -99999 - depth : 99999 + depth;
+      return 0;
+    }
+    moves.sort((a, b) => (b.captured ? VAL[b.captured] : 0) - (a.captured ? VAL[a.captured] : 0));
+    if (maximizing) {
+      let best = -Infinity;
+      for (const m of moves) { g.move(m); best = Math.max(best, search(g, depth - 1, alpha, beta, false)); g.undo(); alpha = Math.max(alpha, best); if (beta <= alpha) break; }
+      return best;
+    } else {
+      let best = Infinity;
+      for (const m of moves) { g.move(m); best = Math.min(best, search(g, depth - 1, alpha, beta, true)); g.undo(); beta = Math.min(beta, best); if (beta <= alpha) break; }
+      return best;
+    }
+  }
+  function aiBestMove() {
+    const g = new Chess(game.fen());
+    const moves = g.moves({ verbose: true });
+    let best = null, bestScore = Infinity;
+    for (const m of moves) {
+      g.move(m);
+      const s = search(g, 2, -Infinity, Infinity, true) + (Math.random() - 0.5) * 10;
+      g.undo();
+      if (s < bestScore) { bestScore = s; best = m; }
+    }
+    return best;
+  }
+
+  let busy = false;
+  function isAiTurn() { return document.getElementById('mode').value === 'ai' && game.turn() === 'b' && !game.game_over(); }
+  function maybeAi() {
+    if (!isAiTurn()) return;
+    busy = true; updateStatus();
+    setTimeout(() => {
+      const m = aiBestMove();
+      if (m) doMove(m, () => { busy = false; updateStatus(); });
+      else { busy = false; updateStatus(); }
+    }, 350);
+  }
+
+  function doMove(m, cb) {
+    const from = m.from, to = m.to;
+    animateMove(from, to, () => {
+      const res = game.move({ from, to, promotion: m.promotion || 'q' });
+      if (res) history.push(res);
+      syncPieces(); showHl(); updateStatus();
+      cb && cb();
+    });
+  }
+
+  function trySelectOrMove(sq) {
+    if (busy || game.game_over()) return;
+    if (selected) {
+      const m = legal.find(x => x.to === sq);
+      if (m) {
+        const needPromo = m.flags.includes('p');
+        selected = null; legal = [];
+        if (needPromo && document.getElementById('mode').value !== 'ai' || needPromo && game.turn() === 'w') {
+          pendingPromo = m; document.getElementById('overlay').classList.add('on');
+          return;
+        }
+        busy = true;
+        doMove(m, () => { busy = false; updateStatus(); maybeAi(); });
+        return;
+      }
+    }
+    const piece = game.get(sq);
+    if (piece && piece.color === game.turn()) {
+      selected = sq;
+      legal = game.moves({ square: sq, verbose: true });
+    } else { selected = null; legal = []; }
+    showHl();
+  }
+
+  document.querySelectorAll('.promo button').forEach(b => b.addEventListener('click', () => {
+    if (!pendingPromo) return;
+    const m = { ...pendingPromo, promotion: b.dataset.p };
+    pendingPromo = null;
+    document.getElementById('overlay').classList.remove('on');
+    busy = true;
+    doMove(m, () => { busy = false; updateStatus(); maybeAi(); });
+  }));
+
+  // ---------- input ----------
+  const ray = new THREE.Raycaster();
+  const ptr = new THREE.Vector2();
+  let drag = { on: false, moved: false, x: 0, y: 0 };
+
+  function pick(clientX, clientY) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    ptr.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    ptr.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    ray.setFromCamera(ptr, camera);
+    const hits = ray.intersectObjects([...piecesGroup.children, ...Object.values(squares)], true);
+    for (const h of hits) {
+      let o = h.object;
+      while (o && !o.userData.square) o = o.parent;
+      if (o) return o.userData.square;
+    }
+    return null;
+  }
+
+  wrap.addEventListener('pointerdown', e => { drag = { on: true, moved: false, x: e.clientX, y: e.clientY }; wrap.setPointerCapture(e.pointerId); });
+  wrap.addEventListener('pointermove', e => {
+    if (drag.on) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+      if (drag.moved) {
+        cam.theta += dx * 0.006;
+        cam.phi = Math.max(0.25, Math.min(1.35, cam.phi - dy * 0.005));
+        drag.x = e.clientX; drag.y = e.clientY;
+        updateCamera();
+      }
+    } else if (e.pointerType === 'mouse') {
+      const sq = pick(e.clientX, e.clientY);
+      const p = sq && game.get(sq);
+      wrap.classList.toggle('pick', !!((p && p.color === game.turn()) || legal.some(m => m.to === sq)));
+    }
+  });
+  wrap.addEventListener('pointerup', e => {
+    if (drag.on && !drag.moved) { const sq = pick(e.clientX, e.clientY); if (sq) trySelectOrMove(sq); else { selected = null; legal = []; showHl(); } }
+    drag.on = false;
+  });
+  wrap.addEventListener('wheel', e => { e.preventDefault(); cam.r = Math.max(7, Math.min(24, cam.r + e.deltaY * 0.01)); updateCamera(); }, { passive: false });
+
+  // pinch zoom
+  let pinch = null;
+  wrap.addEventListener('touchstart', e => { if (e.touches.length === 2) pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, { passive: true });
+  wrap.addEventListener('touchmove', e => {
+    if (e.touches.length === 2 && pinch) {
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      cam.r = Math.max(7, Math.min(24, cam.r - (d - pinch) * 0.03)); pinch = d; updateCamera();
+    }
+  }, { passive: true });
+  wrap.addEventListener('touchend', () => { pinch = null; });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    game.reset(); history.length = 0; selected = null; legal = []; busy = false;
+    syncPieces(); showHl(); updateStatus(); maybeAi();
+  });
+  document.getElementById('undo').addEventListener('click', () => {
+    if (busy) return;
+    game.undo(); history.pop();
+    if (document.getElementById('mode').value === 'ai' && game.turn() === 'b') { game.undo(); history.pop(); }
+    selected = null; legal = []; syncPieces(); showHl(); updateStatus();
+  });
+  document.getElementById('flip').addEventListener('click', () => { flipped = !flipped; cam.theta = flipped ? Math.PI / 2 : -Math.PI / 2; updateCamera(); });
+  document.getElementById('mode').addEventListener('change', () => { selected = null; legal = []; showHl(); updateStatus(); maybeAi(); });
+
+  // ---------- loop ----------
+  function resize() {
+    const w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+    cam.r = w < 640 ? 16 : 13; updateCamera();
+  }
+  addEventListener('resize', resize); resize();
+
+  function tick(now) {
+    if (anim) {
+      const t = Math.min(1, (now - anim.t0) / anim.dur);
+      const e = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+      anim.p.position.x = anim.a.x + (anim.b.x - anim.a.x) * e;
+      anim.p.position.z = anim.a.z + (anim.b.z - anim.a.z) * e;
+      anim.p.position.y = Math.sin(t * Math.PI) * anim.hop;
+      if (t >= 1) { const d = anim.done; anim = null; d(); }
+    }
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+  syncPieces(); showHl(); updateStatus();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

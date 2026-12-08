@@ -110,6 +110,36 @@ a.up i{border-color:var(--blood);color:var(--bone)}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;margin-top:40px;font-size:12px;color:var(--ash)}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
+
+.work{cursor:pointer;text-align:left}
+.work .more{margin-top:auto;padding-top:14px;font-size:13px;color:var(--bone);display:inline-flex;gap:8px;align-items:center}
+.work .more::after{content:"";width:18px;height:1px;background:var(--blood);transition:width .25s}
+.work:hover .more::after,.work:focus-visible .more::after{width:34px}
+.work .rank{position:absolute;right:12px;bottom:8px;font-family:var(--serif);font-style:italic;font-size:30px;color:rgba(236,230,225,.25);z-index:1}
+dialog.detail{border:1px solid var(--line);background:linear-gradient(170deg,#170e13,#0a070a);color:var(--bone);width:min(920px,94vw);max-height:90vh;padding:0;margin:auto}
+dialog.detail::backdrop{background:rgba(4,2,4,.82);backdrop-filter:blur(4px)}
+.dt-head{position:sticky;top:0;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:28px 32px 18px;background:linear-gradient(#170e13 70%,rgba(23,14,19,0));border-bottom:1px solid var(--line)}
+.dt-head h3{font-family:var(--serif);font-size:clamp(30px,4vw,46px);font-weight:600;line-height:1}
+.dt-head .stack{color:var(--blood);font-size:13px;margin-top:8px}
+.dt-close{background:none;border:1px solid var(--line);color:var(--bone);width:40px;height:40px;cursor:pointer;font-size:20px;flex:none}
+.dt-close:hover{border-color:var(--blood)}
+.dt-body{padding:24px 32px 36px;display:grid;gap:30px}
+.dt-body section{padding:0}
+.dt-body h4{font-family:var(--mincho);font-size:15px;letter-spacing:.18em;color:var(--blood);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.dt-body h4::after{content:"";flex:1;height:1px;background:var(--line)}
+.dt-body p,.dt-body li{font-size:14.5px;color:#d6cfcb;line-height:1.9}
+.dt-body ul{list-style:none;display:grid;gap:12px}
+.dt-body li{padding-left:18px;position:relative}
+.dt-body li::before{content:"";position:absolute;left:0;top:.8em;width:7px;height:7px;background:var(--blood);transform:rotate(45deg)}
+.dt-body li b{color:var(--bone)}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:0}
+.flow div{flex:1 1 140px;border:1px solid var(--line);padding:14px;background:rgba(255,255,255,.02);font-size:13px;color:var(--ash);position:relative}
+.flow div b{display:block;color:var(--bone);font-size:14px;margin-bottom:4px}
+.flow div+div{margin-left:18px}
+.flow div+div::before{content:"";position:absolute;left:-14px;top:50%;width:10px;height:10px;border-top:1px solid var(--blood);border-right:1px solid var(--blood);transform:translateY(-50%) rotate(45deg)}
+.dt-cta{display:flex;gap:12px;flex-wrap:wrap}
+@media (max-width:600px){.dt-head,.dt-body{padding-left:20px;padding-right:20px}.flow{flex-direction:column}.flow div+div{margin:14px 0 0}.flow div+div::before{left:50%;top:-12px;transform:translateX(-50%) rotate(135deg)}}
+
 /* 隠しコマンド */
 #toast{position:fixed;left:50%;bottom:40px;transform:translate(-50%,40px);opacity:0;z-index:10;padding:14px 26px;border:1px solid var(--blood);background:rgba(8,6,10,.95);font-family:var(--mincho);letter-spacing:.15em;transition:.4s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -185,31 +215,24 @@ body.awake{--blood:#ff2a3d}
     <div class="wrap">
       <div class="head"><h2>My Works<span>作品</span></h2><div class="rule"></div></div>
       <div class="works">
-
-        <article class="work"><div class="art">
+        <article class="work" tabindex="0" role="button" data-id="chess" aria-label="Chess AIの詳細を見る"><div class="art"><span class="rank">01</span>
           <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><defs><pattern id="cb" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="skewX(-28) scale(1 .5)"><rect width="40" height="40" fill="#1a1216"/><rect width="20" height="20" fill="#2c2026"/><rect x="20" y="20" width="20" height="20" fill="#2c2026"/></pattern></defs><rect width="320" height="180" fill="#0d090c"/><rect y="80" width="420" height="100" x="-40" fill="url(#cb)"/><g fill="#ece6e1"><path d="M150 120h24l-4-10h-16z"/><rect x="155" y="72" width="14" height="40"/><circle cx="162" cy="64" r="9"/><path d="M158 52h8v-8h-8z"/></g><g fill="#d4142f"><path d="M206 132h20l-3-9h-14z"/><rect x="210" y="98" width="12" height="27"/><path d="M216 80l9 18h-18z"/></g><text x="16" y="28" fill="#d4142f" font-family="monospace" font-size="11" opacity=".8">eval +1.24  depth 18</text></svg>
-        </div><div class="body"><h3>Chess AI</h3><div class="stack">Stockfish ／ WebAssembly</div><p>チェスエンジンStockfishをWebAssemblyでブラウザ上で動かした3DチェスAI。難易度10段階、棋譜の保存・リプレイにも対応。</p><a class="play" href="games/chess-ai/">ブラウザで遊ぶ</a></div></article>
-
-        <article class="work"><div class="art">
+        </div><div class="body"><h3>Chess AI</h3><div class="stack">Stockfish ／ WebAssembly</div><p>チェスエンジンStockfishをWebAssemblyでブラウザ上で動かした3DチェスAI。難易度10段階、棋譜の保存・リプレイにも対応。</p><span class="more">詳細と仕組みを見る</span></div></article>
+        <article class="work" tabindex="0" role="button" data-id="talkrank" aria-label="TalkRankの詳細を見る"><div class="art"><span class="rank">02</span>
           <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect width="320" height="180" fill="#0d090c"/><rect x="40" y="34" width="150" height="34" rx="2" fill="#1c1418" stroke="#3a2026"/><rect x="130" y="80" width="150" height="34" rx="2" fill="#2a1016" stroke="#d4142f"/><rect x="40" y="126" width="110" height="24" rx="2" fill="#1c1418" stroke="#3a2026"/><g fill="#a39a98"><rect x="52" y="46" width="90" height="4"/><rect x="52" y="55" width="60" height="4"/><rect x="52" y="135" width="70" height="4"/></g><g fill="#ece6e1"><rect x="142" y="92" width="100" height="4"/><rect x="142" y="101" width="70" height="4"/></g><text x="262" y="56" fill="#d4142f" font-family="Cormorant Garamond,serif" font-size="34" font-style="italic" text-anchor="middle">92</text><text x="262" y="70" fill="#a39a98" font-size="9" text-anchor="middle">SCORE</text></svg>
-        </div><div class="body"><h3>TalkRank</h3><div class="stack">React ／ Claude API</div><p>会話の内容をClaude APIが採点するゲーム。話し方で点数が変わるのを楽しめる。</p></div></article>
-
-        <article class="work"><div class="art">
+        </div><div class="body"><h3>TalkRank</h3><div class="stack">React ／ Claude API</div><p>会話の内容をClaude APIが採点するゲーム。話し方で点数が変わるのを楽しめる。</p><span class="more">詳細と仕組みを見る</span></div></article>
+        <article class="work" tabindex="0" role="button" data-id="drift" aria-label="SHONAI DRIFTの詳細を見る"><div class="art"><span class="rank">03</span>
           <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1216"/><stop offset="1" stop-color="#2a1c20"/></linearGradient></defs><rect width="320" height="180" fill="#0d090c"/><path d="M0 96 40 70 90 86 140 60 190 82 240 58 320 84V100H0z" fill="#1b1317"/><path d="M150 96 170 96 320 180 0 180z" fill="url(#road)"/><path d="M159 100 161 100 166 180 154 180z" fill="#5a3a40"/><path d="M110 150q50-22 100-10l6 14h-112z" fill="#d4142f"/><rect x="126" y="144" width="60" height="6" fill="#6b0a18"/><circle cx="128" cy="158" r="7" fill="#08060a"/><circle cx="196" cy="158" r="7" fill="#08060a"/><path d="M60 170 110 156M40 178 100 164" stroke="#d4142f" stroke-opacity=".4"/></svg>
-        </div><div class="body"><h3>SHONAI DRIFT</h3><div class="stack">Three.js ／ JavaScript</div><p>地元・庄内を舞台にしたブラウザ3Dレースゲーム。ドリフトしながら走れる。</p></div></article>
-
-        <article class="work"><div class="art">
-          <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect width="320" height="180" fill="#0d090c"/><g stroke="#2a1c20"><path d="M0 45h320M0 90h320M0 135h320"/></g><g id="cdl"></g><polyline points="10,130 40,118 70,124 100,96 130,104 160,78 190,88 220,60 250,70 280,44 310,52" fill="none" stroke="#d4142f" stroke-width="2"/><polyline points="10,140 40,136 70,130 100,122 130,116 160,104 190,100 220,88 250,82 280,72 310,66" fill="none" stroke="#a39a98" stroke-dasharray="3 4"/><text x="16" y="28" fill="#ece6e1" font-family="monospace" font-size="11">7203.T  +2.4%</text></svg>
-        </div><div class="body"><h3>KABU-SCOPE</h3><div class="stack">React ／ Claude API（Web検索）</div><p>銘柄名を入れると、AIが最新ニュースを検索して分析レポートを作る株分析アプリ。</p></div></article>
-
-        <article class="work"><div class="art">
-          <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect width="320" height="180" fill="#0d090c"/><circle cx="90" cy="80" r="30" fill="none" stroke="#d4142f" stroke-width="2"/><g stroke="#d4142f" stroke-width="2"><path d="M90 34v-12M90 138v-12M44 80h-12M148 80h-12M57 47l-8-8M131 121l-8-8M57 113l-8 8M131 39l-8 8"/></g><g fill="#3a2026"><rect x="180" y="110" width="8" height="40"/><rect x="194" y="80" width="8" height="70"/><rect x="208" y="96" width="8" height="54"/><rect x="222" y="66" width="8" height="84"/><rect x="236" y="88" width="8" height="62"/><rect x="250" y="102" width="8" height="48"/><rect x="264" y="74" width="8" height="76"/></g><rect x="222" y="66" width="8" height="84" fill="#d4142f"/><text x="180" y="40" fill="#ece6e1" font-family="Cormorant Garamond,serif" font-size="20" font-style="italic">Sunny, 18°</text></svg>
-        </div><div class="body"><h3>WEATHER JUKEBOX</h3><div class="stack">Google Apps Script ／ iTunes API</div><p>天気に合う曲を提案するWebアプリ。iTunes API・YouTube検索・QRコードを連携。</p></div></article>
-
-        <article class="work"><div class="art">
+        </div><div class="body"><h3>SHONAI DRIFT</h3><div class="stack">Three.js ／ JavaScript</div><p>地元・庄内を舞台にしたブラウザ3Dレースゲーム。ドリフトしながら走れる。</p><span class="more">詳細と仕組みを見る</span></div></article>
+        <article class="work" tabindex="0" role="button" data-id="typer" aria-label="NEON//TYPERの詳細を見る"><div class="art"><span class="rank">04</span>
           <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect width="320" height="180" fill="#0d090c"/><text x="160" y="72" fill="#ece6e1" font-family="Shippori Mincho,serif" font-size="28" text-anchor="middle">一閃</text><text x="160" y="104" font-family="monospace" font-size="18" text-anchor="middle"><tspan fill="#d4142f">i</tspan><tspan fill="#d4142f">s</tspan><tspan fill="#d4142f">s</tspan><tspan fill="#a39a98">en</tspan></text><rect x="80" y="130" width="160" height="4" fill="#2a1c20"/><rect x="80" y="130" width="96" height="4" fill="#d4142f"/><text x="16" y="28" fill="#a39a98" font-family="monospace" font-size="11">WPM 182  /  ACC 97%</text></svg>
-        </div><div class="body"><h3>NEON//TYPER</h3><div class="stack">Java ／ JavaFX</div><p>JavaFXのタイピングゲーム。「し＝si/shi」のような複数のローマ字入力に対応する判定に一番苦労した。</p></div></article>
-
+        </div><div class="body"><h3>NEON//TYPER</h3><div class="stack">Java ／ JavaFX</div><p>JavaFXのタイピングゲーム。「し＝si/shi」のような複数のローマ字入力に対応する判定に一番苦労した。</p><span class="more">詳細と仕組みを見る</span></div></article>
+        <article class="work" tabindex="0" role="button" data-id="kabu" aria-label="KABU-SCOPEの詳細を見る"><div class="art"><span class="rank">05</span>
+          <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect width="320" height="180" fill="#0d090c"/><g stroke="#2a1c20"><path d="M0 45h320M0 90h320M0 135h320"/></g><g id="cdl"></g><polyline points="10,130 40,118 70,124 100,96 130,104 160,78 190,88 220,60 250,70 280,44 310,52" fill="none" stroke="#d4142f" stroke-width="2"/><polyline points="10,140 40,136 70,130 100,122 130,116 160,104 190,100 220,88 250,82 280,72 310,66" fill="none" stroke="#a39a98" stroke-dasharray="3 4"/><text x="16" y="28" fill="#ece6e1" font-family="monospace" font-size="11">7203.T  +2.4%</text></svg>
+        </div><div class="body"><h3>KABU-SCOPE</h3><div class="stack">React ／ Claude API（Web検索）</div><p>銘柄名を入れると、AIが最新ニュースを検索して分析レポートを作る株分析アプリ。</p><span class="more">詳細と仕組みを見る</span></div></article>
+        <article class="work" tabindex="0" role="button" data-id="jukebox" aria-label="WEATHER JUKEBOXの詳細を見る"><div class="art"><span class="rank">06</span>
+          <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect width="320" height="180" fill="#0d090c"/><circle cx="90" cy="80" r="30" fill="none" stroke="#d4142f" stroke-width="2"/><g stroke="#d4142f" stroke-width="2"><path d="M90 34v-12M90 138v-12M44 80h-12M148 80h-12M57 47l-8-8M131 121l-8-8M57 113l-8 8M131 39l-8 8"/></g><g fill="#3a2026"><rect x="180" y="110" width="8" height="40"/><rect x="194" y="80" width="8" height="70"/><rect x="208" y="96" width="8" height="54"/><rect x="222" y="66" width="8" height="84"/><rect x="236" y="88" width="8" height="62"/><rect x="250" y="102" width="8" height="48"/><rect x="264" y="74" width="8" height="76"/></g><rect x="222" y="66" width="8" height="84" fill="#d4142f"/><text x="180" y="40" fill="#ece6e1" font-family="Cormorant Garamond,serif" font-size="20" font-style="italic">Sunny, 18°</text></svg>
+        </div><div class="body"><h3>WEATHER JUKEBOX</h3><div class="stack">Google Apps Script ／ iTunes API</div><p>天気に合う曲を提案するWebアプリ。iTunes API・YouTube検索・QRコードを連携。</p><span class="more">詳細と仕組みを見る</span></div></article>
       </div>
     </div>
   </section>
@@ -257,6 +280,10 @@ body.awake{--blood:#ff2a3d}
 </main>
 
 <footer><div class="wrap"><span>© 2026 Ryo Nagayama</span><span>Hint: ↑↑↓↓←→←→BA</span></div></footer>
+<dialog class="detail" id="detail" aria-labelledby="dt-title">
+  <div class="dt-head"><div><h3 id="dt-title"></h3><div class="stack" id="dt-stack"></div></div><button class="dt-close" id="dt-close" aria-label="閉じる">×</button></div>
+  <div class="dt-body" id="dt-body"></div>
+</dialog>
 <div id="toast" role="status"></div>
 
 <script>
@@ -431,6 +458,62 @@ body.awake{--blood:#ff2a3d}
   if(still)addEventListener('scroll',()=>frame(0),{passive:true});
   build();still?frame(0):requestAnimationFrame(frame);
   window.__awake=()=>{boost=1;if(still)frame(0)};
+})();
+
+/* 作品の詳細 */
+(()=>{
+  const W={
+    chess:{t:'Chess AI',s:'JavaScript ／ Three.js ／ Stockfish（WebAssembly） ／ Web Worker',play:'games/chess-ai/',
+      about:'3Dの盤面で、チェスエンジンStockfishと対戦できるブラウザゲーム。インストール不要で、URLを開くだけで遊べる。高校のころ、チームでLLMにチェスゲームを作らせて仮説検証を繰り返した経験が出発点になっている。',
+      flow:[['入力','3D盤面か2Dミニマップで駒を選んで動かす'],['ルール判定','合法手・チェック・昇格・ステイルメイトを判定'],['AI思考','局面をUCIコマンドでWeb Workerに送り、Stockfishが探索'],['反映','最善手を受け取って3Dの駒を動かし、評価バーを更新']],
+      points:['<b>重い計算を別スレッドへ。</b>StockfishをWeb Workerで動かしているので、AIが考えている間も画面が固まらない。','<b>難易度は10段階。</b>Stockfish本来のスキルレベルと探索の深さに加えて、「一定の確率でランダムな手を指す」設定を足した。チェスを初めて触る人でも勝てるようにしている。','<b>「指す手」と「評価」を分けて扱う。</b>形勢判断のための探索と、AIが指すための探索が混ざると、関係ない手を指してしまうことがある。フラグで区別して、その結果を無視するようにした。','<b>対局を続けたくなる機能。</b>持ち時間の設定（ブレット〜クラシカル）、PGN/FENでの保存と読み込み、棋譜のリプレイ、勝率などの統計、日本語と英語の切り替えに対応。','<b>見た目の調整。</b>盤面テーマ、背景、駒の材質を変えられる。光の強さ（ブルーム）やカメラの速度も設定で調整できる。'],
+      learn:'AIに「何をどう伝えれば狙った動きになるか」を試しては直す、を繰り返した作品。指示が合っているのか分からず行き詰まった時期もあって、そのときはAI活用の事例集を参考にしながら進め方を見直した。'},
+    talkrank:{t:'TalkRank',s:'React ／ Claude API',
+      about:'AIが演じる相手と会話して、そのやり取りを別のAIが審査員として採点するゲーム。モードは複数あって、デイリーチャレンジや面接練習のモードもある。',
+      flow:[['会話','AIが役になりきった相手と話す'],['審査','審査役のAIが会話の中身を読んで採点'],['結果','スコアと機嫌メーターで反応が見える']],
+      points:['<b>役割を2つに分けた。</b>「会話の相手」と「審査員」を別のAIとして動かしている。そうすることで、ゲームとしてちゃんと点数が付くようにした。','<b>何度も作り直した。</b>作りながら設計を大きく見直して、v1からv4以上まで構造を作り直してきた。','<b>続けて遊べる仕掛け。</b>毎日内容が変わるデイリーチャレンジ、相手の機嫌が見える機嫌メーター、就活にも使える面接練習モードを入れた。'],
+      learn:'AIの出力をそのまま見せるだけじゃなくて、ゲームのルールにどう組み込むか。そこを設計する大切さを学んだ作品。'},
+    drift:{t:'SHONAI DRIFT',s:'JavaScript ／ Three.js（HTML1ファイル）',
+      about:'Three.jsで作ったブラウザの3Dレースゲーム。HTMLファイル1つだけで動く。',
+      flow:[['車を選ぶ','特徴の違う車タイプから選ぶ'],['走る','コースを走り、ブーストパッドで加速'],['スコア','タイムボーナスで点数が決まる']],
+      points:['<b>画面分割で2人対戦。</b>1台のPCで2人が同時に遊べるように、画面を分けて描画している。','<b>複数のコース。</b>Jungle RuinsやNeon Circuitなど、雰囲気の違うコースを用意した。','<b>車ごとの個性とスコアの仕組み。</b>車のタイプによって走り方が変わるようにして、タイムボーナスでスコアが決まる仕組みにした。'],
+      learn:'1ファイルに3D描画・入力処理・ゲームの進行をまとめる中で、コードをどう整理するかを考えるようになった。'},
+    typer:{t:'NEON//TYPER',s:'Java ／ JavaFX ／ GitHub Copilot（VS Code）',play:'games/neon-typer.html',
+      about:'JavaFXで作ったタイピングゲーム（ブラウザ版も公開中）。あえて性能が控えめなGitHub Copilotを使って、自分で考える部分を多めにして作った。',
+      flow:[['お題','日本語の単語を出題'],['入力判定','打った文字を、複数あるローマ字の候補と照らし合わせる'],['結果','速度と正確さを表示']],
+      points:['<b>ローマ字判定が一番の山場。</b>「し」はsiとshi、「ん」はnとnnのように、1つの文字に打ち方がいくつもある。どれで打っても正解になるように判定を組んだ。','<b>最初は2人で作る予定だった。</b>結果として1人で最後まで作り切った。'],
+      learn:'日本語入力の「当たり前」をプログラムで再現するのは、思ったよりずっと奥が深かった。'},
+    kabu:{t:'KABU-SCOPE',s:'React ／ Claude API（Web検索）',
+      about:'銘柄を入れると、AIがWebで最新の情報を検索して分析をまとめる株分析アプリ。',
+      flow:[['入力','銘柄を指定'],['検索','Claude APIのWeb検索で最新情報を集める'],['分析','集めた情報をまとめて表示']],
+      points:['<b>最新の情報を使う。</b>AIが学習した時点の知識だけに頼らずに、Web検索を組み合わせた。'],
+      learn:'外部APIを組み合わせてアプリを作る流れを、ひと通り経験できた。'},
+    jukebox:{t:'WEATHER JUKEBOX',s:'Google Apps Script ／ iTunes API ／ QRコード',
+      about:'授業で配られたGASのサンプル（iTunes API・YouTube検索・QRコードを使うもの）を、大きく作り変えた作品。天気に合わせて曲を選んで、ウェブアプリとして公開した。',
+      flow:[['天気','今の天気をもとにする'],['選曲','iTunes APIで曲を探す'],['再生','YouTube検索へのリンクとQRコードを出す']],
+      points:['<b>サンプルを作り変えた。</b>スプレッドシートで動くサンプルを、「天気で選曲する」というテーマのあるウェブアプリにした。','<b>見た目と面白さ。</b>課題を「面白くて見た目のいいもの」にすることを目標にした。'],
+      learn:'配られたコードを読んで、自分のアイデアに合わせて組み替える力がついた。'}
+  };
+  const dlg=document.getElementById('detail'),body=document.getElementById('dt-body');
+  function open(id,from){
+    const w=W[id];if(!w)return;
+    document.getElementById('dt-title').textContent=w.t;
+    document.getElementById('dt-stack').textContent=w.s;
+    body.innerHTML=
+      `<section><h4>概要</h4><p>${w.about}</p></section>`+
+      `<section><h4>仕組み</h4><div class="flow">${w.flow.map(f=>`<div><b>${f[0]}</b>${f[1]}</div>`).join('')}</div></section>`+
+      `<section><h4>工夫したところ</h4><ul>${w.points.map(p=>`<li>${p}</li>`).join('')}</ul></section>`+
+      `<section><h4>学んだこと</h4><p>${w.learn}</p></section>`+
+      (w.play?`<div class="dt-cta"><a class="btn" href="${w.play}">ブラウザで遊ぶ</a></div>`:'');
+    dlg._from=from;dlg.showModal();body.scrollTop=0;
+  }
+  document.querySelectorAll('.work[data-id]').forEach(el=>{
+    el.addEventListener('click',()=>open(el.dataset.id,el));
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(el.dataset.id,el)}});
+  });
+  document.getElementById('dt-close').onclick=()=>dlg.close();
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  dlg.addEventListener('close',()=>dlg._from&&dlg._from.focus());
 })();
 
 /* 隠しコマンド：↑↑↓↓←→←→BA */

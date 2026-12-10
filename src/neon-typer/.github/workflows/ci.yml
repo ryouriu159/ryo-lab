@@ -1,0 +1,57 @@
+# GitHub に push するたびに、Windows / macOS / Linux でテストを実行する。
+# v から始まるタグ（例: v1.1.0）を push すると、各 OS 用のパッケージも作ってダウンロードできるようにする。
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Test (Linux は仮想画面の中で、画面のテストも動かす)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a sh ./mvnw -B test
+      - name: Test
+        if: runner.os != 'Linux'
+        shell: bash
+        run: sh ./mvnw -B test
+
+  package:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: echo.| packaging\build-installer.bat
+      - name: Package (macOS / Linux)
+        if: runner.os != 'Windows'
+        run: sh packaging/build-installer.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neon-typer-${{ runner.os }}
+          path: target/installer

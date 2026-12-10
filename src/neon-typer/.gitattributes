@@ -1,0 +1,5 @@
+# 起動スクリプトの改行コードを固定（Windows と Mac で共有しても壊れないように）
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+mvnw   text eol=lf
+*.sh   text eol=lf

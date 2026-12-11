@@ -87,7 +87,7 @@ class App {
   showHowTo(then) { this.switchTo(new HowToScene(this, then)); }
   showStats() { this.switchTo(new StatsScene(this)); }
   showCredits() { this.switchTo(new CreditsScene(this)); }
-  quit() { this.sound.stopAll(); location.href = '../../#works'; }
+  quit() { this.sound.stopAll(); location.href = '../../#arcade'; }
 }
 
 window.__nt = new App(document.getElementById('stage'));

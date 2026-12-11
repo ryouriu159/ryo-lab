@@ -1,0 +1,15 @@
+NEON//TYPER word lists (japanese.txt, english.txt)
+
+These files contain data derived from:
+  - JMdict (c) Electronic Dictionary Research and Development Group
+    https://www.edrdg.org/edrdg/licence.html
+  - wordfreq by Robyn Speer
+    https://github.com/rspeer/wordfreq
+
+Both sources are licensed under Creative Commons Attribution-ShareAlike 4.0
+(CC BY-SA 4.0). Accordingly, these word list files are distributed under
+CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/
+
+The hand-written words at the top of each file (the neon / cyberpunk themed
+section) were written by the NEON//TYPER team and are also released under
+CC BY-SA 4.0 as part of these files.

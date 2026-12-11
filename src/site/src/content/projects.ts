@@ -1,0 +1,111 @@
+// 作品と遊べるゲームのデータ（日本語・英語）
+export type L = { ja: string; en: string }
+export type Project = {
+  id: string
+  title: string
+  cat: 'game' | 'web' | 'ai'
+  stack: string[]
+  media?: string
+  play?: string
+  src?: string
+  one: L
+  about: L
+  flow: { ja: [string, string][]; en: [string, string][] }
+  points: { ja: string[]; en: string[] }
+  learn: L
+}
+
+export const projects: Project[] = [
+  {
+    id: 'chess-ai', title: 'Chess AI', cat: 'game', media: 'chess', play: 'games/chess-ai/',
+    stack: ['JavaScript', 'Three.js', 'Stockfish (WASM)', 'Web Worker'],
+    one: { ja: 'Stockfishをブラウザで動かした3DチェスAI。難易度10段階、棋譜の保存・リプレイ対応。', en: 'A 3D chess game against Stockfish running in the browser via WebAssembly. 10 levels, PGN save & replay.' },
+    about: {
+      ja: '3Dの盤面で、チェスエンジンStockfishと対戦できるブラウザゲーム。インストール不要で、URLを開くだけで遊べる。高校のころ、チームでLLMにチェスゲームを作らせて仮説検証を繰り返した経験が出発点になっている。',
+      en: 'A browser game where you play Stockfish on a 3D board — no install, just open the URL. It grew out of a high-school team project where we kept testing hypotheses by having an LLM build a chess game.',
+    },
+    flow: {
+      ja: [['入力', '3D盤面か2Dミニマップで駒を選んで動かす'], ['ルール判定', '合法手・チェック・昇格・ステイルメイトを判定'], ['AI思考', '局面をUCIコマンドでWeb Workerに送り、Stockfishが探索'], ['反映', '最善手を受け取って3Dの駒を動かし、評価バーを更新']],
+      en: [['Input', 'Pick and move pieces on the 3D board or the 2D minimap'], ['Rules', 'Legal moves, check, promotion and stalemate'], ['Engine', 'The position goes to a Web Worker as UCI; Stockfish searches'], ['Update', 'The best move animates on the board and the eval bar updates']],
+    },
+    points: {
+      ja: ['<b>重い計算を別スレッドへ。</b>StockfishをWeb Workerで動かしているので、AIが考えている間も画面が固まらない。', '<b>難易度は10段階。</b>Stockfish本来のスキルレベルと探索の深さに加えて、「一定の確率でランダムな手を指す」設定を足した。チェスを初めて触る人でも勝てるようにしている。', '<b>「指す手」と「評価」を分けて扱う。</b>形勢判断のための探索と、AIが指すための探索が混ざると、関係ない手を指してしまうことがある。フラグで区別して、その結果を無視するようにした。', '<b>対局を続けたくなる機能。</b>持ち時間の設定（ブレット〜クラシカル）、PGN/FENでの保存と読み込み、棋譜のリプレイ、勝率などの統計、日本語と英語の切り替えに対応。', '<b>見た目の調整。</b>盤面テーマ、背景、駒の材質を変えられる。光の強さ（ブルーム）やカメラの速度も設定で調整できる。'],
+      en: ['<b>Heavy work off the main thread.</b> Stockfish runs in a Web Worker, so the UI never freezes while it thinks.', '<b>Ten difficulty levels.</b> On top of Stockfish’s skill level and search depth, I added a chance of random moves so beginners can win too.', '<b>Separating “play” from “evaluate”.</b> When evaluation searches mixed with move searches, the AI sometimes played unrelated moves. A flag now tells them apart.', '<b>Features that keep you playing.</b> Time controls from bullet to classical, PGN/FEN save and load, replay, stats, and JP/EN.', '<b>Look and feel.</b> Board themes, backgrounds, piece materials, bloom strength and camera speed are all adjustable.'],
+    },
+    learn: { ja: 'AIに「何をどう伝えれば狙った動きになるか」を試しては直す、を繰り返した作品。指示が合っているのか分からず行き詰まった時期もあって、そのときはAI活用の事例集を参考にしながら進め方を見直した。', en: 'I kept testing and fixing how to tell an AI what I wanted. When I got stuck not knowing whether my instructions were right, I studied case studies of AI-assisted development and changed my approach.' },
+  },
+  {
+    id: 'neon-typer', title: 'NEON//TYPER', cat: 'game', media: 'typer', play: 'games/neon-typer/', src: 'https://github.com/ryouriu159/ryo-lab/tree/main/src/neon-typer',
+    stack: ['Java 17', 'JavaFX', 'Maven', 'JUnit', 'GitHub Actions', 'JS (web port)'],
+    one: { ja: 'JavaFXのタイピングゲーム。約8,000行・テスト35件。何通りもの打ち方を受け付けるローマ字判定。', en: 'A JavaFX typing game — ~8,000 lines, 35 tests, romaji judging that accepts every way of typing.' },
+    about: {
+      ja: '「打つたびに光って、弾けて、揺れて、鳴る」気持ちよさを最優先にした、JavaFXのタイピングゲーム（v1.1.0）。日本語（ローマ字）と英語の2モード、60秒・ENDLESS・苦手キー練習の3ルール、難易度3段階。ソースは約8,000行、テストは35件。Javaが入っていないPCでも動くインストーラまで用意した。さらにブラウザ版へ移植し、判定・得点・抽選のロジックは元のJavaと同じ計算のまま、テストもNode.jsに移して44件が通ることを確認した。',
+      en: 'A JavaFX typing game (v1.1.0) built around one feeling: every keystroke flashes, bursts, shakes and sings. Japanese (romaji) and English modes, three rule sets, three difficulties. About 8,000 lines and 35 tests, with installers that run without Java. I then ported it to the browser, keeping the judging, scoring and lottery math identical to the Java code and moving the tests to Node.js (44 passing).',
+    },
+    flow: {
+      ja: [['入力', 'キー入力を1文字ずつ受け取る'], ['ローマ字判定', '読みの今の位置から打ち方の候補を作って、入力が候補の先頭と一致するかを見る'], ['抽選と演出', '単語ごとにボーナスを抽選して、期待度の色・保留・煽り・FEVERで見せる'], ['記録', 'WPM・キーごとのミス率・実績を保存して、苦手キー練習に使う']],
+      en: [['Input', 'Receive keys one at a time'], ['Romaji', 'Build candidate spellings from the current reading and match prefixes'], ['Bonus', 'Draw a bonus per word and stage it with colors, holds and FEVER'], ['Records', 'Save WPM, per-key misses and achievements for weak-key practice']],
+    },
+    points: {
+      ja: ['<b>ローマ字の打ち方をいくつでも受け付ける。</b>shi/si/ci、tsu/tu、n/nn/xn、kya/kixya、kka/xtu など。特に「ん」は、nだけで確定させるか次の文字を見るまで保留するかの判断が難しくて、一番苦労したところ。', '<b>パチンコの演出をタイピングに。</b>「いつ来るか分からないご褒美」の研究（報酬予測誤差）をもとに、ボーナス単語、期待度の色、保留表示、煽り、FEVERを入れた。それでもランクはWPMと正確率だけで決まる、腕のゲーム。', '<b>安全とアクセシビリティ。</b>WCAG 2.3.1にならって点滅は1秒に3回以下。点滅を減らす設定、色だけに頼らない表示、日英切り替えにも対応。', '<b>音は全部プログラムで合成。</b>打鍵音は1打ごとに音階が上がり、単語を打ち切ると和音で締める。BGMは3種類。', '<b>製品として仕上げた。</b>JUnitのテスト35件。20fpsを切ったら自動でパーティクルを減らす。タグをpushするとWindows・Mac・Linux用のインストーラが自動で作られる。'],
+      en: ['<b>Every romaji spelling works.</b> shi/si/ci, tsu/tu, n/nn/xn, kya/kixya, kka/xtu… Deciding when a single “n” is final was the hardest part.', '<b>Pachinko-style staging for typing.</b> Based on reward-prediction-error research: bonus words, expectation colors, holds and FEVER — while rank still depends only on WPM and accuracy.', '<b>Safety and accessibility.</b> Flashes stay at or under 3 per second (WCAG 2.3.1), with a reduced-flash option and labels that don’t rely on color.', '<b>All sound is synthesized.</b> Keystrokes climb a scale and finished words resolve on a chord. Three BGM tracks.', '<b>Shipped like a product.</b> 35 JUnit tests, automatic particle reduction under 20 fps, and CI that builds installers for three OSes on every tag.'],
+    },
+    learn: { ja: 'あえて性能が控えめなGitHub Copilotで作り始めたので、仕組みを自分で考える部分が多かった。最初は2人で作る予定だったけど、結果として1人で最後まで仕上げた。日本語入力の「当たり前」を再現する難しさと、「気持ちいい」を数字やルールで設計するおもしろさを知った作品。', en: 'I deliberately started with a modest assistant (GitHub Copilot), so I had to design most of the logic myself — and ended up finishing a planned two-person project alone. I learned how hard “obvious” Japanese input is, and how fun it is to design “feels good” with numbers and rules.' },
+  },
+  {
+    id: 'talkrank', title: 'TalkRank', cat: 'ai',
+    stack: ['React', 'Claude API'],
+    one: { ja: '会話の内容をClaude APIが採点するゲーム。話し方で点数が変わる。', en: 'A conversation game scored by AI — how you talk changes your score.' },
+    about: { ja: 'AIが演じる相手と会話して、そのやり取りを別のAIが審査員として採点するゲーム。デイリーチャレンジや面接練習のモードもある。', en: 'You talk with a character played by one AI while another AI judges the conversation. Includes daily challenges and an interview-practice mode.' },
+    flow: { ja: [['会話', 'AIが役になりきった相手と話す'], ['審査', '審査役のAIが会話の中身を読んで採点'], ['結果', 'スコアと機嫌メーターで反応が見える']], en: [['Talk', 'Chat with an AI in character'], ['Judge', 'A second AI reads the conversation and scores it'], ['Result', 'Score and a mood meter show the reaction']] },
+    points: {
+      ja: ['<b>役割を2つに分けた。</b>「会話の相手」と「審査員」を別のAIとして動かし、ゲームとしてちゃんと点数が付くようにした。', '<b>何度も作り直した。</b>作りながら設計を大きく見直して、v1からv4以上まで構造を作り直してきた。', '<b>続けて遊べる仕掛け。</b>デイリーチャレンジ、機嫌メーター、就活にも使える面接練習モード。'],
+      en: ['<b>Two separate roles.</b> The partner and the judge are different AIs, so the game produces real scores.', '<b>Rebuilt many times.</b> I reworked the architecture from v1 to v4 and beyond while building it.', '<b>Reasons to come back.</b> Daily challenges, a mood meter, and an interview-practice mode.'],
+    },
+    learn: { ja: 'AIの出力をそのまま見せるだけじゃなくて、ゲームのルールにどう組み込むか。そこを設計する大切さを学んだ。', en: 'Not just showing AI output, but designing how it fits into game rules.' },
+  },
+  {
+    id: 'shonai-drift', title: 'SHONAI DRIFT', cat: 'game',
+    stack: ['JavaScript', 'Three.js', 'Single HTML'],
+    one: { ja: '地元・庄内を舞台にしたブラウザ3Dレースゲーム。画面分割で2人対戦。', en: 'A browser 3D racing game set in my hometown, Shonai — with split-screen versus.' },
+    about: { ja: 'Three.jsで作ったブラウザの3Dレースゲーム。HTMLファイル1つだけで動く。', en: 'A 3D racing game in Three.js that runs from a single HTML file.' },
+    flow: { ja: [['車を選ぶ', '特徴の違う車タイプから選ぶ'], ['走る', 'コースを走り、ブーストパッドで加速'], ['スコア', 'タイムボーナスで点数が決まる']], en: [['Pick', 'Choose from car types with different handling'], ['Drive', 'Race the track and hit boost pads'], ['Score', 'Time bonuses decide the score']] },
+    points: {
+      ja: ['<b>画面分割で2人対戦。</b>1台のPCで2人が同時に遊べるように、画面を分けて描画している。', '<b>複数のコース。</b>Jungle RuinsやNeon Circuitなど、雰囲気の違うコースを用意した。', '<b>車ごとの個性とスコアの仕組み。</b>車のタイプで走り方が変わり、タイムボーナスでスコアが決まる。'],
+      en: ['<b>Split-screen versus.</b> Two players on one PC, rendered in two viewports.', '<b>Several tracks.</b> Jungle Ruins, Neon Circuit and more, each with its own mood.', '<b>Character and scoring.</b> Car types drive differently; time bonuses decide the score.'],
+    },
+    learn: { ja: '1ファイルに3D描画・入力処理・ゲームの進行をまとめる中で、コードをどう整理するかを考えるようになった。', en: 'Fitting rendering, input and game flow into one file taught me to think about how code is organized.' },
+  },
+  {
+    id: 'kabu-scope', title: 'KABU-SCOPE', cat: 'ai',
+    stack: ['React', 'Claude API', 'Web Search'],
+    one: { ja: '銘柄を入れると、AIが最新ニュースを検索して分析レポートを作る株分析アプリ。', en: 'Enter a ticker and AI searches the latest news to write an analysis.' },
+    about: { ja: '銘柄を入れると、AIがWebで最新の情報を検索して分析をまとめる株分析アプリ。', en: 'A stock analysis app: AI searches the web for the latest information and summarizes it.' },
+    flow: { ja: [['入力', '銘柄を指定'], ['検索', 'Claude APIのWeb検索で最新情報を集める'], ['分析', '集めた情報をまとめて表示']], en: [['Input', 'Choose a ticker'], ['Search', 'Collect fresh info with Claude’s web search'], ['Analyze', 'Summarize and display']] },
+    points: { ja: ['<b>最新の情報を使う。</b>AIが学習した時点の知識だけに頼らずに、Web検索を組み合わせた。'], en: ['<b>Fresh information.</b> Combines web search instead of relying only on what the model already knows.'] },
+    learn: { ja: '外部APIを組み合わせてアプリを作る流れを、ひと通り経験できた。', en: 'Experienced the full flow of building an app around external APIs.' },
+  },
+  {
+    id: 'weather-jukebox', title: 'WEATHER JUKEBOX', cat: 'web',
+    stack: ['Google Apps Script', 'iTunes API', 'QR'],
+    one: { ja: '天気に合う曲を提案するWebアプリ。iTunes API・YouTube検索・QRコードを連携。', en: 'A web app that picks songs for today’s weather — iTunes API, YouTube search and QR codes.' },
+    about: { ja: '授業で配られたGASのサンプルを大きく作り変えた作品。天気に合わせて曲を選んで、ウェブアプリとして公開した。', en: 'A heavy rework of a class sample in Google Apps Script: it chooses music for the weather and is published as a web app.' },
+    flow: { ja: [['天気', '今の天気をもとにする'], ['選曲', 'iTunes APIで曲を探す'], ['再生', 'YouTube検索へのリンクとQRコードを出す']], en: [['Weather', 'Start from the current weather'], ['Pick', 'Find songs with the iTunes API'], ['Play', 'Show a YouTube search link and a QR code']] },
+    points: { ja: ['<b>サンプルを作り変えた。</b>スプレッドシートで動くサンプルを、テーマのあるウェブアプリにした。', '<b>見た目と面白さ。</b>課題を「面白くて見た目のいいもの」にすることを目標にした。'], en: ['<b>Rebuilt the sample.</b> Turned a spreadsheet script into a themed web app.', '<b>Fun and good-looking.</b> The goal was to make a class assignment something people enjoy.'] },
+    learn: { ja: '配られたコードを読んで、自分のアイデアに合わせて組み替える力がついた。', en: 'Learned to read given code and reshape it around my own idea.' },
+  },
+]
+
+export type Game = { title: string; media?: string; href?: string; kind: L; keys: string; wip?: boolean }
+export const games: Game[] = [
+  { title: '玉鋼 刀鍛冶', media: 'katana', href: 'games/katana/', kind: { ja: '刀鍛冶シミュレーション', en: 'Katana forging sim' }, keys: 'MOUSE' },
+  { title: 'Chess AI', media: 'chess', href: 'games/chess-ai/', kind: { ja: 'Stockfish 3Dチェス', en: 'Stockfish 3D chess' }, keys: 'MOUSE' },
+  { title: 'MONDBLITZ', media: 'mondblitz', href: 'games/mondblitz.html', kind: { ja: '2Dアクション', en: '2D action' }, keys: 'WASD / J K L' },
+  { title: 'PLANET FORGE', media: 'planet', href: 'games/planet-forge.html', kind: { ja: '3D惑星開拓', en: '3D planet automation' }, keys: 'WASD / MOUSE' },
+  { title: '灰鉄の鍛冶屋', media: 'ashen', href: 'games/ashen-anvil.html', kind: { ja: '鍛冶シミュレーション', en: 'Blacksmith sim' }, keys: 'MOUSE' },
+  { title: 'NEON//TYPER', media: 'typer', href: 'games/neon-typer/', kind: { ja: 'タイピング（JavaFX版をブラウザへ移植）', en: 'Typing (JavaFX → web port)' }, keys: 'KEYBOARD' },
+  { title: 'DELVE', media: 'delve', href: 'games/delve.html', kind: { ja: 'ダンジョン探索', en: 'Dungeon crawler' }, keys: 'WASD' },
+  { title: '3D Chess', media: 'chess3d', href: 'games/chess3d.html', kind: { ja: '3Dチェス', en: '3D chess' }, keys: 'MOUSE' },
+  { title: '配線ラボ', media: 'haisen', href: 'games/haisen-lab.html', kind: { ja: '回路シミュレータ', en: 'Circuit simulator' }, keys: 'MOUSE' },
+  { title: 'PIXEL//TYPER', kind: { ja: 'タイピング — 制作中', en: 'Typing — in progress' }, keys: '—', wip: true },
+]

@@ -1,0 +1,151 @@
+@import '@fontsource/bebas-neue/400.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/noto-sans-jp/400.css';
+@import '@fontsource/noto-sans-jp/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #0a0a0a;
+  --iron: #141210;
+  --soot: #1e1b18;
+  --ash: #8a847c;
+  --bone: #f2ede4;
+  --crimson: #b3122e;
+  --ember: #ff5a1f;
+  --molten: #ffb347;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-metal: cubic-bezier(0.7, 0, 0.2, 1);
+  --pad: clamp(20px, 5vw, 80px);
+}
+
+html { background: var(--ink); }
+body {
+  background: var(--ink);
+  color: var(--bone);
+  font-family: Inter, 'Noto Sans JP', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+::selection { background: var(--crimson); color: var(--bone); }
+:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; border-radius: 4px; }
+
+.mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.display {
+  font-family: 'Bebas Neue', Anton, sans-serif;
+  letter-spacing: -0.01em;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+
+/* ---------- Glass（Liquid Glass風：屈折は SVG フィルタ、未対応ならぼかしのみ） ---------- */
+.glass {
+  isolation: isolate;
+  background:
+    linear-gradient(180deg, rgba(255, 244, 230, 0.10), rgba(255, 244, 230, 0.02) 45%, rgba(20, 14, 10, 0.18));
+  -webkit-backdrop-filter: blur(14px) saturate(160%) brightness(1.05);
+  backdrop-filter: blur(14px) saturate(160%) brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 225, 0.28),
+    inset 0 -1px 0 rgba(255, 120, 60, 0.10),
+    inset 0 0 0 1px rgba(255, 235, 215, 0.10),
+    0 12px 40px rgba(0, 0, 0, 0.45);
+}
+@supports (backdrop-filter: url(#lg)) {
+  .glass.refract {
+    -webkit-backdrop-filter: url(#lg-refract) blur(10px) saturate(160%) brightness(1.05);
+    backdrop-filter: url(#lg-refract) blur(10px) saturate(160%) brightness(1.05);
+  }
+}
+/* 縁のハイライト（上が強く、下にほのかな残り火） */
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(170deg, rgba(255, 245, 235, 0.55), rgba(255, 245, 235, 0.05) 35%, rgba(255, 245, 235, 0) 60%, rgba(255, 110, 50, 0.35));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+.pill { border-radius: 999px; }
+.card { border-radius: 20px; }
+
+.btn-glass {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 54px;
+  padding: 0 28px;
+  font-weight: 500;
+  font-size: 16px;
+  color: var(--bone);
+  transition: transform 450ms var(--ease), box-shadow 450ms var(--ease);
+}
+.btn-glass:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 225, 0.35),
+    inset 0 0 0 1px rgba(255, 140, 80, 0.25),
+    0 0 0 1px rgba(255, 90, 31, 0.15),
+    0 14px 44px rgba(255, 90, 31, 0.18),
+    0 12px 40px rgba(0, 0, 0, 0.45);
+}
+.btn-glass svg { transition: transform 450ms var(--ease); }
+.btn-glass:hover svg { transform: translate(3px, 0); }
+.btn-glass.diag:hover svg { transform: translate(2px, -2px); }
+
+/* フィルムグレイン */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* マスクから文字がせり上がる */
+.rise-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-top: 0.06em; }
+.rise-mask > span { display: inline-block; transform: translateY(105%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .grain { animation: none; }
+  .rise-mask > span { transform: none !important; }
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* ---------- セクション共通 ---------- */
+.chip { transition: box-shadow 450ms var(--ease), color 450ms var(--ease); }
+.chip:hover { color: var(--molten); box-shadow: inset 0 1px 0 rgba(255,240,225,.3), 0 0 0 1px rgba(255,90,31,.25), 0 10px 30px rgba(255,90,31,.14); }
+.work-point b { color: var(--bone); font-weight: 500; }
+.work-dialog::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4px); }
+.work-dialog[open] { animation: dlg-in 600ms var(--ease); }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(24px) scale(.985); } to { opacity: 1; transform: none; } }
+html.molten body, html.molten .text-bone, html.molten .text-ash { color: var(--molten) !important; transition: color 300ms; }
+html.molten { animation: flash 600ms ease-out; }
+@keyframes flash { 0% { filter: brightness(1.8); } 100% { filter: none; } }

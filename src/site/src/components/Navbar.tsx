@@ -89,8 +89,9 @@ export default function Navbar() {
                 </button>
               </li>
             ))}
-            <span
-              className="pointer-events-none absolute -bottom-[2px] h-px bg-ember"
+            <li
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-[2px] h-px list-none bg-ember"
               style={{ left: bar.x + 14, width: Math.max(0, bar.w - 28), opacity: bar.o, transition: 'all 450ms var(--ease)', boxShadow: '0 0 8px var(--ember)' }}
             />
           </ul>

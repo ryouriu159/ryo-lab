@@ -29,7 +29,7 @@ export default function Footer() {
     <footer className="relative overflow-hidden px-[var(--pad)] pt-24" style={{ background: 'linear-gradient(to bottom, #0a0a0a, #121416 60%, #16191b)' }} data-scene="09 / COOLDOWN">
       <div className="mx-auto flex max-w-[1440px] flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <span className="text-ash">© 2026 Ryo Nagayama</span>
-        <span className="mono text-[10px] text-ash/70">{t.footer.built}</span>
+        <span className="mono text-[10px] text-ash">{t.footer.built}</span>
         <button onClick={() => scrollTo({ top: 0, behavior: 'smooth' })} className="glass pill btn-glass w-max">
           {t.footer.back} <span aria-hidden="true">↑</span>
         </button>

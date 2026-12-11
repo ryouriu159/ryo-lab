@@ -53,7 +53,7 @@ export default function Arcade() {
                 <div>
                   <h3 className="display text-bone" style={{ fontSize: 'clamp(2rem, 2.6vw, 2.6rem)' }}>{g.title}</h3>
                   <p className="mt-1 text-[14px] text-ash">{g.kind[lang]}</p>
-                  <p className="mono mt-3 text-[10px] text-ash/70">{g.keys}</p>
+                  <p className="mono mt-3 text-[10px] text-ash">{g.keys}</p>
                 </div>
                 <span className={`pill flex h-10 shrink-0 items-center gap-2 px-4 text-sm ${g.wip ? 'border border-soot text-ash' : 'glass text-bone transition-colors duration-300 group-hover:text-ember'}`}>
                   {g.wip ? t.arcade.soon : <>{t.arcade.play} <span aria-hidden="true">↗</span></>}
@@ -64,7 +64,7 @@ export default function Arcade() {
           const cls = 'group relative block shrink-0 overflow-hidden rounded-[20px] border border-soot bg-[#0e0c0b] min-[900px]:w-[min(30vw,440px)] transition-[transform,border-color,box-shadow] duration-500 ease-[var(--ease)]'
           return g.href
             ? <a key={g.title} href={ROOT + g.href} target="_blank" rel="noopener" className={`${cls} hover:-translate-y-1.5 hover:border-crimson/50 hover:shadow-[0_24px_60px_rgba(0,0,0,.5),0_0_40px_rgba(255,90,31,.08)]`} data-cursor={t.arcade.play}>{inner}</a>
-            : <div key={g.title} className={`${cls} opacity-60`}>{inner}</div>
+            : <div key={g.title} className={`${cls} opacity-80 saturate-50`}>{inner}</div>
         })}
       </div>
     </section>

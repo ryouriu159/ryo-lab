@@ -1,16 +1,584 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0A0A0A" />
-    <meta name="description" content="RYO LAB — 永山 諒のポートフォリオ。ゲーム・Webアプリ・AIを使った作品集。" />
-    <title>RYO LAB — Software Engineer &amp; Game Developer</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230A0A0A'/%3E%3Cpath d='M9 25V7h8a5 5 0 0 1 0 10h-8M16 17l7 8' stroke='%23F2EDE4' stroke-width='2.4' fill='none'/%3E%3Ccircle cx='23' cy='25' r='1.8' fill='%23FF5A1F'/%3E%3C/svg%3E" />
-    <script type="module" crossorigin src="/ryo-lab/new/assets/index-Dp6S_dtc.js"></script>
-    <link rel="stylesheet" crossorigin href="/ryo-lab/new/assets/index-D31Q2nw1.css">
-  </head>
-  <body>
-    <div id="root"></div>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RYO LAB 号外 | 永山 諒 ポートフォリオ</title>
+<meta name="description" content="ゲーム・Webアプリ・AIツールを作る、永山 諒（Ryo）のポートフォリオ。">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --paper:#f2ede2; --paper-2:#e9e2d3; --ink:#1a1714; --ink-2:#4a443d; --ink-3:#7a7268;
+  --shu:#c2361f; --rule:#1a1714;
+  --serif:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --wrap:1240px; --gut:24px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.85;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.35;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .33  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+a{color:inherit}
+img,video,svg{display:block;max-width:100%}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}
+:focus-visible{outline:2px solid var(--shu);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* 上の帯 */
+.topbar{border-bottom:1px solid var(--rule);font-size:13px;letter-spacing:.06em}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;height:44px;gap:16px}
+.topbar nav{display:flex;gap:22px}
+.topbar nav a{text-decoration:none;color:var(--ink-2)}
+.topbar nav a:hover{color:var(--shu)}
+
+/* 題字 */
+.mast{padding:28px 0 0}
+.mast-row{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;border-bottom:5px double var(--rule);padding-bottom:18px}
+.mast h1{white-space:nowrap;font-family:var(--serif);font-weight:800;font-size:clamp(56px,10.5vw,148px);line-height:.86;letter-spacing:-.02em;display:flex;align-items:center;gap:.16em}
+.gogai{display:inline-block;background:var(--shu);color:var(--paper);font-size:.52em;line-height:1;padding:.12em .16em .16em;letter-spacing:.04em;transform-origin:50% 60%}
+.mast-side{font-size:13px;line-height:1.7;text-align:right;color:var(--ink-2);padding-bottom:6px;white-space:nowrap}
+.mast-side b{display:block;font-family:var(--serif);font-size:17px;color:var(--ink);font-weight:700}
+.mast-meta{display:flex;justify-content:space-between;font-size:12.5px;letter-spacing:.08em;padding:7px 0;border-bottom:1px solid var(--rule);color:var(--ink-2)}
+
+/* 写真（動く写真） */
+.photo{position:relative;overflow:hidden;background:#2a2622;isolation:isolate}
+.photo video,.photo img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.22) brightness(1.04) sepia(.12);transition:filter .5s ease}
+.photo::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.55;transition:opacity .5s;
+  background:radial-gradient(circle,rgba(26,23,20,.55) .9px,transparent 1.5px) 0 0/4px 4px}
+.photo:hover video,.photo:hover img,.color .photo video,.color .photo img{filter:none}
+.photo.flat::after{opacity:.18}
+.photo:hover::after,.color .photo::after{opacity:0}
+.kb img{animation:kb 22s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.14) translate(-3%,2%)}}
+figcaption{font-size:12.5px;color:var(--ink-2);line-height:1.6;padding-top:8px}
+figcaption b{color:var(--ink);font-weight:700;margin-right:.5em}
+
+/* 一面 */
+.front{display:grid;grid-template-columns:3fr 6.4fr 2.6fr;gap:0;border-bottom:1px solid var(--rule)}
+.front>*{padding:26px 0}
+.f-lead{padding-right:26px;border-right:1px solid var(--rule)}
+.f-photo{padding:26px 26px;border-right:1px solid var(--rule)}
+.f-photo .photo{aspect-ratio:4/3}
+.f-head{padding-left:22px;display:flex;gap:14px;justify-content:center;position:relative}
+.kicker{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.12em;color:var(--shu);border-top:2px solid var(--shu);padding-top:6px;margin-bottom:14px}
+.f-lead h2{font-family:var(--serif);font-weight:800;font-size:clamp(26px,2.4vw,34px);line-height:1.35;margin-bottom:16px}
+.f-lead p{font-size:15.5px;color:var(--ink-2)}
+.f-lead p+p{margin-top:.8em}
+.dropcap::first-letter{float:left;font-family:var(--serif);font-weight:800;font-size:3.5em;line-height:.9;padding:.04em .08em 0 0;color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;text-decoration:none;padding:11px 18px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);transition:background .2s,color .2s}
+.btn:hover{background:var(--shu);border-color:var(--shu)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.vhead{writing-mode:vertical-rl;font-family:var(--serif);font-weight:800;line-height:1.08;letter-spacing:.02em}
+.vhead.big{font-size:clamp(54px,5.6vw,80px)}
+.vdeck{writing-mode:vertical-rl;font-family:var(--serif);font-weight:700;font-size:18px;line-height:1.5;color:var(--ink-2);padding-top:2.2em}
+.tcy{text-combine-upright:all}
+.hanko{position:absolute;right:4px;bottom:26px;width:74px;height:74px;border-radius:50%;border:3px solid var(--shu);color:var(--shu);display:grid;place-items:center;font-family:var(--serif);font-weight:800;font-size:38px;transform:rotate(-12deg);opacity:.9;
+  box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 4px var(--shu)}
+
+/* 目次 */
+.index{display:grid;grid-template-columns:auto 1fr;border-bottom:1px solid var(--rule)}
+.index h3{font-family:var(--serif);font-size:15px;font-weight:800;padding:14px 18px 14px 0;border-right:1px solid var(--rule);display:flex;align-items:center;letter-spacing:.1em}
+.index ul{list-style:none;display:flex;flex-wrap:wrap}
+.index li{border-right:1px solid rgba(26,23,20,.25)}
+.index a{display:block;padding:14px 18px;text-decoration:none;font-size:14px;line-height:1.4}
+.index a span{display:block;font-size:11.5px;color:var(--ink-3);letter-spacing:.08em}
+.index a:hover{background:var(--paper-2)}
+
+/* 特集記事 */
+.story{border-bottom:1px solid var(--rule);padding:56px 0 60px;scroll-margin-top:12px}
+.story-top{display:flex;align-items:baseline;gap:16px;margin-bottom:18px;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.men{white-space:nowrap;font-family:var(--serif);font-weight:800;font-size:15px;background:var(--ink);color:var(--paper);padding:2px 10px;letter-spacing:.1em}
+.story-top .tag{font-size:13px;color:var(--ink-2);letter-spacing:.06em}
+.story-top .name{margin-left:auto;font-weight:700;font-size:14px;letter-spacing:.06em}
+.story h2,.short h2,.f-lead h2{word-break:auto-phrase;text-wrap:balance}
+.story h2{font-family:var(--serif);font-weight:800;font-size:clamp(40px,6vw,84px);line-height:1.08;letter-spacing:-.01em;margin-bottom:14px}
+.deck{font-family:var(--serif);font-weight:700;font-size:clamp(17px,1.6vw,21px);line-height:1.65;color:var(--ink-2);max-width:46em;margin-bottom:30px}
+.story-grid{display:grid;grid-template-columns:7fr 5fr;gap:0}
+.story-grid>figure{padding-right:28px;border-right:1px solid var(--rule)}
+.story-grid>figure .photo{aspect-ratio:16/9}
+.story-side{padding-left:28px}
+.flow{list-style:none;counter-reset:f;margin-top:4px}
+.flow li{counter-increment:f;display:grid;grid-template-columns:34px 1fr;gap:4px 10px;padding:10px 0;border-top:1px dotted rgba(26,23,20,.5);font-size:15px;line-height:1.65}
+.flow li::before{content:counter(f);font-family:var(--serif);font-weight:800;font-size:22px;line-height:1.1;color:var(--shu)}
+.flow b{display:block;font-weight:700}
+h4{font-family:var(--serif);font-weight:800;font-size:17px;letter-spacing:.08em;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+h4::after{content:"";flex:1;border-top:1px solid var(--rule)}
+.cols{columns:2;column-gap:44px;column-rule:1px solid rgba(26,23,20,.35);margin-top:34px;font-size:15.5px}
+.cols>*{break-inside:avoid}
+.cols h4{margin-top:4px}
+.cols ul{list-style:none;margin-bottom:22px}
+.cols li{padding-left:1em;text-indent:-1em;margin-bottom:.7em}
+.cols li::before{content:"■";color:var(--shu);font-size:.6em;vertical-align:.25em;margin-right:.55em}
+.cols li b{font-weight:700}
+.cols p{margin-bottom:22px}
+.memo{margin-top:22px;border:1.5px solid var(--ink);padding:14px 16px 16px;background:var(--paper)}
+.memo h5{font-family:var(--serif);font-weight:800;font-size:15px;letter-spacing:.12em;margin-bottom:6px;display:flex;justify-content:space-between}
+.memo h5 small{font-family:var(--sans);font-weight:500;font-size:11.5px;color:var(--ink-3);letter-spacing:.06em}
+.memo pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;color:var(--ink-2);white-space:pre-wrap}
+.memo .btns{margin-top:14px}
+.memo .btn{font-size:13.5px;padding:9px 14px}
+
+/* 短い記事（三段） */
+.shorts{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--rule)}
+.short{padding:40px 26px 44px;border-right:1px solid var(--rule);scroll-margin-top:12px}
+.short:first-child{padding-left:0}
+.short:last-child{border-right:0;padding-right:0}
+.short h2{font-family:var(--serif);font-weight:800;font-size:clamp(30px,3vw,42px);line-height:1.15;margin:10px 0 10px}
+.short .deck{font-size:15.5px;margin-bottom:18px}
+.short .photo{aspect-ratio:4/3;background:var(--paper-2)}
+.short p{font-size:15px;margin-top:14px}
+details{margin-top:14px;border-top:1px solid var(--rule)}
+summary{cursor:pointer;list-style:none;font-weight:700;font-size:14px;padding:10px 0;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";color:var(--shu)}
+details[open] summary::after{content:"－"}
+details ul{list-style:none;font-size:14.5px}
+details li{padding-left:1em;text-indent:-1em;margin-bottom:.6em}
+details li::before{content:"■";color:var(--shu);font-size:.6em;vertical-align:.25em;margin-right:.55em}
+.ill{width:100%;height:100%;color:var(--ink)}
+
+/* 娯楽面（番組表） */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;border-bottom:5px double var(--rule);padding:56px 0 12px}
+.sec-head h2{font-family:var(--serif);font-weight:800;font-size:clamp(40px,5.5vw,72px);line-height:1}
+.sec-head p{font-size:14px;color:var(--ink-2);max-width:30em;text-align:right}
+.tv{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--rule)}
+.prog{border-right:1px solid rgba(26,23,20,.35);border-bottom:1px solid rgba(26,23,20,.35);padding:16px 14px 18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;position:relative;transition:background .2s}
+.prog:nth-child(5n){border-right:0}
+.prog:hover{background:var(--paper-2)}
+.prog .photo{aspect-ratio:16/10}
+.prog .ch{font-size:11.5px;letter-spacing:.12em;color:var(--ink-3)}
+.prog h3{font-family:var(--serif);font-weight:800;font-size:19px;line-height:1.3}
+.prog p{font-size:13px;color:var(--ink-2);line-height:1.55;flex:1}
+.prog .go{font-size:13px;font-weight:700;color:var(--shu)}
+.prog.soon .go{color:var(--ink-3)}
+.prog .blank{aspect-ratio:16/10;border:1px dashed rgba(26,23,20,.5);display:grid;place-items:center;font-family:var(--serif);font-weight:800;font-size:22px;color:var(--ink-3)}
+
+/* ひと・市況・求人 */
+.lower{display:grid;grid-template-columns:5fr 4fr 3.4fr;border-bottom:1px solid var(--rule)}
+.lower>section{padding:48px 28px 52px;border-right:1px solid var(--rule);scroll-margin-top:12px}
+.lower>section:first-child{padding-left:0}
+.lower>section:last-child{border-right:0;padding-right:0}
+.lower .kicker{margin-bottom:10px}
+.hito h2{font-family:var(--serif);font-weight:800;font-size:clamp(30px,3vw,40px);line-height:1.25;margin-bottom:6px}
+.hito .who{font-size:14px;color:var(--ink-2);margin-bottom:18px;line-height:1.7}
+.hito p{font-size:15.5px;margin-bottom:.9em}
+.hito blockquote{font-family:var(--serif);font-weight:800;font-size:22px;line-height:1.5;border-left:4px solid var(--shu);padding:2px 0 2px 16px;margin:22px 0 0}
+.market h2,.ad h2{font-family:var(--serif);font-weight:800;font-size:28px;line-height:1.3;margin-bottom:14px}
+.market table{width:100%;border-collapse:collapse;font-size:14.5px}
+.market th{text-align:left;font-weight:700;font-size:12.5px;letter-spacing:.08em;color:var(--ink-2);padding:10px 10px 10px 0;vertical-align:top;white-space:nowrap;border-top:1px solid var(--rule)}
+.market td{padding:9px 0;border-top:1px solid var(--rule);line-height:1.6}
+.market tr:last-child th,.market tr:last-child td{border-bottom:1px solid var(--rule)}
+.up{color:var(--shu);font-weight:700}
+.ad .box{border:3px double var(--ink);padding:22px 20px 22px;text-align:center}
+.ad .box .small{font-size:12px;letter-spacing:.2em;color:var(--ink-3)}
+.ad .box h2{font-size:clamp(22px,2vw,27px);margin:8px 0 12px;line-height:1.35}
+.ad .box p{font-size:14.5px;line-height:1.75;text-align:left}
+.ad .box .btns{justify-content:center}
+.ad dl{margin-top:16px;font-size:13.5px;text-align:left;border-top:1px solid var(--rule)}
+.ad dl div{display:grid;grid-template-columns:5em 1fr;border-bottom:1px solid rgba(26,23,20,.3);padding:6px 0}
+.ad dt{font-weight:700}
+
+footer{padding:22px 0 40px;font-size:12.5px;color:var(--ink-2);letter-spacing:.06em}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);font-family:var(--serif);font-weight:800;padding:12px 22px;opacity:0;transition:.4s;z-index:200}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 登場の動き（一面だけ） */
+.js .gogai{animation:stamp .55s cubic-bezier(.2,1.6,.4,1) .35s both}
+.js .hanko{animation:hanko .5s cubic-bezier(.2,1.7,.4,1) 1.1s both}
+.js .vhead.big{animation:ink 1s ease .6s both}
+@keyframes stamp{from{transform:scale(2.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes hanko{from{transform:scale(2.2) rotate(-30deg);opacity:0}to{transform:rotate(-12deg);opacity:.9}}
+@keyframes ink{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* 狭い画面 */
+@media (max-width:980px){
+  .front{grid-template-columns:1fr 1fr}
+  .f-photo{grid-column:1/-1;order:-1;padding:22px 0;border-right:0;border-bottom:1px solid var(--rule)}
+  .f-head{min-height:420px}
+  .story-grid{grid-template-columns:1fr}
+  .story-grid>figure{padding-right:0;border-right:0;padding-bottom:24px;border-bottom:1px solid var(--rule)}
+  .story-side{padding-left:0;padding-top:20px}
+  .shorts{grid-template-columns:1fr}
+  .short{padding:36px 0;border-right:0;border-bottom:1px solid var(--rule)}
+  .short:last-child{border-bottom:0}
+  .tv{grid-template-columns:repeat(2,1fr)}
+  .prog:nth-child(5n){border-right:1px solid rgba(26,23,20,.35)}
+  .prog:nth-child(2n){border-right:0}
+  .lower{grid-template-columns:1fr}
+  .lower>section{padding:40px 0;border-right:0;border-bottom:1px solid var(--rule)}
+  .lower>section:last-child{border-bottom:0}
+}
+@media (max-width:640px){
+  :root{--gut:18px}
+  .topbar nav{gap:14px}
+  .topbar .date{display:none}
+  .mast-row{flex-direction:column;align-items:flex-start}
+  .mast-side{text-align:left;white-space:normal}
+  .mast-meta span:nth-child(2){display:none}
+  .front{grid-template-columns:1fr}
+  .f-lead{border-right:0;padding-right:0;border-bottom:1px solid var(--rule)}
+  .f-head{padding-left:0;min-height:0;order:-2;display:block;border-bottom:1px solid var(--rule)}
+  .f-head .vhead,.f-head .vdeck{writing-mode:horizontal-tb;padding-top:0}
+  .f-head .vhead.big{font-size:44px;line-height:1.2;margin-bottom:8px}
+  .f-head .hanko{width:56px;height:56px;font-size:28px;right:0;top:22px;bottom:auto}
+  .mast h1{font-size:15vw}
+  .f-photo{order:-1}
+  .index{grid-template-columns:1fr}
+  .index h3{border-right:0;border-bottom:1px solid var(--rule)}
+  .index li{width:50%;border-bottom:1px solid rgba(26,23,20,.25)}
+  .story{padding:44px 0}
+  .cols{columns:1}
+  .story-top .name{display:none}
+  .sec-head{flex-direction:column;align-items:flex-start}
+  .sec-head p{text-align:left}
+  .tv{grid-template-columns:1fr}
+  .prog{border-right:0!important}
+}
+</style>
+</head>
+<body>
+<a class="sr" href="#works">本文へ移動</a>
+
+<div class="topbar"><div class="wrap">
+  <span class="date">二〇二六年十二月　山形・庄内</span>
+  <nav aria-label="メニュー"><a href="#works">作品</a><a href="#arcade">遊ぶ</a><a href="#about">ひと</a><a href="#contact">連絡</a></nav>
+</div></div>
+
+<header class="mast"><div class="wrap">
+  <div class="mast-row">
+    <h1>RYO LAB<span class="gogai">号外</span></h1>
+    <div class="mast-side"><b>永山 諒の作品紙</b>ゲーム・Webアプリ・AIツール<br>2028年春 卒業予定／エンジニア志望</div>
+  </div>
+  <div class="mast-meta"><span>第一号</span><span>発行　RYO LAB 編集部（一人）</span><span>無料配布</span></div>
+</div></header>
+
+<main>
+<div class="wrap">
+  <section class="front" id="top" aria-label="一面">
+    <div class="f-lead">
+      <span class="kicker">一面　本日の特集</span>
+      <h2>創ることで、<br>まだ見ぬ世界を。</h2>
+      <p class="dropcap">ゲーム・Webアプリ・AIを使ったツールを作っています。山形・庄内から、「面白い」と「便利」を両方届けられるエンジニアを目指しています。</p>
+      <p>本号では、ブラウザだけで動く3DチェスAIをはじめ、これまで作ってきた作品を記事にして紹介します。写真の多くは、実際に動いている画面です。</p>
+      <div class="btns"><a class="btn" href="#chess">作品の記事を読む</a><a class="btn ghost" href="https://github.com/ryouriu159" target="_blank" rel="noopener">GitHub</a></div>
+    </div>
+    <figure class="f-photo">
+      <div class="photo kb"><img src="media/chess-ai.jpg" alt="Chess AIの3D盤面。左にミニマップ、右に評価バーが見える" width="960" height="540"></div>
+      <figcaption><b>写真</b>Chess AIの対局画面。チェスエンジンStockfishがブラウザの中で次の一手を考える。写真にマウスを乗せるとカラーになる。</figcaption>
+    </figure>
+    <div class="f-head">
+      <p class="vhead big">ブラウザに、<br>棋士。</p>
+      <p class="vdeck">Stockfish × WebAssemblyの3DチェスAI</p>
+      <span class="hanko" aria-hidden="true">諒</span>
+    </div>
+  </section>
+
+  <nav class="index" aria-label="本日の紙面">
+    <h3>本日の紙面</h3>
+    <ul>
+      <li><a href="#chess"><span>一面</span>Chess AI</a></li>
+      <li><a href="#typer"><span>二面</span>NEON//TYPER</a></li>
+      <li><a href="#talkrank"><span>三面</span>TalkRank</a></li>
+      <li><a href="#drift"><span>四面</span>SHONAI DRIFT ほか</a></li>
+      <li><a href="#arcade"><span>娯楽面</span>遊べる10本</a></li>
+      <li><a href="#about"><span>ひと</span>永山 諒</a></li>
+      <li><a href="#contact"><span>広告</span>求む、迎えてくれる会社</a></li>
+    </ul>
+  </nav>
+</div>
+
+<div class="wrap" id="works">
+  <!-- 一面の記事 -->
+  <article class="story" id="chess">
+    <div class="story-top"><span class="men">一面</span><span class="tag">JavaScript ／ Three.js ／ Stockfish（WebAssembly） ／ Web Worker</span><span class="name">Chess AI</span></div>
+    <h2>ブラウザに、棋士。</h2>
+    <p class="deck">3Dの盤面で、チェスエンジンStockfishと対戦できるブラウザゲーム。インストール不要で、URLを開くだけで遊べる。高校のころ、チームでLLMにチェスゲームを作らせて仮説検証を繰り返した経験が出発点になっている。</p>
+    <div class="story-grid">
+      <figure>
+        <div class="photo"><img src="media/chess-ai.jpg" style="transform:scale(1.55);object-position:58% 40%" alt="Chess AIの対局画面（盤面のアップ）" loading="lazy" width="960" height="540"></div>
+        <figcaption><b>写真</b>盤面のアップ。両側に持ち時間、右端に形勢を示す評価バーが並ぶ。</figcaption>
+      </figure>
+      <div class="story-side">
+        <h4>仕組み</h4>
+        <ol class="flow">
+          <li><span><b>入力</b>3D盤面か2Dミニマップで駒を選んで動かす</span></li>
+          <li><span><b>ルール判定</b>合法手・チェック・昇格・ステイルメイトを判定</span></li>
+          <li><span><b>AI思考</b>局面をUCIコマンドでWeb Workerに送り、Stockfishが探索</span></li>
+          <li><span><b>反映</b>最善手を受け取って3Dの駒を動かし、評価バーを更新</span></li>
+        </ol>
+        <div class="memo"><h5>記者メモ<small>AIへの指示の一例</small></h5>
+<pre>worker.postMessage('position fen ' + fen);
+worker.postMessage('go depth ' + depth);
+// 「指す手」と「評価」の探索はフラグで区別</pre>
+          <div class="btns"><a class="btn" href="../games/chess-ai/">ブラウザで遊ぶ</a></div>
+        </div>
+      </div>
+    </div>
+    <div class="cols">
+      <div><h4>工夫したところ</h4>
+      <ul>
+        <li><b>重い計算を別スレッドへ。</b>StockfishをWeb Workerで動かしているので、AIが考えている間も画面が固まらない。</li>
+        <li><b>難易度は10段階。</b>Stockfish本来のスキルレベルと探索の深さに加えて、「一定の確率でランダムな手を指す」設定を足した。チェスを初めて触る人でも勝てるようにしている。</li>
+        <li><b>「指す手」と「評価」を分けて扱う。</b>形勢判断のための探索と、AIが指すための探索が混ざると、関係ない手を指してしまうことがある。フラグで区別して、その結果を無視するようにした。</li>
+        <li><b>対局を続けたくなる機能。</b>持ち時間の設定（ブレット〜クラシカル）、PGN/FENでの保存と読み込み、棋譜のリプレイ、勝率などの統計、日本語と英語の切り替えに対応。</li>
+        <li><b>見た目の調整。</b>盤面テーマ、背景、駒の材質を変えられる。光の強さ（ブルーム）やカメラの速度も設定で調整できる。</li>
+      </ul></div>
+      <div><h4>学んだこと</h4>
+      <p>AIに「何をどう伝えれば狙った動きになるか」を試しては直す、を繰り返した作品。指示が合っているのか分からず行き詰まった時期もあって、そのときはAI活用の事例集を参考にしながら進め方を見直した。</p></div>
+    </div>
+  </article>
+
+  <!-- 二面 -->
+  <article class="story" id="typer">
+    <div class="story-top"><span class="men">二面</span><span class="tag">Java 17 ／ JavaFX ／ Maven ／ JUnit ／ GitHub Actions</span><span class="name">NEON//TYPER</span></div>
+    <h2>指が、光る。</h2>
+    <p class="deck">「打つたびに光って、弾けて、揺れて、鳴る」気持ちよさを最優先にした、JavaFXのタイピングゲーム（v1.1.0）。日本語（ローマ字）と英語の2モード、60秒・ENDLESS・苦手キー練習の3ルール、難易度3段階。ソースは約8,000行、テストは35件。</p>
+    <div class="story-grid">
+      <figure>
+        <div class="photo"><video src="media/neon.mp4" poster="media/neon.jpg" muted loop playsinline preload="none" aria-label="NEON//TYPERのデモプレイ映像"></video></div>
+        <figcaption><b>写真</b>ブラウザ版のデモプレイ。ボットが打つたびにコンボと演出が重なっていく。</figcaption>
+      </figure>
+      <div class="story-side">
+        <h4>仕組み</h4>
+        <ol class="flow">
+          <li><span><b>入力</b>キー入力を1文字ずつ受け取る</span></li>
+          <li><span><b>ローマ字判定</b>読みの今の位置から打ち方の候補を作って、入力が候補の先頭と一致するかを見る</span></li>
+          <li><span><b>抽選と演出</b>単語ごとにボーナスを抽選して、期待度の色・保留・煽り・FEVERで見せる</span></li>
+          <li><span><b>記録</b>WPM・キーごとのミス率・実績を保存して、苦手キー練習に使う</span></li>
+        </ol>
+        <div class="memo"><h5>記者メモ<small>受け付ける打ち方の例</small></h5>
+<pre>し → shi / si / ci
+つ → tsu / tu
+ん → n / nn / xn（次の文字を見て確定）
+っちゃ → ccha / tcha / xtucha</pre>
+          <div class="btns"><a class="btn" href="../games/neon-typer.html">ブラウザ版で遊ぶ</a><a class="btn ghost" href="https://github.com/ryouriu159/ryo-lab/tree/main/src/neon-typer" target="_blank" rel="noopener">ソースコード</a></div>
+        </div>
+      </div>
+    </div>
+    <div class="cols">
+      <div><h4>工夫したところ</h4>
+      <ul>
+        <li><b>ローマ字の打ち方をいくつでも受け付ける。</b>shi/si/ci、tsu/tu、n/nn/xn、kya/kixya、kka/xtu、っちゃ（tcha）、くぁ（kwa）など。特に「ん」は、nだけで確定させるか次の文字を見るまで保留するかの判断が難しくて、一番苦労したところ。</li>
+        <li><b>パチンコの演出をタイピングに。</b>「いつ来るか分からないご褒美」でドーパミンが強く出るという研究（報酬予測誤差）をもとにした。ボーナス単語、期待度の色（白→青→緑→赤→金→虹）、次の3語の保留表示、煽り、FEVER（スコア2倍）を入れている。それでも中身はあくまで腕のゲームで、ランクはWPMと正確率だけで決まる。</li>
+        <li><b>安全とアクセシビリティ。</b>光過敏性発作のガイドライン（WCAG 2.3.1）にならって、点滅は1秒に3回以下に制限した。点滅を減らす設定、起動時の注意書き、色だけに頼らない表示、日本語と英語の切り替えにも対応している。</li>
+        <li><b>音は全部プログラムで合成。</b>打鍵音は1打ごとにドレミソラで上がっていって、単語を打ち切ると和音で締める。BGMは3種類（100/128/140BPM）。</li>
+        <li><b>続けたくなる仕組み。</b>自己ベストのゴーストと比べる表示、「Sまであと+3.8 WPM」のような惜しい表示、レベルで解放される打鍵音、実績16種。</li>
+        <li><b>製品として仕上げた。</b>JUnitのテストが35件。描画が20fpsを切ったら自動でパーティクルを減らす。IMEがオンになったりウィンドウを切り替えたりしたら自動で一時停止。GitHub Actionsでタグをpushすると、Windows・Mac・Linux用のインストーラが自動で作られる。</li>
+      </ul></div>
+      <div><h4>学んだこと</h4>
+      <p>あえて性能が控えめなGitHub Copilotで作り始めたので、仕組みを自分で考える部分が多かった。最初は2人で作る予定だったけど、結果として1人で最後まで仕上げた。日本語入力の「当たり前」を再現する難しさと、「気持ちいい」を数字やルールで設計するおもしろさを知った作品。</p></div>
+    </div>
+  </article>
+
+  <!-- 三面 -->
+  <article class="story" id="talkrank">
+    <div class="story-top"><span class="men">三面</span><span class="tag">React ／ Claude API</span><span class="name">TalkRank</span></div>
+    <h2>会話に、点数を。</h2>
+    <p class="deck">AIが演じる相手と会話して、そのやり取りを別のAIが審査員として採点するゲーム。モードは複数あって、デイリーチャレンジや面接練習のモードもある。</p>
+    <div class="story-grid">
+      <figure>
+        <div class="photo flat" style="background:var(--paper-2)">
+          <svg class="ill" viewBox="0 0 640 360" role="img" aria-label="会話の吹き出しと採点のイメージ図">
+            <g fill="none" stroke="currentColor" stroke-width="3">
+              <rect x="70" y="70" width="270" height="74" rx="6"/><path d="M110 144l-14 26 40-26"/>
+              <rect x="300" y="180" width="270" height="74" rx="6"/><path d="M530 254l14 26-40-26"/>
+            </g>
+            <g fill="currentColor" font-family="Shippori Mincho B1,serif" font-weight="800">
+              <text x="92" y="117" font-size="22">はじめまして、よろしく。</text>
+              <text x="322" y="227" font-size="22">…それで、ご用件は？</text>
+              <text x="470" y="120" font-size="64" fill="#c2361f">82</text><text x="550" y="120" font-size="22">点</text>
+            </g>
+            <path d="M70 300h500" stroke="currentColor" stroke-width="2" stroke-dasharray="4 6"/>
+            <rect x="70" y="292" width="330" height="16" fill="currentColor"/>
+          </svg>
+        </div>
+        <figcaption><b>図</b>「会話の相手」と「審査員」を別のAIとして動かす。</figcaption>
+      </figure>
+      <div class="story-side">
+        <h4>仕組み</h4>
+        <ol class="flow">
+          <li><span><b>会話</b>AIが役になりきった相手と話す</span></li>
+          <li><span><b>審査</b>審査役のAIが会話の中身を読んで採点</span></li>
+          <li><span><b>結果</b>スコアと機嫌メーターで反応が見える</span></li>
+        </ol>
+        <div class="memo"><h5>記者メモ<small>役割の分け方</small></h5>
+<pre>相手役：キャラクターになりきって返事をする
+審査役：会話全体を読んで点数と理由を返す
+→ 同じAIに両方させない</pre></div>
+      </div>
+    </div>
+    <div class="cols">
+      <div><h4>工夫したところ</h4>
+      <ul>
+        <li><b>役割を2つに分けた。</b>「会話の相手」と「審査員」を別のAIとして動かしている。そうすることで、ゲームとしてちゃんと点数が付くようにした。</li>
+        <li><b>何度も作り直した。</b>作りながら設計を大きく見直して、v1からv4以上まで構造を作り直してきた。</li>
+        <li><b>続けて遊べる仕掛け。</b>毎日内容が変わるデイリーチャレンジ、相手の機嫌が見える機嫌メーター、就活にも使える面接練習モードを入れた。</li>
+      </ul></div>
+      <div><h4>学んだこと</h4>
+      <p>AIの出力をそのまま見せるだけじゃなくて、ゲームのルールにどう組み込むか。そこを設計する大切さを学んだ作品。</p></div>
+    </div>
+  </article>
+
+  <!-- 四面（短い記事） -->
+  <div class="shorts">
+    <article class="short" id="drift">
+      <span class="kicker">四面　Three.js ／ JavaScript</span>
+      <h2>庄内、全開。</h2>
+      <p class="deck">SHONAI DRIFT。地元・庄内を舞台にした、HTMLファイル1つだけで動くブラウザ3Dレースゲーム。</p>
+      <div class="photo flat" style="background:var(--paper-2)">
+        <svg class="ill" viewBox="0 0 400 300" role="img" aria-label="山並みと曲がる道の線画">
+          <path d="M0 150 L70 95 L120 125 L190 60 L250 110 L300 85 L400 140" fill="none" stroke="currentColor" stroke-width="3"/>
+          <path d="M150 300 C170 230 260 220 230 170 C210 140 230 130 250 125" fill="none" stroke="currentColor" stroke-width="40" opacity=".9"/>
+          <path d="M150 300 C170 230 260 220 230 170 C210 140 230 130 250 125" fill="none" stroke="#e9e2d3" stroke-width="3" stroke-dasharray="12 12"/>
+          <g fill="#c2361f"><rect x="196" y="214" width="34" height="18" rx="3" transform="rotate(-28 213 223)"/></g>
+          <path d="M150 238 q-30 6-60 2 M156 250 q-34 8-70 4" stroke="currentColor" stroke-width="2" fill="none" opacity=".6"/>
+        </svg>
+      </div>
+      <details><summary>続きを読む</summary>
+        <ul>
+          <li><b>画面分割で2人対戦。</b>1台のPCで2人が同時に遊べるように、画面を分けて描画している。</li>
+          <li><b>複数のコース。</b>Jungle RuinsやNeon Circuitなど、雰囲気の違うコースを用意した。</li>
+          <li><b>車ごとの個性とスコア。</b>車のタイプによって走り方が変わり、タイムボーナスでスコアが決まる。</li>
+          <li><b>学んだこと：</b>1ファイルに3D描画・入力処理・ゲームの進行をまとめる中で、コードをどう整理するかを考えるようになった。</li>
+        </ul>
+      </details>
+    </article>
+    <article class="short" id="kabu">
+      <span class="kicker">五面　React ／ Claude API（Web検索）</span>
+      <h2>銘柄を、読む。</h2>
+      <p class="deck">KABU-SCOPE。銘柄を入れると、AIがWebで最新の情報を検索して分析をまとめる株分析アプリ。</p>
+      <div class="photo flat" style="background:var(--paper-2)">
+        <svg class="ill" viewBox="0 0 400 300" role="img" aria-label="ローソク足チャートの線画">
+          <g stroke="currentColor" stroke-width="2">
+            <path d="M40 260H370M40 40V260" fill="none"/>
+            <line x1="80" y1="150" x2="80" y2="230"/><rect x="70" y="170" width="20" height="40" fill="currentColor"/>
+            <line x1="125" y1="130" x2="125" y2="210"/><rect x="115" y="150" width="20" height="40" fill="#e9e2d3"/>
+            <line x1="170" y1="150" x2="170" y2="220"/><rect x="160" y="165" width="20" height="35" fill="currentColor"/>
+            <line x1="215" y1="100" x2="215" y2="180"/><rect x="205" y="115" width="20" height="50" fill="#e9e2d3"/>
+            <line x1="260" y1="80" x2="260" y2="150"/><rect x="250" y="95" width="20" height="40" fill="#e9e2d3"/>
+            <line x1="305" y1="50" x2="305" y2="130"/><rect x="295" y="65" width="20" height="45" fill="#c2361f" stroke="#c2361f"/>
+          </g>
+        </svg>
+      </div>
+      <details><summary>続きを読む</summary>
+        <ul>
+          <li><b>仕組み：</b>銘柄を指定 → Claude APIのWeb検索で最新情報を集める → 集めた情報をまとめて表示。</li>
+          <li><b>最新の情報を使う。</b>AIが学習した時点の知識だけに頼らずに、Web検索を組み合わせた。</li>
+          <li><b>学んだこと：</b>外部APIを組み合わせてアプリを作る流れを、ひと通り経験できた。</li>
+        </ul>
+      </details>
+    </article>
+    <article class="short" id="jukebox">
+      <span class="kicker">六面　Google Apps Script ／ iTunes API</span>
+      <h2>雨の日の、一曲。</h2>
+      <p class="deck">WEATHER JUKEBOX。授業で配られたGASのサンプルを大きく作り変えた、天気に合わせて曲を選ぶウェブアプリ。</p>
+      <div class="photo flat" style="background:var(--paper-2)">
+        <svg class="ill" viewBox="0 0 400 300" role="img" aria-label="雨とレコードの線画">
+          <g stroke="currentColor" stroke-width="3" fill="none">
+            <circle cx="200" cy="185" r="85"/><circle cx="200" cy="185" r="52" stroke-width="1.5"/><circle cx="200" cy="185" r="30" stroke-width="1.5"/>
+          </g>
+          <circle cx="200" cy="185" r="14" fill="#c2361f"/>
+          <g stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M70 30l-14 32M110 20l-14 32M290 25l-14 32M330 40l-14 32M60 110l-14 32M350 120l-14 32"/>
+          </g>
+        </svg>
+      </div>
+      <details><summary>続きを読む</summary>
+        <ul>
+          <li><b>仕組み：</b>今の天気をもとにする → iTunes APIで曲を探す → YouTube検索へのリンクとQRコードを出す。</li>
+          <li><b>サンプルを作り変えた。</b>スプレッドシートで動くサンプルを、「天気で選曲する」というテーマのあるウェブアプリにした。</li>
+          <li><b>学んだこと：</b>配られたコードを読んで、自分のアイデアに合わせて組み替える力がついた。</li>
+        </ul>
+      </details>
+    </article>
+  </div>
+</div>
+
+<!-- 娯楽面 -->
+<section class="wrap" id="arcade" aria-labelledby="arcade-h">
+  <div class="sec-head"><h2 id="arcade-h">娯楽面</h2><p>ブラウザでそのまま遊べる作品の番組表。インストールは要りません。写真が動いているものは実際のプレイ画面です。</p></div>
+  <div class="tv">
+    <a class="prog" href="../games/chess-ai/"><span class="ch">CH 01　3Dチェス</span><div class="photo"><img src="media/chess-ai.jpg" alt="" loading="lazy"></div><h3>Chess AI</h3><p>Stockfishと対戦できる3Dチェス。</p><span class="go">遊ぶ</span></a>
+    <a class="prog" href="../games/mondblitz.html"><span class="ch">CH 02　2Dアクション</span><div class="photo"><video src="media/mondblitz.mp4" poster="media/mondblitz.jpg" muted loop playsinline preload="none"></video></div><h3>MONDBLITZ</h3><p>12の職業から選ぶ、月夜の2Dアクション。</p><span class="go">遊ぶ</span></a>
+    <a class="prog" href="../games/planet-forge.html"><span class="ch">CH 03　3D惑星開拓</span><div class="photo"><video src="media/planet.mp4" poster="media/planet.jpg" muted loop playsinline preload="none"></video></div><h3>PLANET FORGE</h3><p>採掘から加工、物流までを自動化していく。</p><span class="go">遊ぶ</span></a>
+    <a class="prog" href="../games/ashen-anvil.html"><span class="ch">CH 04　鍛冶シミュレーション</span><div class="photo"><img src="media/ashen.jpg" alt="" loading="lazy"></div><h3>灰鉄の鍛冶屋</h3><p>武器を打って売り、素材を集めて腕を上げる。</p><span class="go">遊ぶ</span></a>
+    <a class="prog" href="../games/chess3d.html"><span class="ch">CH 05　3Dチェス</span><div class="photo"><video src="media/chess3d.mp4" poster="media/chess3d.jpg" muted loop playsinline preload="none"></video></div><h3>3D Chess</h3><p>ドラッグで回せる、温かい色の3D盤。</p><span class="go">遊ぶ</span></a>
+    <a class="prog" href="../games/delve.html"><span class="ch">CH 06　ダンジョン探索</span><div class="photo"><img src="media/delve.jpg" alt="" loading="lazy"></div><h3>DELVE</h3><p>形が変わる迷宮を、松明ひとつで降りていく。</p><span class="go">遊ぶ</span></a>
+    <a class="prog" href="../games/neon-typer.html"><span class="ch">CH 07　タイピング</span><div class="photo"><video src="media/neon.mp4" poster="media/neon.jpg" muted loop playsinline preload="none"></video></div><h3>NEON//TYPER</h3><p>二面で紹介したタイピングゲームのブラウザ版。</p><span class="go">遊ぶ</span></a>
+    <div class="prog soon"><span class="ch">CH 08　タイピング</span><div class="blank">制作中</div><h3>PIXEL//TYPER</h3><p>ドット絵の演出で作り直しているタイピングゲーム。</p><span class="go">近日公開</span></div>
+    <a class="prog" href="../games/katana/"><span class="ch">CH 09　刀鍛冶シミュレーション</span><div class="photo"><video src="media/katana.mp4" poster="media/katana.jpg" muted loop playsinline preload="none"></video></div><h3>玉鋼 刀鍛冶</h3><p>刀を打つ工程を、ひとつずつ再現する。</p><span class="go">遊ぶ</span></a>
+    <a class="prog" href="../games/haisen-lab.html"><span class="ch">CH 10　回路シミュレータ</span><div class="photo"><img src="media/haisen.jpg" alt="" loading="lazy"></div><h3>配線ラボ</h3><p>ブレッドボードと回路図で、配線を試せる。</p><span class="go">開く</span></a>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="lower">
+    <section class="hito" id="about" aria-labelledby="about-h">
+      <span class="kicker">ひと</span>
+      <h2 id="about-h">永山 諒さん</h2>
+      <p class="who">山形県立産業技術短期大学校 庄内校 1年（情報通信システム系）／2028年春 卒業予定。鶴岡工業高校 情報通信科 出身。</p>
+      <p>中学から高校までの6年間、空手を続けて黒帯を取った。審査前の段稽古は厳しく、自分の動きを動画で撮って悪いところを探し、自主練を重ねて乗り越えた。</p>
+      <p>「見て、直して、また試す」は、今のものづくりでも同じ。AIに作らせたものも、動かして確かめ、狙いどおりになるまで直していく。</p>
+      <blockquote>技術で、人の役に立つ。<br>そんなエンジニアを目指しています。</blockquote>
+    </section>
+    <section class="market" id="skills" aria-labelledby="skills-h">
+      <span class="kicker">市況</span>
+      <h2 id="skills-h">本日のスキル</h2>
+      <table>
+        <tr><th>言語</th><td>C ／ Java ／ C# ／ JavaScript</td></tr>
+        <tr><th>フレームワーク</th><td>React ／ Three.js ／ JavaFX ／ Windows Forms</td></tr>
+        <tr><th>ツール</th><td>Git・GitHub ／ VS Code ／ Google Apps Script</td></tr>
+        <tr><th>AI</th><td>Claude API ／ AIを使った開発 <span class="up">▲</span></td></tr>
+        <tr><th>資格</th><td>計算技術検定 2級<br>基本情報技術者（挑戦中）</td></tr>
+      </table>
+    </section>
+    <section class="ad" id="contact" aria-labelledby="contact-h">
+      <span class="kicker">広告</span>
+      <div class="box">
+        <span class="small">求　人</span>
+        <h2 id="contact-h">求む、<br>エンジニアとして<br>迎えてくれる会社。</h2>
+        <p>コードや作品の詳細はGitHubで公開しています。ご連絡先は応募書類に記載しています。</p>
+        <dl>
+          <div><dt>名前</dt><dd>永山 諒（Ryo）</dd></div>
+          <div><dt>卒業</dt><dd>2028年春 予定</dd></div>
+          <div><dt>希望</dt><dd>エンジニア職</dd></div>
+        </dl>
+        <div class="btns"><a class="btn" href="https://github.com/ryouriu159" target="_blank" rel="noopener">GitHub ryouriu159</a><a class="btn ghost" href="https://github.com/s26naga" target="_blank" rel="noopener">s26naga</a></div>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer><div class="wrap"><span>発行　RYO LAB ／ © 2026 Ryo Nagayama</span><span>隠しコマンド：↑↑↓↓←→←→BA</span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+document.documentElement.classList.add('js');
+// 動く写真：見えているときだけ再生
+(()=>{
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vids=[...document.querySelectorAll('.photo video')];
+  if(still){return}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
+    if(e.isIntersecting){if(v.preload==='none'){v.preload='auto'}v.play().catch(()=>{})}else v.pause()}),{rootMargin:'120px'});
+  vids.forEach(v=>io.observe(v));
+})();
+// 隠しコマンド：カラー版を発行
+(()=>{
+  const seq=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let i=0;
+  const t=document.getElementById('toast');
+  addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;
+    i=k===seq[i]?i+1:(k===seq[0]?1:0);
+    if(i===seq.length){i=0;const on=document.body.classList.toggle('color');
+      t.textContent=on?'号外　カラー版を発行しました':'モノクロ版に戻しました';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}});
+})();
+</script>
+</body>
 </html>

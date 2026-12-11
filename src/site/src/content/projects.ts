@@ -53,6 +53,24 @@ export const projects: Project[] = [
     learn: { ja: 'あえて性能が控えめなGitHub Copilotで作り始めたので、仕組みを自分で考える部分が多かった。最初は2人で作る予定だったけど、結果として1人で最後まで仕上げた。日本語入力の「当たり前」を再現する難しさと、「気持ちいい」を数字やルールで設計するおもしろさを知った作品。', en: 'I deliberately started with a modest assistant (GitHub Copilot), so I had to design most of the logic myself — and ended up finishing a planned two-person project alone. I learned how hard “obvious” Japanese input is, and how fun it is to design “feels good” with numbers and rules.' },
   },
   {
+    id: 'katana', title: '玉鋼 刀鍛冶', cat: 'game', media: 'katana', play: 'games/katana/',
+    stack: ['JavaScript', 'Three.js', 'Canvas', 'Web Audio'],
+    one: { ja: '刀を打つ10の工程を3Dで再現した鍛冶シミュレーション。選んだ材料と腕で、一振りごとに違う刀ができる。', en: 'A 3D katana-forging sim covering all ten steps. Your materials and your hands make every blade different.' },
+    about: {
+      ja: '玉鋼を選ぶところから、積み沸かし・鍛錬・造込み・火造り・土置き・焼き入れ・研ぎ・拵え・銘と鑑定まで、日本刀ができるまでの10工程を順に体験するゲーム。刀身はその場で3Dモデルを組み立て、地鉄の肌や刃文のテクスチャも打ち方に合わせて描き出す。',
+      en: 'A game that walks through all ten steps of making a Japanese sword — choosing the steel, folding, constructing, shaping, clay coating, quenching, polishing, mounting, signing and appraisal. The blade is built as a 3D model on the fly, and its grain and temper line are drawn from how you worked it.',
+    },
+    flow: {
+      ja: [['材料', '玉鋼の性質（粘り・冴え・まれに隕鉄）と炭の種類を選ぶ'], ['鍛える', 'タイミングよく槌を打ち、折り返しの向きで地鉄の肌が決まる'], ['形にする', '造込み・切先・反りを決め、断面を掃引して刀身の3Dモデルを作る'], ['仕上げ', '焼き入れの水と研ぎで刃文と働きが現れ、最後に鑑定される']],
+      en: [['Materials', 'Pick steel traits (tough, keen, rarely meteoric) and the charcoal'], ['Forge', 'Time your hammer strikes; the folding pattern sets the grain'], ['Shape', 'Choose construction, tip and curve; sweep cross-sections into a 3D blade'], ['Finish', 'Quench water and polishing reveal the temper line, then the blade is appraised']],
+    },
+    points: {
+      ja: ['<b>選択が結果に効く。</b>炭3種、鍛え方4種（柾目・板目・杢目・綾杉）、造込み4種、切先5種、焼き入れの水3種。精度が足りないと「四方詰め」は剥がれ、雪解け水は硬いが割れやすい、といった本物の鍛冶に近い損得をつけた。', '<b>刀身を手続き的に作る。</b>64の断面に幅・厚み・反り・切先の形を持たせ、それを掃引して棟・鎬地・平地の面を作る。4096×256の地鉄・刃文テクスチャも工程の結果から描く。', '<b>運の要素。</b>金筋・稲妻・映りなど12種類の「働き」が確率で現れ、刃切れなどの傷も出る。何本打っても同じ刀にならない。'],
+      en: ['<b>Choices that matter.</b> Three charcoals, four folding styles, four constructions, five tip shapes, three quench waters. The finest construction peels apart if your folding was sloppy; snow-melt water hardens the edge but cracks easily.', '<b>A procedural blade.</b> 64 cross-sections carry width, thickness, curve and tip shape, swept into the ridge, side and flat faces. A 4096×256 texture for the grain and temper line is painted from your results.', '<b>Luck on top of skill.</b> Twelve kinds of rare blade activity can appear, and so can flaws. No two swords come out the same.'],
+    },
+    learn: { ja: '最初に作った2D版は「刀っぽくないし自由度がない」と感じて、全工程を3Dで作り直した。見た目の説得力が、遊ぶ人の没入感を大きく左右すると分かった。', en: 'My first 2D version didn’t feel like a sword and left no freedom, so I rebuilt every step in 3D. I learned how much visual credibility drives immersion.' },
+  },
+  {
     id: 'talkrank', title: 'TalkRank', cat: 'ai',
     stack: ['React', 'Claude API'],
     one: { ja: '会話の内容をClaude APIが採点するゲーム。話し方で点数が変わる。', en: 'A conversation game scored by AI — how you talk changes your score.' },

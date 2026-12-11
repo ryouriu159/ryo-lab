@@ -51,7 +51,7 @@ export default function Arcade() {
               </div>
               <div className="flex items-end justify-between gap-4 p-5">
                 <div>
-                  <h3 className="display text-bone" style={{ fontSize: 'clamp(2rem, 2.6vw, 2.6rem)' }}>{g.title}</h3>
+                  <h3 className={`${/[^\u0000-\u007f]/.test(g.title) ? 'font-bold leading-[1.2] tracking-[0.04em]' : 'display'} text-bone`} style={{ fontSize: /[^\u0000-\u007f]/.test(g.title) ? 'clamp(1.5rem, 2vw, 1.9rem)' : 'clamp(2rem, 2.6vw, 2.6rem)' }}>{g.title}</h3>
                   <p className="mt-1 text-[14px] text-ash">{g.kind[lang]}</p>
                   <p className="mono mt-3 text-[10px] text-ash">{g.keys}</p>
                 </div>

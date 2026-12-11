@@ -8,7 +8,9 @@ gsap.registerPlugin(ScrollTrigger)
 
 const B = import.meta.env.BASE_URL
 const ROOT = B.replace(/new\/$/, '') // 本番ではルート、/new/ のプレビューではひとつ上（ゲームはリポジトリの games/ にある）
-const SPANS = ['md:col-span-7', 'md:col-span-5', 'md:col-span-5', 'md:col-span-7', 'md:col-span-6', 'md:col-span-6']
+/** 日本語を含む題名は、英字用の見出し書体ではなく太字の日本語書体で出す */
+const jpTitle = (s: string) => /[^\u0000-\u007f]/.test(s)
+const SPANS = ['md:col-span-7', 'md:col-span-5', 'md:col-span-5', 'md:col-span-7', 'md:col-span-4', 'md:col-span-4', 'md:col-span-4']
 
 function Media({ p, big }: { p: Project; big?: boolean }) {
   if (p.media) {
@@ -50,7 +52,7 @@ function Dialog({ p, onClose }: { p: Project | null; onClose: () => void }) {
             </button>
           </div>
           <div className="px-6 pb-10 md:px-12">
-            <h3 id="wd-title" className="display -mt-10 text-bone" style={{ fontSize: 'clamp(3rem, 7vw, 5.5rem)', position: 'relative' }}>{p.title}</h3>
+            <h3 id="wd-title" className={`${jpTitle(p.title) ? 'font-bold leading-[1.1] tracking-[0.04em]' : 'display'} -mt-10 text-bone`} style={{ fontSize: jpTitle(p.title) ? 'clamp(2.2rem, 5vw, 4rem)' : 'clamp(3rem, 7vw, 5.5rem)', position: 'relative' }}>{p.title}</h3>
             <div className="mt-3 flex flex-wrap gap-2">{p.stack.map((s) => <span key={s} className="mono pill border border-soot px-3 py-1 text-[10px] text-ash">{s}</span>)}</div>
             <div className="mt-6 flex flex-wrap gap-3">
               {p.play && <a href={ROOT + p.play} target="_blank" rel="noopener" className="glass refract pill btn-glass diag">{t.works.demo} <span aria-hidden="true">↗</span></a>}
@@ -142,7 +144,7 @@ export default function Works() {
               <div className="flex w-full items-start justify-between gap-6 p-6 md:p-7">
                 <div>
                   <span className="mono text-[10px] text-ash">{String(projects.indexOf(p) + 1).padStart(2, '0')} / {p.cat === 'game' ? t.works.game : p.cat === 'ai' ? t.works.ai : t.works.web}</span>
-                  <h3 className="display mt-2 text-bone" style={{ fontSize: 'clamp(2.4rem, 3.6vw, 3.4rem)' }}>{p.title}</h3>
+                  <h3 className={`${jpTitle(p.title) ? 'font-bold leading-[1.15] tracking-[0.04em]' : 'display'} mt-2 text-bone`} style={{ fontSize: jpTitle(p.title) ? 'clamp(1.8rem, 2.6vw, 2.5rem)' : 'clamp(2.4rem, 3.6vw, 3.4rem)' }}>{p.title}</h3>
                   <p className={`mt-2 max-w-[46ch] text-ash ${lang === 'ja' ? 'text-[15px]' : 'text-[15px]'}`}>{p.one[lang]}</p>
                   <div className="mt-4 flex flex-wrap gap-2">{p.stack.slice(0, 3).map((s) => <span key={s} className="mono pill border border-soot px-3 py-1 text-[10px] text-ash">{s}</span>)}</div>
                 </div>

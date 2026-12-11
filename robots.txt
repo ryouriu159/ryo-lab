@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ryouriu159.github.io/ryo-lab/sitemap.xml

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ryouriu159.github.io/ryo-lab/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://ryouriu159.github.io/ryo-lab/profile/</loc><priority>0.8</priority></url>
+  <url><loc>https://ryouriu159.github.io/ryo-lab/games/neon-typer/</loc><priority>0.7</priority></url>
+  <url><loc>https://ryouriu159.github.io/ryo-lab/games/chess-ai/</loc><priority>0.7</priority></url>
+  <url><loc>https://ryouriu159.github.io/ryo-lab/games/katana/</loc><priority>0.7</priority></url>
+  <url><loc>https://ryouriu159.github.io/ryo-lab/games/mondblitz.html</loc><priority>0.5</priority></url>
+  <url><loc>https://ryouriu159.github.io/ryo-lab/games/planet-forge.html</loc><priority>0.5</priority></url>
+  <url><loc>https://ryouriu159.github.io/ryo-lab/games/ashen-anvil.html</loc><priority>0.5</priority></url>
+  <url><loc>https://ryouriu159.github.io/ryo-lab/games/delve.html</loc><priority>0.5</priority></url>
+  <url><loc>https://ryouriu159.github.io/ryo-lab/games/chess3d.html</loc><priority>0.5</priority></url>
+  <url><loc>https://ryouriu159.github.io/ryo-lab/games/haisen-lab.html</loc><priority>0.5</priority></url>
+</urlset>

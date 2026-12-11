@@ -67,9 +67,9 @@ export class GameScene {
     const header = el('div', 'row gheader');
     this.wordIndex = label('WORD 001');
     this.nearMiss = txt('', 'jp', 14, core(C.GOLD), { opacity: 0 });
-    this.tierCaption = txt('', 'jp', 15);
+    this.tierCaption = txt('', 'jp', 15, null, { whiteSpace: 'nowrap' });
     const lb = el('div', null, null, { width: '240px' }); lb.append(this.wordIndex);
-    const rb = el('div', 'row', null, { width: '240px', justifyContent: 'flex-end', gap: '14px' }); rb.append(this.tierCaption, label(`${jp ? 'JP' : 'EN'} / ${this.difficulty.label}`));
+    const rb = el('div', 'row', null, { width: '240px', justifyContent: 'flex-end', gap: '14px', whiteSpace: 'nowrap' }); rb.append(this.tierCaption, label(`${jp ? 'JP' : 'EN'} / ${this.difficulty.label}`));
     header.append(lb, this.nearMiss, rb);
     const wb = this.wordBox = el('div', 'col wordbox');
     this.displayText = txt('', 'jp', 60, C.TEXT, { display: jp ? '' : 'none', lineHeight: '1.25' });

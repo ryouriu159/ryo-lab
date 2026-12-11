@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 — RYO LAB</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --ink:#0a0a0a; --bone:#f2ede4; --ash:#8a847c; --ember:#ff5a1f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--ink); color: var(--bone); font-family: Inter, 'Noto Sans JP', system-ui, sans-serif; }
+  main { min-height: 100%; display: grid; align-content: center; padding: clamp(24px, 6vw, 96px); position: relative; overflow: hidden; }
+  .code { font-family: 'Bebas Neue', Impact, sans-serif; font-size: clamp(120px, 26vw, 360px); line-height: .8; letter-spacing: .02em; margin: 0; color: transparent; -webkit-text-stroke: 2px rgba(242,237,228,.85); }
+  .code span { color: var(--ember); -webkit-text-stroke: 0; text-shadow: 0 0 30px rgba(255,90,31,.6); }
+  .k { font-family: ui-monospace, 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: .18em; color: var(--ember); margin: 0 0 20px; }
+  p { max-width: 34em; line-height: 1.8; color: var(--ash); }
+  nav { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  a { color: var(--bone); text-decoration: none; border: 1px solid rgba(242,237,228,.25); padding: 12px 18px; border-radius: 999px; font-size: 15px; }
+  a:hover, a:focus-visible { border-color: var(--ember); color: var(--ember); outline: none; }
+  a.main { background: var(--bone); color: var(--ink); border-color: var(--bone); }
+  .glow { position: absolute; right: -10vw; bottom: -20vh; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(120,150,255,.18), transparent 60%); pointer-events: none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="glow"></div>
+  <p class="k">ERROR 404 // NOT FORGED YET</p>
+  <h1 class="code">4<span>0</span>4</h1>
+  <p>このページはまだ鍛えられていません。URL が変わったか、作品が移動した可能性があります。<br>This page hasn't been forged yet — it may have moved.</p>
+  <nav>
+    <a class="main" href="/ryo-lab/">トップへ戻る</a>
+    <a href="/ryo-lab/#works">作品を見る</a>
+    <a href="/ryo-lab/#arcade">ゲームで遊ぶ</a>
+  </nav>
+</main>
+</body>
+</html>

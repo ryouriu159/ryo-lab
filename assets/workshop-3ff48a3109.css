@@ -1,0 +1,64 @@
+#top .lab-sticky{position:sticky;top:0;overflow:hidden;width:100%;height:100svh;height:100dvh}
+#top .lab-room[open]{z-index:999}
+/* The same 3D scene is the hero background and the full-window walkthrough. */
+#top .lab-room {
+  display:block; position:absolute; inset:0 auto auto 0; width:100vw; height:100%; height:100dvh;
+  max-width:none; max-height:none; margin:0; padding:0; overflow:hidden;
+  border:0; background:#100c0a; color:#fff; opacity:0; pointer-events:none;
+  transition:opacity .75s ease;
+}
+#top .lab-room[data-ready="true"]{opacity:1}
+#top .lab-room[open]{position:fixed;pointer-events:auto;opacity:1;transition:none}
+#top .lab-room::backdrop{background:#0d0a08}
+#top .lab-room iframe{display:block;width:100%;height:100%;border:0;outline:none}
+#top .lab-room:not([open]) iframe{pointer-events:none}
+#top .forge-tools{
+  position:absolute;z-index:15;align-items:center;gap:10px;bottom:12%;right:6vw;
+}
+#top .lab-enter,#top .lab-fan{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;min-height:46px;
+  white-space:nowrap;padding:0 18px;border-radius:28px;letter-spacing:.045em;font-size:13px;
+}
+#top .lab-enter{
+  border:1px solid #fff1d9c9;background:#f7e7d2;color:#241c14;font-weight:650;
+  box-shadow:0 4px 22px #11090455;transition:background .22s ease,box-shadow .22s ease;
+}
+#top .lab-enter:hover{background:#fff6e9;box-shadow:0 3px 23px #d887433d}
+#top .lab-enter:focus-visible{outline:3px solid #ffc78a;outline-offset:4px}
+#top .lab-fan{background-color:#130f0c85;color:#ffe3c2}
+@media (max-width:767px){
+  #top .forge-tools{right:6vw;bottom:max(6svh,36px);gap:8px}
+  #top .lab-enter,#top .lab-fan{padding:0 15px}
+  #top .lab-fan{padding:0;width:44px;height:44px;min-height:44px}
+  #top .lab-fan span{display:none}
+}
+@media (max-height:560px) and (orientation:landscape){
+  #top .forge-tools{bottom:5%;right:4vw;gap:7px}
+  #top .lab-fan{width:44px;padding:0}
+  #top .lab-fan span{display:none}
+}
+@media (prefers-reduced-motion:reduce){#top .lab-enter{transition:none}}
+
+/* Overlay changes are independent of the continuous 3D picture. */
+#top .lab-chrome,#root>header>nav,#root>.fixed.z-40[aria-hidden=true]{
+  transition:opacity .38s ease-out .08s;
+}
+html[data-lab-tour] :is(#top .lab-chrome,#root>header>nav,#root>.fixed.z-40[aria-hidden=true]){
+  opacity:0;pointer-events:none;transition:opacity .21s cubic-bezier(.44,0,.62,1);
+}
+#top .lab-loading{
+  color:#ffe8cf;display:inline-flex;align-items:center;gap:10px;
+  font-size:13px;letter-spacing:.05em;height:46px;
+}
+#top .lab-loading::before{
+  content:"";width:12px;height:12px;border:1px solid #ffe8cf66;
+  border-top-color:currentColor;border-radius:50%;animation:lab-load .9s linear infinite;
+}
+@keyframes lab-load{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){
+  #top .lab-chrome,#root>header>nav,#root>.fixed.z-40[aria-hidden=true]{transition:none}
+}
+/* Keep sticky positioning and the same page width when the scrollbar is locked. */
+html[data-lab-tour] body{overflow-x:clip;overflow-y:visible}
+html[data-lab-tour] #root>header{margin-left:calc(-.5 * var(--lab-gutter,0px))}
+html[data-lab-tour] #top .lab-chrome,html[data-lab-tour] #root>.fixed.z-40[aria-hidden=true]{right:var(--lab-gutter,0px)}

@@ -1070,7 +1070,7 @@ glow.renderOrder=3;scene.add(glow)
 
 const here=origin.clone(),moveKeys=new Set(),stick={x:0,y:0}
 const body=document.body,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
-let yaw=refYaw,tilt=0,lens=1,clock=0,lastGust=-12,walk=0,bob=0,grip=null,path=[],aim=null,compare=false,view=0,scale=1
+let yaw=refYaw-(innerWidth/innerHeight<.9?.146:0),tilt=0,lens=1,clock=0,lastGust=-12,walk=0,bob=0,grip=null,path=[],aim=null,compare=false,view=0,scale=1
 const viewpoints=[
   [origin.x,origin.z,0,0,0],
   [-3.18,4.991,-3.78,.717,3.359],
@@ -1085,7 +1085,6 @@ function resize(){
   camera.aspect=a
   const vf=Math.min(77,2*Math.atan(Math.max(540,960/a)/1370)*180/pi)
   camera.fov=vf;camera.updateProjectionMatrix()
-  if(view===0){if(aim)aim.yaw=refYaw-(a<.9?.146:0);else yaw=refYaw-(a<.9?.146:0)}
 }
 resize();addEventListener('resize',resize)
 function mark(i){
@@ -1293,7 +1292,7 @@ joystick.onpointerup=joystick.onpointercancel=joystick.onlostpointercapture=rele
 // A same-origin host may use this view as a non-interactive background.
 // Pointer, wheel and keyboard control only go to the tour after entry.
 const embedded=document.documentElement.classList.contains('exhibit')
-const host={tour:!embedded,running:true,progress:0,x:0,y:0,dx:0,dy:0,en:false}
+const host={tour:!embedded,hold:false,running:true,progress:0,x:0,y:0,dx:0,dy:0,en:false}
 function signal(type){
   if(embedded)parent.postMessage({src:'ryo-workshop',type},location.origin)
 }
@@ -1309,15 +1308,32 @@ function language(en){
   const namesById={sound:['環境音','Sound'],hide:['操作パネルを隠す','Hide controls'],show:['操作パネルを表示','Show controls'],full:['全画面表示','Fullscreen'],zoom:['拡大','Zoom in']}
   for(const [id,label] of Object.entries(namesById))$(id).setAttribute('aria-label',label[+en])
 }
+// A short crossfade on return avoids sweeping the camera through furniture.
+function blendBack(){
+  if(reduce || !canvas.animate)return
+  const old=document.createElement('canvas')
+  old.id='last-pose'
+  old.width=canvas.width;old.height=canvas.height
+  const context=old.getContext('2d',{alpha:false})
+  if(!context)return
+  renderer.render(scene,camera)
+  context.drawImage(canvas,0,0)
+  body.insertBefore(old,document.querySelector('.shade'))
+  const fade=old.animate([{opacity:1},{opacity:0}],{duration:390,easing:'ease-in-out',fill:'forwards'})
+  fade.onfinish=fade.oncancel=()=>old.remove()
+}
 function switchTour(active){
   if(host.tour===active)return
-  host.tour=active
+  host.tour=active;host.hold=false
   clear();path=[];aim=null;bob=0
   if(compare)toggleReference()
   if(body.classList.contains('quiet'))quiet()
   document.documentElement.classList.toggle('exhibit',!active)
   if(active){
-    mark(0);here.copy(origin);tilt=0;lens=1;yaw=refYaw-(camera.aspect<.9?.146:0)
+    // The preview already rendered the actual eye position, tilt and lens.
+    // Only grant input here. Changing camera parameters would cut to a new shot.
+    mark(here.distanceTo(origin)<.14?0:-1)
+    $('last-pose')?.remove()
     note(host.en?(coarse?'Swipe to look · Pinch to zoom':'Click the floor to move · Esc to return'):(coarse?'スワイプで見回す　·　ピンチで拡大':'床をクリックして移動　·　Esc で戻る'),3800)
     canvas.focus({preventScroll:true})
   }else{
@@ -1325,7 +1341,9 @@ function switchTour(active){
     if(ctx)ctx.suspend().catch(()=>{})
     if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
     mark(0)
+    const position=here.clone(),heading=yaw,pitch=tilt,zoom=lens
     preview(0)
+    if(position.distanceTo(here)>.04 || Math.abs(turnDiff(heading,yaw))+Math.abs(pitch-tilt)+Math.abs(zoom-lens)>.018)blendBack()
   }
   tick(0);renderer.render(scene,camera)
 }
@@ -1334,6 +1352,7 @@ if(embedded){
   addEventListener('message',e=>{
     if(e.origin!==location.origin||e.source!==parent||e.data?.src!=='ryo-hero')return
     const {type,value}=e.data
+    if(type==='hold')host.hold=!!value
     if(type==='tour')switchTour(!!value)
     if(type==='lang')language(value==='en')
     if(type==='run')host.running=!!value
@@ -1354,7 +1373,7 @@ function preview(dt){
   here.set(origin.x+(x-origin.x)*k+drift*.768,1.48-.27*k-(1-k)*host.y*.075,origin.z+(z-origin.z)*k+drift*.64)
   yaw=f+(Math.atan2(x-u,z-w)-f)*k+drift*.073
   tilt=k*Math.atan2(v-1.21,Math.hypot(u-x,w-z))+(1-k)*host.y*.011
-  lens=1+.133*k
+  lens=(1+.133*k)*(1+.04*p)
 }
 const keys=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','KeyQ','KeyE','ShiftLeft']
 addEventListener('keydown',e=>{
@@ -1425,7 +1444,7 @@ function render(now){
   requestAnimationFrame(render)
   if(document.hidden||(!host.tour&&!host.running))return
   if(now-then<(!host.tour?32:coarse?31:15))return
-  if(!host.tour)preview(Math.min(.1,(now-then)/1000))
+  if(!host.tour&&!host.hold)preview(Math.min(.1,(now-then)/1000))
   // Re-evaluate frame time over a moving window. Never penalise a background tab.
   if(!compare&&now-then<440){
     if(now-then>48)slow++
@@ -1454,6 +1473,7 @@ function render(now){
 }
 canvas.addEventListener('webglcontextlost',()=>{body.classList.remove('ready');$('loading').textContent='3D を再接続中…'})
 canvas.addEventListener('webglcontextrestored',()=>{shadowBuffer.dispose();shadowBuffer=castOnce();capture();body.classList.add('ready')})
+if(embedded)preview(0)
 tick(0);capture();renderer.render(scene,camera)
 if(renderer.info.programs.some(p=>p.diagnostics?.runnable===false))throw new Error('Shader compilation failed')
 body.classList.add('ready')

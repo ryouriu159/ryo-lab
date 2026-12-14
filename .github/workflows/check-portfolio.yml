@@ -1,14 +1,16 @@
 name: Portfolio checks
 on:
   push:
-    branches: [main]
+    branches: [main, studio/observatory-chess]
     paths:
       - 'index.html'
+      - 'atelier.html'
+      - 'hall/**'
       - 'workshop/**'
       - 'profile/**'
       - 'assets/**'
       - 'games/chess-ai/**'
-      - 'games/neon-typer/pocket/**'
+      - 'games/neon-typer/**'
       - 'tests/**'
       - '.github/workflows/check-portfolio.yml'
   workflow_dispatch:
@@ -17,7 +19,7 @@ permissions:
 jobs:
   regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,5 +27,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Test workshop, chess, mobile typing and site assets
+      - name: Test workshop, chess, typing and site assets
         run: node --test tests/*.cjs
+      - name: Exercise the published site layout and play a round in Chrome
+        if: always()
+        env:
+          PREVIEW: ${{ github.ref_name == 'studio/observatory-chess' && 'yes' || 'no' }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/lab" --ignore-scripts --no-package-lock --no-audit --no-fund playwright@1.57.0
+          NODE_PATH="$RUNNER_TEMP/lab/node_modules" node tests/in-browser.js

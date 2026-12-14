@@ -1,12 +1,12 @@
 // 画面の切り替え・入力・共有データ（Java版 App の移植）
 import { W, H, flags } from './ui.js';
 import { SoundManager, Bgm } from './sound.js';
-import { GameMode, KEY_SOUNDS } from './model.js';
+import { GameMode, Rule, DIFFICULTIES, KEY_SOUNDS } from './model.js';
 import { parseWords } from './score.js';
 import { Settings, PlayerProfile, PlayStats, HighScoreStore } from './store.js';
-import { WarningScene, TitleScene, HowToScene, DifficultyScene, SettingsScene, StatsScene, CreditsScene } from './scenes.js';
-import { GameScene } from './game.js';
-import { ResultScene } from './result.js';
+import { WarningScene, TitleScene, HowToScene, DifficultyScene, SettingsScene, StatsScene, CreditsScene } from './scenes.js?v=practice2';
+import { GameScene } from './game.js?v=practice2';
+import { ResultScene } from './result.js?v=practice2';
 
 class App {
   constructor(stage) {
@@ -16,7 +16,8 @@ class App {
     this.words = {};
     this.t = (ja, en) => (this.settings.lang === 'EN' ? en : ja);
     this.applySettings();
-    this.wordsReady = this.loadWords();
+    this.loading = new Map();
+    this.status = document.getElementById('game-status');
     this.bindInput();
     window.addEventListener('resize', () => this.fit()); this.fit();
     let last = -1;
@@ -29,9 +30,23 @@ class App {
     this.showWarning();
   }
   get en() { return this.settings.lang === 'EN'; }
-  async loadWords() {
-    const get = async (m) => { const r = await fetch(m.file); this.words[m.id] = parseWords(await r.text(), m); };
-    await Promise.all([get(GameMode.JAPANESE), get(GameMode.ENGLISH)]);
+  async loadWords(mode) {
+    if (this.words[mode.id]) return this.words[mode.id];
+    if (!this.loading.has(mode)) {
+      const request = fetch(mode.file)
+        .then((response) => {
+          if (!response.ok) throw new Error('Dictionary unavailable');
+          return response.text();
+        })
+        .then((text) => {
+          const words = parseWords(text, mode);
+          if (!words.length) throw new Error('Empty dictionary');
+          return this.words[mode.id] = words;
+        })
+        .finally(() => this.loading.delete(mode));
+      this.loading.set(mode, request);
+    }
+    return this.loading.get(mode);
   }
   /** 1280x720 を、縦横比を保ったまま画面いっぱいに */
   fit() {
@@ -44,13 +59,19 @@ class App {
       unlock();
       if (e.code === 'F11') { e.preventDefault(); this.setFullscreen(!this.isFullscreen()); return; }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code === 'Tab' && (this.current instanceof WarningScene || this.current instanceof ResultScene)) return;
+      if (e.target?.closest?.('a,button') && ['Enter','NumpadEnter','Space'].includes(e.code)) return;
+      if (e.repeat) { e.preventDefault(); return; }
       if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Backspace', "Quote", 'Slash'].includes(e.code) || (this.current instanceof GameScene && (e.key.length === 1 || e.key === 'Escape'))) e.preventDefault();
       if (this.current) this.current.onKey(e);
     });
     // スマホの画面キーボード：keydown で文字が取れない端末のために input からも受ける
     const ghost = document.getElementById('ghost');
     ghost.addEventListener('input', (e) => {
-      if (this.current instanceof GameScene && e.data) for (const ch of e.data) this.current.onChar(ch);
+      if (e.isComposing) return;
+      if (this.current instanceof GameScene && e.data && !/paste|drop/i.test(e.inputType)) {
+        for (const ch of e.data) this.current.onChar(ch);
+      }
       ghost.value = '';
     });
     this.stage.addEventListener('pointerdown', () => { unlock(); if (matchMedia('(pointer: coarse)').matches && this.current instanceof GameScene) ghost.focus(); });
@@ -69,6 +90,9 @@ class App {
   }
   switchTo(next) {
     if (this.current) this.current.dispose();
+    this.pending = null;
+    this.status.hidden = true;
+    document.getElementById('ghost').blur();
     this.current = next;
     this.stage.replaceChildren(next.root);
     const b = next.bgm(); if (b != null) this.sound.playBgm(b);
@@ -77,9 +101,21 @@ class App {
   showWarning() { this.switchTo(new WarningScene(this)); }
   showTitle() { this.switchTo(new TitleScene(this)); }
   showDifficulty() { this.switchTo(new DifficultyScene(this)); }
-  async showGame(mode, diff, rule) {
-    if (!this.words[mode.id]) { await this.wordsReady; }
-    this.switchTo(new GameScene(this, mode, diff, rule));
+  showTrial(mode) { return this.showGame(mode, DIFFICULTIES[0], Rule.SPRINT, { kind: 'trial' }); }
+  async showGame(mode, diff, rule, practice = null) {
+    const token = this.pending = {};
+    if (!this.words[mode.id]) {
+      this.status.hidden = false;
+      this.status.textContent = this.t('単語を読み込んでいます…', 'Loading words…');
+      try { await this.loadWords(mode); }
+      catch {
+        if (token === this.pending) this.status.textContent = this.t(
+          '単語を読み込めませんでした。通信を確認して、もう一度スタートしてください。',
+          'Could not load the words. Check your connection and try starting again.');
+        return;
+      }
+    }
+    if (token === this.pending) this.switchTo(new GameScene(this, mode, diff, rule, practice));
   }
   showResult(r) { this.switchTo(new ResultScene(this, r)); }
   showSettings() { this.switchTo(new SettingsScene(this)); }

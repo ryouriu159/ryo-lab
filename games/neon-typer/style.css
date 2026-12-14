@@ -85,3 +85,29 @@ body { cursor: default; user-select: none; -webkit-user-select: none; -webkit-ta
 .badge { padding: 8px 22px; background: #ffc400; color: #06040f; font-size: 26px; align-self: center; justify-self: start; }
 .toast { gap: 2px; padding: 8px 14px; background: rgba(30,22,6,.85); border: 1px solid rgba(255,196,0,.9); box-shadow: 0 0 4px rgba(255,196,0,.9), 0 0 11px rgba(255,196,0,.5); }
 @media (prefers-reduced-motion: reduce) { .dcard { transition: none; } }
+
+/* Keyboard entry, quick play and result actions share the same focus affordance. */
+#game-status { position: fixed; z-index: 30; bottom: 7%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 90%; background: #171331; border: 1px solid #80efff; padding: .85em 1.5em; color: white; font: 16px var(--jp); }
+.launch-intro { width: 580px; gap: 10px; }
+.launch-intro h1 { margin: 21px 0 23px; font-size: 132px; line-height: .87; letter-spacing: -.045em; color: #ebffff; text-shadow: 0 0 34px #00d5ff85, 4px 4px 0 #057997; }
+.launch-intro h1 span { display: block; color: #fff2ff; text-shadow: 0 0 34px #ff19b966, 4px 4px 0 #962993; }
+.launch-panel, .launch-note { border: 1px solid #7defff57; background: linear-gradient(115deg,#091025f7,#110926e8); }
+.launch-panel { width: 490px; padding: 25px 30px; gap: 13px; border-top: 3px solid #74f9ff; }
+.launch-panel .jpl { font-size: 15px; line-height: 1.5; }
+.launch-language { gap: 10px; }
+.launch-language .action { flex: 1; font-size: 16px; min-height: 45px; }
+.launch-panel a { font-size: 16px; color: #a5f7ff; align-self: center; text-underline-offset: 5px; }
+.launch-note { width: 1096px; padding: 15px 26px; display: grid; grid-template-columns: 1fr 228px; gap: 6px 26px; border-color: #f5cc7240; }
+.launch-note .jpl { font-size: 15px; line-height: 1.65; }
+.launch-note .action { grid-area: 1 / 2 / 3; align-self: center; font-size: 16px; }
+.action { display: flex; align-items: center; justify-content: center; gap: 14px; cursor: pointer; min-height: 49px; background: #ffffff07; border: 1px solid #ffffff45; color: #f2f9ff; font-size: 18px; }
+.action .disp { color: #96f9ff; font-size: 15px; letter-spacing: .06em; }
+.action[aria-pressed=true] { background: #00ddec24; border-color: #74f9ff; }
+.action.primary { min-height: 62px; font-size: 23px; color: #040b1c; border-color: #adfaff; background: #72f6ff; box-shadow: 0 0 24px #00dff333; }
+.action.primary .disp { color: #0c435a; }
+.action:hover { border-color: white; background: #274060; }
+.action.primary:hover { background: #bffaff; }
+.action:focus-visible, .launch-panel a:focus-visible { outline: 3px solid #ffdb70; outline-offset: 4px; }
+.result-actions { width: 424px; gap: 10px; }
+.result-actions .row { gap: 10px; }
+.result-actions .row .action { flex: 1; font-size: 16px; }

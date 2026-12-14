@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f8f6f0">
 <title>永山 諒｜プロフィール・代表作 — RYO LAB</title>
-<meta name="description" content="2028年春卒業予定、永山 諒のゲーム・Web開発作品。タイピング、3Dチェス、回路シミュレータ、歩ける工房の実演と実装を紹介します。">
+<meta name="description" content="2028年春卒業予定、永山 諒のゲーム・Web開発作品。3Dチェス、タイピング、回路シミュレータ、歩ける工房の実演と実装を紹介します。">
 <link rel="canonical" href="https://ryouriu159.github.io/ryo-lab/profile/">
 <meta property="og:title" content="永山 諒 / Ryo Nagayama — 代表作">
-<meta property="og:image" content="https://ryouriu159.github.io/ryo-lab/forge/poster.jpg">
+<meta property="og:image" content="https://ryouriu159.github.io/ryo-lab/media/chess.webp">
 <meta property="og:url" content="https://ryouriu159.github.io/ryo-lab/profile/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%2325221d'/%3E%3Cpath d='M5 21V3h7.5a4.5 4.5 0 0 1 0 9H5M11 12l4.5 4.5H19V21' stroke='%23fff' stroke-width='2' fill='none'/%3E%3Ccircle cx='19' cy='21' r='1.6' fill='%23ff652b'/%3E%3C/svg%3E">
 <script>
@@ -23,7 +23,7 @@
 <style>
 @font-face{font-family:Lab;src:url(../assets/bebas-neue-latin-400-normal-9mHNbWWO.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Mono;src:url(../assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2) format("woff2");font-display:swap}
-:root{--ink:#26231e;--rust:#a03916;--paper:#f8f6f0;--rule:#cfcac0;--quiet:#625e55;--mono:Mono,ui-monospace,monospace}
+:root{--ink:#1b2b36;--rust:#855123;--paper:#f8f6f0;--rule:#cec9bc;--quiet:#526068;--mono:Mono,ui-monospace,monospace}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;-webkit-text-size-adjust:100%}
 html[lang=ja] .en,html[lang=en] .ja,html:not(.js) .requires-js,.print-only{display:none!important}
@@ -41,7 +41,7 @@ nav{width:100%;min-height:76px;border-bottom:1px solid var(--rule)}
 .tools{gap:24px;font:13px/1.4 var(--mono)}
 .languages{gap:2px}.languages button{min-width:38px;min-height:44px;color:var(--quiet)}
 .languages [aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--rust);text-underline-offset:6px;text-decoration-thickness:2px}
-.print{gap:8px;padding:0 16px;min-height:42px;background:#26231e;color:white;border-radius:4px;font:600 13px/1.4 system-ui,sans-serif}
+.print{gap:8px;padding:0 16px;min-height:42px;background:var(--ink);color:white;border-radius:4px;font:600 13px/1.4 system-ui,sans-serif}
 .print:hover{background:var(--rust);color:white;text-decoration:none}
 .identity{padding:clamp(38px,5vw,66px) 0;gap:32px}
 h1{font-size:clamp(48px,5.3vw,70px);letter-spacing:.045em;line-height:1.16;font-weight:700}
@@ -84,23 +84,54 @@ footer{display:grid;gap:0;padding:15px 0 30px}
 @media screen and (max-width:420px){
 .print{width:42px;justify-content:center}.print span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.links{gap:0 12px}.links a{gap:3px}.links svg{width:14px}
 }
-@page{size:A4 portrait;margin:12mm 14mm}
+.astrolabe{width:min(18vw,185px);height:auto;color:#946c43;flex:0 1 auto}
+.identity{gap:24px}.identity>div{min-width:0}.bio{padding-left:28px}
+h1 .ja,h3 .ja{font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif}
+.name-other{color:var(--rust)}
+.section-title{padding-block:7px}
+.quick{display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:650;gap:10px;color:var(--rust)}
+.quick svg{height:18px;width:18px}
+.links{column-gap:20px}
+.check{font-size:14px;color:#554536;line-height:1.65;margin:10px 0;padding-left:12px;border-left:2px solid #b38a57}
+.desc,.check,aside p{text-wrap:pretty;line-break:strict}
+aside{display:grid;grid-template-columns:24% 1fr;align-items:baseline;padding:20px 0;gap:20px;border-bottom:1px solid var(--rule)}
+aside h2{font-size:15px}aside p{font-size:14px;color:var(--quiet)}
+@media screen and (min-width:821px){
+  article:first-of-type{grid-template-columns:39% 1fr}
+  article:first-of-type h3{font-size:42px}
+}
+@media screen and (max-width:900px){.astrolabe{display:none}}
+@media screen and (max-width:660px){
+  .identity{position:relative;padding-block:28px}
+  html[lang=ja] .astrolabe{position:absolute;display:block;right:0;width:clamp(70px,28vw,135px);top:27px}
+  .bio{padding-left:0}.year{font-size:13px}.section-title{padding-block:5px;flex-wrap:wrap;gap:2px 10px}
+  .quick{font-size:13px;gap:4px}.section-title h2{font-size:15px}
+  .links{column-gap:16px}
+  aside{display:block}aside h2{margin-bottom:4px}
+  .check{margin-block:12px 6px}
+}
+@media screen and (max-width:370px){.tools{gap:7px}.languages button{min-width:30px}.quick{font-size:12px}.links{column-gap:12px}}
+@page{size:A4 portrait;margin:10mm 13mm}
 @media print{
-  body{background:#fff;color:#171512;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body{background:#fff;color:#131817;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   .wrap{width:auto;max-width:none}.print-only{display:block!important}
-  .tools,.links svg,footer a{display:none}
-  nav{min-height:9mm}.brand{font-size:17pt}.brand svg{width:5mm;height:5mm}.mast-url{font:8pt var(--mono)}
-  .identity{padding:6mm 0;gap:4mm}h1{font-size:30pt}h1 .en{font-size:34pt}.name-other,html[lang=en] .name-other{font-size:13pt;margin-top:1mm}
-  .bio{font-size:9pt;padding-left:5mm;max-width:54%}.year{font-size:9pt}.bio strong{font-size:13pt;margin:0 0 1mm}
-  .section-title{padding:2.2mm 0}h2{font-size:11pt}.guide{font-size:8pt}
-  article{grid-template-columns:47mm 1fr;gap:6mm;padding:4mm 0;break-inside:avoid;page-break-inside:avoid}
+  .tools,.links svg,footer a,.quick{display:none}
+  nav{min-height:8mm}.brand{font-size:16pt}.brand svg{width:5mm;height:5mm}.mast-url{font:8pt var(--mono)}
+  .identity{padding:4mm 0;gap:3mm}h1{font-size:28pt}h1 .en{font-size:30pt}.name-other,html[lang=en] .name-other{font-size:12pt;margin-top:1mm}
+  .astrolabe{width:30mm}html[lang=en] .astrolabe{display:none}
+  .bio{font-size:8.5pt;padding-left:5mm;max-width:54%}.year{font-size:9pt}.bio strong{font-size:12pt;margin:0 0 .5mm}
+  .section-title{padding:1mm 0}h2{font-size:10.5pt}
+  article{grid-template-columns:46mm 1fr;gap:5mm;padding:3mm 0;break-inside:avoid;page-break-inside:avoid}
   article img{box-shadow:none;border:1px solid var(--rule);border-radius:1mm}
-  h3{font-size:18pt;gap:3mm}h3 small{font-size:8pt}h3 .ja{font-size:14pt}
-  .stack{font-size:7.7pt;line-height:1.35;margin-top:0.6mm}
-  .desc{font-size:9.4pt;line-height:1.55;margin:1.6mm 0}
-  .links{font-size:8pt;gap:4mm}.links a{min-height:0;line-height:1.35;text-decoration:underline;text-underline-offset:2px}
-  footer{gap:5mm;padding:3mm 0 0;font:8.5pt/1.6 var(--mono);break-inside:avoid}
-  footer strong{font:600 10pt/1.8 system-ui,sans-serif}footer .qr{width:26mm;height:26mm;fill:#000;stroke:none}
+  h3{font-size:16pt;gap:3mm}h3 small{font-size:8pt}h3 .ja{font-size:13pt}
+  .stack{font-size:7.4pt;line-height:1.35;margin-top:.5mm}
+  .desc{font-size:9pt;line-height:1.43;margin:1.1mm 0}
+  .check{font-size:8.3pt;line-height:1.4;padding-left:2mm;margin:1mm 0}
+  .links{font-size:8pt;gap:3mm}.links a{min-height:0;line-height:1.35;text-decoration:underline;text-underline-offset:2px}
+  aside{display:block;padding:2mm 0;line-height:1.4}
+  aside h2,aside p{display:inline;font-size:8pt}aside h2{margin-right:2mm}
+  footer{gap:5mm;padding:1mm 0 0;font:8.5pt/1.6 var(--mono);break-inside:avoid}
+  footer strong{font:600 10pt/1.8 system-ui,sans-serif}footer .qr{width:30mm;height:30mm;fill:#000;stroke:none;background:#fff}
 }
 </style>
 </head>
@@ -130,8 +161,18 @@ footer{display:grid;gap:0;padding:15px 0 30px}
       <h1 id="person"><span class="ja" lang="ja">永山 諒</span><span class="en" lang="en">RYO NAGAYAMA</span></h1>
       <p class="name-other"><span class="ja" lang="en">RYO NAGAYAMA</span><span class="en" lang="ja">永山 諒</span></p>
     </div>
+    <svg class="astrolabe" aria-hidden="true" viewBox="0 0 190 142">
+      <g stroke-width=".9">
+        <circle cx="95" cy="71" r="58"/><circle cx="95" cy="71" r="52" stroke-dasharray="1 4.44" stroke-width="3"/>
+        <ellipse cx="95" cy="71" rx="89" ry="20" transform="rotate(-23 95 71)"/>
+        <ellipse cx="95" cy="71" rx="52" ry="24" transform="rotate(44 95 71)"/>
+        <path d="M95 5v132M25 71h140" stroke-dasharray="1 4"/>
+        <path d="m95 48 3 20 14 3-14 3-3 20-3-20-14-3 14-3z" fill="currentColor"/>
+        <circle cx="143" cy="37" r="4" fill="var(--paper)"/><circle cx="95" cy="71" r="2" fill="var(--paper)"/>
+      </g>
+    </svg>
     <div class="bio">
-      <p class="year"><span class="ja">2028年春 卒業予定</span><span class="en">Graduating in spring 2028</span></p>
+      <p class="year"><span class="ja">2028年春 卒業予定　エンジニア志望</span><span class="en">Seeking an engineering role · Graduating spring 2028</span></p>
       <strong><span class="ja">ゲーム・Web開発</span><span class="en">Game &amp; web development</span></strong>
       <p><span class="ja">山形県立産業技術短期大学校 庄内校<br>情報通信システム系</span><span class="en">Yamagata Prefectural College of Industrial Technology, Shonai<br>Information &amp; Communication Systems</span></p>
     </div>
@@ -139,40 +180,46 @@ footer{display:grid;gap:0;padding:15px 0 30px}
   <section aria-labelledby="work">
     <div class="section-title">
       <h2 id="work"><span class="ja">代表作</span><span class="en">Selected projects</span></h2>
-      <span class="guide" aria-hidden="true">RYO LAB &nbsp; / &nbsp; 01 — 04</span>
+      <a class="quick" href="../games/chess-ai/?mode=puzzle"><span class="ja">30秒で体験　チェスの詰め問題</span><span class="en">30-second demo · Chess puzzle</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
     <article>
-      <img src="../media/typer.webp" alt="" width="960" height="600" decoding="async">
+      <img src="../media/chess.webp" alt="" width="960" height="600" decoding="async" fetchpriority="high">
       <div class="summary">
-        <h3><small>01</small>NEON//TYPER</h3>
+        <h3><small>01</small>Chess AI</h3>
+        <p class="stack">Three.js · Stockfish · Web Worker</p>
+        <p class="desc"><span class="ja">対局中に駒が重なって見えるときは、同じ局面を2Dで確認できます。Stockfishの探索はWeb Workerで実行し、思考中も3D盤を操作できるようにしました。棋譜は再生やPGN形式での保存に対応しています。</span><span class="en">A 2D view reveals squares hidden by pieces in 3D. Stockfish searches in a Web Worker so the board stays responsive while the engine thinks. Games can be replayed or saved as PGN.</span></p>
+        <p class="check"><span class="ja">1手詰・2手詰の局面を開き、2Dと3Dで駒の配置を見比べてください。</span><span class="en">Open a mate-in-one or mate-in-two puzzle and compare the position in 2D and 3D.</span></p>
+        <div class="links">
+          <a class="launch" href="../games/chess-ai/?mode=puzzle"><span class="ja">詰め問題を試す</span><span class="en">Try a puzzle</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="../games/chess-ai/"><span class="ja">対局する</span><span class="en">Play chess</span></a>
+          <a href="../index.html#works/chess-ai"><span class="ja">開発ノート</span><span class="en">Build notes</span></a>
+          <a href="https://github.com/ryouriu159/ryo-lab/blob/main/games/chess-ai/core.mjs"><span class="ja">対局コード</span><span class="en">Game logic</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+        </div>
+      </div>
+    </article>
+    <article>
+      <img src="../media/typer.webp" alt="" width="960" height="600" decoding="async" fetchpriority="low">
+      <div class="summary">
+        <h3><small>02</small>NEON//TYPER</h3>
         <p class="stack">JavaFX · JavaScript · JUnit</p>
-        <p class="desc"><span class="ja">JavaFXで作ったタイピングゲームをブラウザに移植しました。「し」は shi でも si でも正解です。打鍵ごとに次の文字の候補を絞り、スマホでは日本語のフリック入力にも対応しました。</span><span class="en">I ported my JavaFX typing game to the web. Each keystroke narrows down the possible spellings, so both “shi” and “si” work for し. The mobile version also accepts Japanese flick input.</span></p>
+        <p class="desc"><span class="ja">日本語の打ち方は一通りではありません。JavaFX版から移植した判定処理では、1打ごとに候補を絞り、「し」の shi と si のどちらも受け付けます。</span><span class="en">Japanese words can have several romanizations. The input judge, ported from JavaFX, narrows down the possible spellings with every keystroke. Both “shi” and “si” work for し.</span></p>
+        <p class="check"><span class="ja">モバイル版では、出題語と入力方式の全12,850通りでガイドどおりに打つと正解になることを確認しました。</span><span class="en">The mobile input judge accepted all 12,850 prompt and input-guide combinations tested.</span></p>
         <div class="links">
           <a class="launch" href="../games/neon-typer/"><span class="ja">タイピングを試す</span><span class="en">Try typing</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="../games/neon-typer/pocket/"><span class="ja">スマホ版</span><span class="en">Mobile</span></a>
           <a href="../index.html#works/neon-typer"><span class="ja">開発ノート</span><span class="en">Build notes</span></a>
-          <a href="https://github.com/ryouriu159/ryo-lab/tree/main/src/neon-typer"><span class="ja">コード</span><span class="en">Code</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+          <a href="https://github.com/ryouriu159/ryo-lab/blob/main/games/neon-typer/pocket/index.html"><span class="ja">コード</span><span class="en">Code</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+          <a href="https://github.com/ryouriu159/ryo-lab/blob/main/tests/typing.cjs"><span class="ja">テスト</span><span class="en">Tests</span><svg aria-hidden="true"><use href="#external"/></svg></a>
         </div>
       </div>
     </article>
     <article>
-      <img src="../media/chess.webp" alt="" width="960" height="600" decoding="async">
-      <div class="summary">
-        <h3><small>02</small>Chess AI</h3>
-        <p class="stack">Three.js · WebAssembly · Web Worker</p>
-        <p class="desc"><span class="ja">対戦相手のStockfishが次の手を考えている間も、盤を回して局面を確認できます。探索処理をWeb Workerに分け、手前の駒で隠れたマスにはミニマップからも指せるようにしました。</span><span class="en">I moved Stockfish’s search into a Web Worker so you can rotate the board while the engine thinks. If a piece blocks the square you want, you can make the same move on the minimap.</span></p>
-        <div class="links">
-          <a class="launch" href="../games/chess-ai/"><span class="ja">対局する</span><span class="en">Play chess</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a href="../index.html#works/chess-ai"><span class="ja">開発ノート</span><span class="en">Build notes</span></a>
-          <a href="https://github.com/ryouriu159/ryo-lab/tree/main/games/chess-ai"><span class="ja">コード</span><span class="en">Code</span><svg aria-hidden="true"><use href="#external"/></svg></a>
-        </div>
-      </div>
-    </article>
-    <article>
-      <img src="../media/haisen.webp" alt="" width="960" height="600" decoding="async">
+      <img src="../media/haisen.webp" alt="" width="960" height="600" decoding="async" fetchpriority="low">
       <div class="summary">
         <h3><small>03</small><span class="ja">配線ラボ</span><span class="en">Circuit Lab</span></h3>
         <p class="stack">JavaScript · SVG · Python · Skulpt</p>
-        <p class="desc"><span class="ja">授業の実習で使った回路シミュレータです。配線が変わるたびに、導線やブレッドボード内部でつながる端子をUnion-Findでまとめます。Pythonの出力がLEDに届く様子を画面で追えます。</span><span class="en">I used this circuit simulator in class. After each edit, Union-Find groups the pins connected by wires or the breadboard. You can trace signals from a Python program to a virtual LED.</span></p>
+        <p class="desc"><span class="ja">授業の実習で使った回路シミュレータです。ブレッドボードの内部配線も判定に含め、つながっている端子をUnion-Findでまとめます。</span><span class="en">I used this circuit simulator in class. Union-Find groups pins connected by wires or by hidden conductors inside the breadboard.</span></p>
+        <p class="check"><span class="ja">「スイッチとLED」の例題で、Pythonの出力とLEDの変化を見比べられます。</span><span class="en">Try the switch and LED example to trace a Python output signal to the LED.</span></p>
         <div class="links">
           <a class="launch" href="../games/haisen-lab.html"><span class="ja">回路を試す</span><span class="en">Simulate a circuit</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
           <a href="../index.html#works/haisen-lab"><span class="ja">開発ノート</span><span class="en">Build notes</span></a>
@@ -181,25 +228,31 @@ footer{display:grid;gap:0;padding:15px 0 30px}
       </div>
     </article>
     <article>
-      <img src="../forge/poster_sm.jpg" alt="" width="960" height="600" decoding="async">
+      <img src="../forge/poster_sm.jpg" alt="" width="1100" height="619" decoding="async" fetchpriority="low">
       <div class="summary">
         <h3><small>04</small><span class="ja">3D工房</span><span class="en">3D Workshop</span></h3>
-        <p class="stack">Three.js · WebGL · Web Audio</p>
-        <p class="desc"><span class="ja">ポートフォリオの背景になっている工房を、自由に歩けます。スクロールで炉に近づいてから入室しても視点が飛ばないように、カメラの位置や向き、ズームを引き継いでいます。</span><span class="en">The workshop behind my homepage is also a space you can walk through. I keep the camera position, direction and zoom unchanged when you enter, even after scrolling closer to the fire.</span></p>
+        <p class="stack">Three.js · GLSL · Web Audio</p>
+        <p class="desc"><span class="ja">中央研究室の別室として歩ける展示空間です。目的地との間に柱があると、通れる場所を格子状に探し、十分な幅がある角だけ経路を丸めます。</span><span class="en">The workshop is a separate exhibition room. When a column blocks the direct route, a grid search finds a detour and rounds corners where there is room.</span></p>
+        <p class="check"><span class="ja">47個の障害物を配置した工房で、12地点を結ぶ432ケースの移動テストが通過しました。</span><span class="en">All 432 movement cases passed across 12 destinations in a scene with 47 obstacles.</span></p>
         <div class="links">
-          <a class="launch" href="../workshop/"><span class="ja">工房を歩く</span><span class="en">Explore the room</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="launch" href="../workshop/"><span class="ja">工房を歩く</span><span class="en">Enter the workshop</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
           <a href="../workshop/journal/"><span class="ja">開発ノート</span><span class="en">Build notes</span></a>
           <a href="https://github.com/ryouriu159/ryo-lab/blob/main/workshop/room.js"><span class="ja">コード</span><span class="en">Code</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+          <a href="https://github.com/ryouriu159/ryo-lab/blob/main/tests/workshop-walk.cjs"><span class="ja">テスト</span><span class="en">Tests</span><svg aria-hidden="true"><use href="#external"/></svg></a>
         </div>
       </div>
     </article>
   </section>
+  <aside>
+    <h2><span class="ja">制作と検証</span><span class="en">Tools and testing</span></h2>
+    <p><span class="ja">3D工房では構図の参考画像、コードの作成、検証に生成AIを活用しました。掲載した入力・移動の件数はNode.jsでのロジックテストの結果です。</span><span class="en">Generative AI helped create the workshop reference image, develop code and test the scene. The typing and movement counts come from Node.js logic tests.</span></p>
+  </aside>
 </main>
 <footer>
   <a class="back" href="../index.html#works"><span class="ja">ほかの作品を見る</span><span class="en">Explore more projects</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
   <a href="https://github.com/ryouriu159">github.com/ryouriu159<svg aria-hidden="true"><use href="#external"/></svg></a>
   <div class="print-only"><strong><span class="ja">各作品のデモとコードを開く</span><span class="en">Explore the demos and code</span></strong><br>https://ryouriu159.github.io/ryo-lab/profile/</div>
-  <svg class="print-only qr" viewBox="-4 -4 37 37" shape-rendering="crispEdges" role="img" aria-label="QR / https://ryouriu159.github.io/ryo-lab/profile/"><path d="M0 0h7v1h-7zM10 0h1v1h-1zM13 0h7v1h-7zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM14 1h2v1h-2zM17 1h1v1h-1zM19 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM15 2h2v1h-2zM18 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h1v1h-1zM14 3h2v1h-2zM18 3h3v1h-3zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h1v1h-1zM15 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h4v1h-4zM15 5h6v1h-6zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h3v1h-3zM0 8h3v1h-3zM4 8h5v1h-5zM12 8h2v1h-2zM16 8h2v1h-2zM19 8h4v1h-4zM26 8h1v1h-1zM0 9h2v1h-2zM4 9h2v1h-2zM8 9h2v1h-2zM11 9h4v1h-4zM16 9h2v1h-2zM20 9h1v1h-1zM22 9h1v1h-1zM25 9h1v1h-1zM28 9h1v1h-1zM1 10h3v1h-3zM6 10h1v1h-1zM10 10h5v1h-5zM16 10h3v1h-3zM22 10h3v1h-3zM26 10h3v1h-3zM0 11h1v1h-1zM2 11h4v1h-4zM8 11h3v1h-3zM12 11h2v1h-2zM15 11h3v1h-3zM20 11h3v1h-3zM27 11h1v1h-1zM2 12h1v1h-1zM6 12h2v1h-2zM10 12h2v1h-2zM13 12h1v1h-1zM15 12h4v1h-4zM20 12h4v1h-4zM25 12h1v1h-1zM27 12h2v1h-2zM0 13h2v1h-2zM3 13h3v1h-3zM7 13h1v1h-1zM9 13h3v1h-3zM16 13h1v1h-1zM20 13h3v1h-3zM25 13h1v1h-1zM28 13h1v1h-1zM3 14h2v1h-2zM6 14h1v1h-1zM13 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM25 14h1v1h-1zM27 14h2v1h-2zM3 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h5v1h-5zM20 15h1v1h-1zM24 15h2v1h-2zM27 15h1v1h-1zM2 16h1v1h-1zM4 16h4v1h-4zM10 16h1v1h-1zM12 16h2v1h-2zM15 16h3v1h-3zM19 16h4v1h-4zM25 16h1v1h-1zM27 16h2v1h-2zM3 17h3v1h-3zM8 17h1v1h-1zM11 17h3v1h-3zM22 17h1v1h-1zM25 17h2v1h-2zM28 17h1v1h-1zM0 18h1v1h-1zM6 18h1v1h-1zM9 18h5v1h-5zM18 18h1v1h-1zM21 18h4v1h-4zM27 18h2v1h-2zM1 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h2v1h-2zM12 19h2v1h-2zM16 19h4v1h-4zM23 19h3v1h-3zM27 19h1v1h-1zM0 20h1v1h-1zM4 20h3v1h-3zM8 20h1v1h-1zM11 20h3v1h-3zM15 20h3v1h-3zM19 20h6v1h-6zM8 21h1v1h-1zM10 21h2v1h-2zM16 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h3v1h-3zM0 22h7v1h-7zM8 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h2v1h-2zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM12 23h4v1h-4zM17 23h4v1h-4zM24 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h1v1h-1zM11 24h3v1h-3zM15 24h1v1h-1zM17 24h2v1h-2zM20 24h5v1h-5zM27 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM10 25h1v1h-1zM16 25h1v1h-1zM21 25h1v1h-1zM24 25h1v1h-1zM26 25h3v1h-3zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h3v1h-3zM16 26h2v1h-2zM19 26h3v1h-3zM23 26h3v1h-3zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM10 27h4v1h-4zM17 27h2v1h-2zM20 27h2v1h-2zM23 27h2v1h-2zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h3v1h-3zM12 28h2v1h-2zM17 28h1v1h-1zM20 28h3v1h-3zM24 28h2v1h-2zM27 28h2v1h-2z"/></svg>
+  <svg class="print-only qr" viewBox="-5 -5 43 43" shape-rendering="crispEdges" role="img" aria-label="QR / https://ryouriu159.github.io/ryo-lab/profile/"><rect x="-5" y="-5" width="43" height="43" fill="white"/><path d="M0 0h7v1h-7zM8 0h1v1h-1zM12 0h3v1h-3zM16 0h2v1h-2zM19 0h2v1h-2zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM16 1h2v1h-2zM20 1h1v1h-1zM22 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM13 2h2v1h-2zM21 2h4v1h-4zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM12 3h2v1h-2zM15 3h2v1h-2zM18 3h2v1h-2zM22 3h1v1h-1zM24 3h1v1h-1zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h6v1h-6zM15 4h2v1h-2zM18 4h2v1h-2zM22 4h3v1h-3zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM12 5h2v1h-2zM20 5h2v1h-2zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM12 7h1v1h-1zM15 7h1v1h-1zM18 7h1v1h-1zM20 7h5v1h-5zM1 8h7v1h-7zM9 8h2v1h-2zM17 8h1v1h-1zM22 8h1v1h-1zM27 8h2v1h-2zM32 8h1v1h-1zM1 9h1v1h-1zM3 9h3v1h-3zM7 9h2v1h-2zM10 9h2v1h-2zM15 9h9v1h-9zM26 9h2v1h-2zM29 9h2v1h-2zM32 9h1v1h-1zM1 10h3v1h-3zM5 10h3v1h-3zM10 10h5v1h-5zM17 10h1v1h-1zM20 10h2v1h-2zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM0 11h6v1h-6zM7 11h2v1h-2zM10 11h3v1h-3zM14 11h8v1h-8zM25 11h1v1h-1zM28 11h3v1h-3zM32 11h1v1h-1zM1 12h2v1h-2zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM10 12h7v1h-7zM22 12h1v1h-1zM24 12h2v1h-2zM28 12h2v1h-2zM8 13h1v1h-1zM10 13h2v1h-2zM15 13h1v1h-1zM17 13h7v1h-7zM26 13h1v1h-1zM29 13h1v1h-1zM31 13h2v1h-2zM0 14h4v1h-4zM6 14h2v1h-2zM9 14h3v1h-3zM14 14h1v1h-1zM21 14h2v1h-2zM25 14h4v1h-4zM31 14h1v1h-1zM0 15h1v1h-1zM4 15h2v1h-2zM7 15h2v1h-2zM10 15h5v1h-5zM16 15h2v1h-2zM20 15h3v1h-3zM24 15h4v1h-4zM29 15h2v1h-2zM0 16h3v1h-3zM6 16h3v1h-3zM11 16h2v1h-2zM15 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM25 16h1v1h-1zM27 16h2v1h-2zM32 16h1v1h-1zM3 17h2v1h-2zM11 17h2v1h-2zM14 17h3v1h-3zM19 17h5v1h-5zM25 17h3v1h-3zM29 17h2v1h-2zM32 17h1v1h-1zM0 18h3v1h-3zM6 18h1v1h-1zM11 18h4v1h-4zM25 18h4v1h-4zM30 18h2v1h-2zM1 19h1v1h-1zM7 19h3v1h-3zM11 19h1v1h-1zM13 19h1v1h-1zM16 19h1v1h-1zM19 19h3v1h-3zM23 19h1v1h-1zM25 19h7v1h-7zM1 20h2v1h-2zM6 20h1v1h-1zM10 20h3v1h-3zM16 20h1v1h-1zM18 20h2v1h-2zM22 20h3v1h-3zM28 20h2v1h-2zM31 20h1v1h-1zM0 21h1v1h-1zM4 21h2v1h-2zM8 21h3v1h-3zM15 21h1v1h-1zM17 21h1v1h-1zM19 21h3v1h-3zM23 21h1v1h-1zM26 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM2 22h2v1h-2zM5 22h2v1h-2zM8 22h3v1h-3zM13 22h2v1h-2zM17 22h2v1h-2zM20 22h2v1h-2zM24 22h1v1h-1zM28 22h4v1h-4zM0 23h1v1h-1zM3 23h1v1h-1zM5 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM11 23h4v1h-4zM16 23h1v1h-1zM18 23h1v1h-1zM21 23h2v1h-2zM26 23h1v1h-1zM28 23h4v1h-4zM0 24h1v1h-1zM2 24h10v1h-10zM13 24h1v1h-1zM18 24h2v1h-2zM23 24h6v1h-6zM31 24h2v1h-2zM8 25h3v1h-3zM13 25h1v1h-1zM17 25h3v1h-3zM22 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h3v1h-3zM0 26h7v1h-7zM8 26h1v1h-1zM11 26h1v1h-1zM13 26h2v1h-2zM16 26h3v1h-3zM20 26h1v1h-1zM22 26h3v1h-3zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM11 27h2v1h-2zM16 27h3v1h-3zM21 27h4v1h-4zM28 27h3v1h-3zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h1v1h-1zM15 28h1v1h-1zM17 28h1v1h-1zM19 28h1v1h-1zM22 28h1v1h-1zM24 28h6v1h-6zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM11 29h4v1h-4zM16 29h1v1h-1zM19 29h3v1h-3zM23 29h3v1h-3zM28 29h2v1h-2zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM11 30h4v1h-4zM16 30h1v1h-1zM18 30h1v1h-1zM21 30h2v1h-2zM25 30h3v1h-3zM29 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h4v1h-4zM14 31h1v1h-1zM16 31h1v1h-1zM19 31h4v1h-4zM25 31h2v1h-2zM28 31h1v1h-1zM30 31h1v1h-1zM0 32h7v1h-7zM10 32h3v1h-3zM15 32h1v1h-1zM18 32h1v1h-1zM20 32h1v1h-1zM23 32h3v1h-3zM27 32h1v1h-1zM31 32h1v1h-1z"/></svg>
 </footer>
 </div>
 <script>

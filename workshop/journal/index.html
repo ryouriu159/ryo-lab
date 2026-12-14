@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f8f6f0">
 <title>3D工房のカメラと移動｜RYO LAB 開発ノート</title>
-<meta name="description" content="背景のまま歩き出せる3D工房。カメラの引き継ぎ、障害物を避ける経路探索、WebGLの描画とNode.jsでの検証を紹介します。">
+<meta name="description" content="別室の3D工房を開発した記録。旧トップからの入室演出、障害物を避ける経路探索、WebGLの描画とNode.jsでの検証を紹介します。">
 <link rel="canonical" href="https://ryouriu159.github.io/ryo-lab/workshop/journal/">
 <meta property="og:title" content="3D工房のカメラと移動｜RYO LAB 開発ノート">
 <meta property="og:image" content="https://ryouriu159.github.io/ryo-lab/forge/poster.jpg">
@@ -23,7 +23,7 @@
 <style>
 @font-face{font-family:Lab;src:url(../../assets/bebas-neue-latin-400-normal-9mHNbWWO.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Mono;src:url(../../assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2) format("woff2");font-display:swap}
-:root{--ink:#26231e;--rust:#a03916;--paper:#f8f6f0;--rule:#cfcac0;--quiet:#625e55;--mono:Mono,ui-monospace,monospace}
+:root{--ink:#1b2b36;--rust:#855123;--paper:#f8f6f0;--rule:#cec9bc;--quiet:#526068;--mono:Mono,ui-monospace,monospace}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;-webkit-text-size-adjust:100%}
 html[lang=ja] .en,html[lang=en] .ja,html:not(.js) .requires-js{display:none!important}
@@ -51,6 +51,7 @@ body{line-break:strict;overflow-wrap:anywhere}
 .kicker,small{color:var(--rust);font-size:12px;font-weight:400;letter-spacing:.06em}
 .kicker{margin-bottom:16px}
 h1{font-size:clamp(28px,3.2vw,44px);line-height:1.34;letter-spacing:-.028em;text-wrap:balance}
+h1 .ja{font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif}
 h1 .en{font:400 clamp(40px,5vw,62px)/1 Lab,sans-serif;letter-spacing:.005em}
 .lead{font-size:16px;margin-top:15px;line-height:1.85;text-wrap:pretty}
 .intro figure img{display:block;aspect-ratio:16/9;width:100%;height:auto;object-fit:cover;border-radius:4px}
@@ -141,36 +142,36 @@ footer{border-top:2px solid var(--ink);padding:16px 0 36px;font-weight:600;gap:1
     <div>
       <p class="kicker">RYO LAB &nbsp;/&nbsp; WORKSHOP JOURNAL</p>
       <h1><span class="ja">3D工房のカメラと移動</span><span class="en">Inside the 3D Workshop</span></h1>
-      <p class="lead"><span class="ja">トップを少しスクロールして、炉に近づいたところで「3D工房を歩く」を押してみてください。炎との距離を保ったまま、その場から歩き出せます。</span><span class="en">Scroll the homepage until the fire comes closer, then choose “Explore in 3D”. You start walking from the exact spot you reached by scrolling.</span></p>
+      <p class="lead"><span class="ja">3D工房は、もともとポートフォリオの背景から歩き出せるように作った展示空間です。今は中央研究室の別室として公開しています。旧トップでは、炉に近づいてから「3D工房を歩く」を押すと、入室の仕組みを試せます。</span><span class="en">The workshop began as a homepage scene you could walk into. It now occupies a separate room in the lab. On the archived homepage, scroll toward the fire and select “Explore in 3D” to try the original transition.</span></p>
       <div class="links">
-        <a href="../../index.html#top"><span class="ja">トップで試す</span><span class="en">Try the transition</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="../../atelier.html#top"><span class="ja">旧トップで入室を試す</span><span class="en">Try the archived entrance</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
         <a class="enter" href="../"><span class="ja">工房を開く</span><span class="en">Open the workshop</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
     </div>
     <figure>
       <img src="../../forge/poster_sm.jpg" width="1100" height="619" alt="">
-      <figcaption><span class="ja">入口の構図を決めるために使ったAI生成画像。</span><span class="en">The AI-generated reference image used to frame the entrance.</span></figcaption>
+      <figcaption><span class="ja">旧トップの構図を決めるために使ったAI生成画像。</span><span class="en">The AI-generated reference used for the original homepage.</span></figcaption>
     </figure>
   </div>
   <article>
   <section>
-    <h2><small>01</small><span class="ja">入室すると景色が飛んだ理由</span><span class="en">Why the camera jumped on entry</span></h2>
+    <h2><small>01</small><span class="ja">旧トップで入室時のずれを直すまで</span><span class="en">Fixing the jump on the original homepage</span></h2>
     <div class="entry">
       <h3><small>CAMERA</small><span class="ja">視点の引き継ぎ</span><span class="en">Camera handoff</span></h3>
-      <p><span class="ja">以前は入室のたびにカメラを入口の初期位置へ戻していました。そのため、スクロールで炉に近づくほど、切り替えた瞬間に大きく後ろへ引き戻されました。現在は <code>preview()</code> で決めた位置、向き、ズームを保ち、<code>switchTour()</code> で歩行操作を有効にします。</span><span class="en">The old transition reset the camera to the entrance. The farther you had scrolled toward the fire, the farther you jumped back. Now <code>switchTour()</code> enables movement while keeping the position, orientation and zoom already set by <code>preview()</code>.</span></p>
+      <p><span class="ja">初期版では入室のたびにカメラを入口の初期位置へ戻していました。そのため、スクロールで炉に近づくほど、切り替えた瞬間に大きく後ろへ引き戻されました。そこで、<code>preview()</code> で決めた位置、向き、ズームを保ったまま、<code>switchTour()</code> で歩行操作だけを有効にしました。</span><span class="en">The first version reset the camera to the entrance. The farther you had scrolled toward the fire, the farther you jumped back. The fix was to enable movement in <code>switchTour()</code> while preserving the position, orientation and zoom set by <code>preview()</code>.</span></p>
     </div>
     <div class="entry">
       <h3><small>VIEWPORT</small><span class="ja">構図のずれ</span><span class="en">Framing</span></h3>
-      <p><span class="ja">スクロールバーが消えると、画面内で文字やボタンが横にずれました。入室前にバーの幅を測って余白を確保し、工房の描画領域は切り替えの前後で同じ幅に揃えました。タイトルを消してから移動用の操作パネルを表示します。</span><span class="en">Hiding the scrollbar shifted the interface sideways. The page now reserves the measured scrollbar width for its controls and keeps the workshop viewport the same size. The title fades before the movement controls appear.</span></p>
+      <p><span class="ja">スクロールバーが消えると、画面内で文字やボタンが横にずれました。入室前にバーの幅を測って余白を確保し、工房の描画領域は切り替えの前後で同じ幅に揃えました。タイトルが消えてから移動用の操作パネルが現れるようにしました。</span><span class="en">Hiding the scrollbar shifted the interface sideways. Reserving space for the scrollbar kept the workshop viewport the same size. The title faded out before the movement controls appeared.</span></p>
     </div>
   </section>
   <section>
-    <h2><small>02</small><span class="ja">画面に映るまで</span><span class="en">How a frame is drawn</span></h2>
+    <h2><small>02</small><span class="ja">工房を描画する仕組み</span><span class="en">How a frame is drawn</span></h2>
     <p><span class="ja">Three.jsで柱や棚を組み立て、静止した部材をまとめて描画します。起動時に影の計算に使う深度情報を保存し、歩行中も再利用します。</span><span class="en">Three.js builds the beams and shelving, grouping static parts into meshes. The scene stores depth information at startup and reuses it to shade the room as you walk.</span></p>
     <figure class="drawing">
       <ol>
-        <li><small>01</small><b><span class="ja">入力を受け取る</span><span class="en">Read input</span></b><code>scroll / pointer / keys</code></li>
-        <li><small>02</small><b><span class="ja">視点と移動を更新</span><span class="en">Update camera</span></b><code>preview() · tick()</code></li>
+        <li><small>01</small><b><span class="ja">入力を受け取る</span><span class="en">Read input</span></b><code>pointer / keys</code></li>
+        <li><small>02</small><b><span class="ja">視点と移動を更新</span><span class="en">Update camera</span></b><code>tick()</code></li>
         <li><small>03</small><b><span class="ja">炎と光を更新</span><span class="en">Update light</span></b><code>time · intensity</code></li>
         <li><small>04</small><b><span class="ja">WebGLで描画</span><span class="en">Draw with WebGL</span></b><code>renderer.render()</code></li>
       </ol>
@@ -228,6 +229,7 @@ footer{border-top:2px solid var(--ink);padding:16px 0 36px;font-weight:600;gap:1
     document.title=root.lang==='ja'?'3D工房のカメラと移動｜RYO LAB 開発ノート':'Inside the 3D Workshop | RYO LAB'
     for(const btn of langs)btn.setAttribute('aria-pressed',String(btn.dataset.lang===root.lang))
     for(const link of document.querySelectorAll('.enter'))link.href=root.lang==='en'?'../?lang=en':'../'
+    for(const link of document.querySelectorAll('.nav-profile,footer a:not(.enter)'))link.href='../../profile/?lang='+root.lang
   }
   for(const btn of langs)btn.addEventListener('click',()=>{
     root.lang=btn.dataset.lang

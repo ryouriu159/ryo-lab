@@ -7,7 +7,9 @@ import { PlayStats } from './store.js';
 export const VERSION = '1.1.0';
 const txt = (s, cls, size, color, extra) => { const e = el('div', cls, s); e.style.fontSize = size + 'px'; if (color) e.style.color = typeof color === 'string' ? color : rgba(color); if (extra) Object.assign(e.style, extra); return e; };
 export { txt };
-export const ruleName = (r) => ({ SPRINT: '60 SEC', ENDLESS: 'ENDLESS', WEAK_KEYS: 'WEAK KEYS' })[r.id];
+export const ruleName = (r, practice) => practice
+  ? (practice.kind === 'review' ? 'REVIEW / 30 SEC' : 'PRACTICE / 30 SEC')
+  : ({ SPRINT: '60 SEC', ENDLESS: 'ENDLESS', WEAK_KEYS: 'WEAK KEYS' })[r.id];
 
 /** 1コマごとに背景・演出を動かす共通の画面 */
 export class BaseScreen {
@@ -36,26 +38,68 @@ export class BaseScreen {
 }
 
 // ---------------------------------------------------------------
+export function action(key, title, click, primary = false) {
+  const button = el('button', 'action jp' + (primary ? ' primary' : ''));
+  button.type = 'button';
+  button.append(el('span', 'disp', key), el('span', '', title));
+  button.onclick = click;
+  return button;
+}
+
 export class WarningScene extends BaseScreen {
   constructor(app) {
-    super(app, [0x2a, 0x2f, 0x55], '', '', app.t('何かキーを押して進む', 'PRESS ANY KEY'));
+    super(app, [0x59, 0x32, 0xe3], 'DESKTOP / KEYBOARD', 'F11 = FULLSCREEN', 'ESC = MENU');
     const T = app.t;
-    this.background.setGridAlpha(0.2); this.background.setSpeed(0.15);
-    const box = el('div', 'layer center col'); box.style.gap = '22px';
-    box.append(
-      neon('!', 'dispi', C.GOLD, 20), txt(T('光の点滅についてのご注意', 'PHOTOSENSITIVITY WARNING'), app.en ? 'dispi' : 'jp', app.en ? 40 : 34, C.WHITE),
-      txt(T('ごくまれに、強い光の刺激や点滅を見ることで、筋肉のけいれんや\n意識の喪失などを起こす人がいます。こうした経験がある方は、\nプレイする前に必ず医師に相談してください。\nプレイ中にめまい・吐き気・けいれんなどを感じたら、すぐにやめてください。',
-        'A very small percentage of people may experience seizures when exposed to\nflashing lights or patterns. If you have a history of epilepsy or seizures,\nconsult a doctor before playing. Stop playing immediately if you feel\ndizzy, nauseous, or experience any involuntary movements.'), 'jpl pre', 18, rgba(C.TEXT, 0.85), { textAlign: 'center', lineHeight: '1.75' }),
-      txt(T('SETTINGS の「点滅を減らす」をオンにすると、フラッシュや揺れを弱くできます。', 'Turn on "REDUCE FLASHES" in SETTINGS to soften flashes and screen shake.'), 'jp', 16, core(C.GOLD)),
-      label('PRESS ANY KEY', C.CYAN));
-    box.firstChild.style.fontSize = '80px';
-    this.layer.append(box);
-    this.done = false;
-    this.root.addEventListener('pointerdown', () => this.next());
+    this.background.setSun(true, 940);
+    this.background.setGridAlpha(0.65); this.background.setSpeed(0.18);
+    const intro = at(el('div', 'col launch-intro'), 92, 100);
+    const logo = el('h1', 'dispi', 'NEON');
+    logo.append(el('span', '', '//TYPER'));
+    intro.append(label('KEYBOARD   /   TYPING ACTION', C.CYAN), logo,
+      txt(T('光る文字を、キーボードで。', 'Type the highlighted letters.'), 'jp', 27, C.WHITE),
+      txt(T('ミスせずにつなぐと、スコアの倍率が上がります。', 'Keep your combo going to multiply your score.'), 'jpl', 17, C.TEXT));
+    const controls = at(el('div', 'col launch-panel'), 698, 96);
+    this.japanese = !app.en;
+    const language = el('div', 'row launch-language');
+    const hint = el('div', 'jpl');
+    const choose = (jp) => {
+      this.japanese = jp;
+      ja.setAttribute('aria-pressed', String(jp));
+      en.setAttribute('aria-pressed', String(!jp));
+      hint.textContent = jp ? T('「し」は shi でも si でも正解。半角英数で入力。', 'Use romaji. Both shi and si work for し.')
+        : T('英単語をそのまま入力。大文字と小文字は区別しません。', 'Type the English word. Upper or lower case is fine.');
+    };
+    const ja = action('JP', T('ローマ字', 'Romaji'), () => choose(true));
+    const en = action('EN', T('英単語', 'English'), () => choose(false));
+    choose(this.japanese);
+    language.append(ja, en);
+    const pocket = el('a', 'jp', T('スマホでフリック入力  ↗', 'Play on mobile with Pocket  ↗'));
+    pocket.href = './pocket/'; pocket.id = 'pocket-link';
+    controls.append(label('QUICK PLAY    /    EASY', C.CYAN), language, hint,
+      action('ENTER', T('30秒で腕試し', 'Try 30 seconds'), () => this.play(), true),
+      txt(T('最初の1打から計測。練習の記録は残りません。', 'Starts on your first key. Practice scores are unsaved.'), 'jpl', 15, C.TEXT),
+      action('ESC', T('通常プレイ・設定・記録', 'Full game, settings & records'), () => app.showTitle()), pocket);
+    const note = at(el('div', 'launch-note'), 92, 506);
+    const description = T('ごくまれに、強い光の刺激や点滅を見ることで、筋肉のけいれんや\n意識の喪失などを起こす人がいます。こうした経験がある方は、\nプレイする前に必ず医師に相談してください。\nプレイ中にめまい・吐き気・けいれんなどを感じたら、すぐにやめてください。',
+        'A very small percentage of people may experience seizures when exposed to\nflashing lights or patterns. If you have a history of epilepsy or seizures,\nconsult a doctor before playing. Stop playing immediately if you feel\ndizzy, nauseous, or experience any involuntary movements.');
+    const toggle = action('FX', '', () => {
+      app.settings.set('reduceFlashes', !app.settings.reduceFlashes);
+      app.applySettings(); update();
+    });
+    const update = () => {
+      toggle.setAttribute('aria-pressed', String(app.settings.reduceFlashes));
+      toggle.lastChild.textContent = T('点滅を減らす', 'Reduce flashes') + (app.settings.reduceFlashes ? '  ON' : '  OFF');
+    };
+    update();
+    note.append(txt(T('光の点滅についてのご注意', 'PHOTOSENSITIVITY WARNING'), 'jp', 16, C.GOLD),
+      el('div', 'jpl', description.replace(/\n/g, app.en ? ' ' : '')), toggle);
+    this.layer.append(intro, controls, note);
   }
-  tick() { if (this.clock > 8) this.next(); }
-  next() { if (this.done) return; this.done = true; this.app.showTitle(); }
-  onKey(e) { if (e.code !== 'F11') this.next(); }
+  play() { this.app.showTrial(this.japanese ? GameMode.JAPANESE : GameMode.ENGLISH); }
+  onKey(e) {
+    if (['Enter','NumpadEnter','Space'].includes(e.code)) this.play();
+    if (e.code === 'Escape') this.app.showTitle();
+  }
   bgm() { return Bgm.NONE; }
 }
 
@@ -77,7 +121,7 @@ export class TitleScene extends BaseScreen {
     this.cta = cta;
     const chip = (k, l) => { const h = el('div', 'row chip'); h.append(el('span', 'kcap disp', k), txt(l, app.en ? 'disp' : 'jp', 13, rgba(C.TEXT, 0.75))); h.dataset.key = k; return h; };
     const menu = el('div', 'row'); menu.style.gap = '10px';
-    menu.append(chip('H', T('遊び方', 'HOW TO PLAY')), chip('R', T('記録', 'RECORDS')), chip('S', T('設定', 'SETTINGS')), chip('ESC', T('サイトへ', 'BACK TO SITE')));
+    menu.append(chip('T', T('30秒練習', 'PRACTICE')), chip('H', T('遊び方', 'HOW TO PLAY')), chip('R', T('記録', 'RECORDS')), chip('S', T('設定', 'SETTINGS')), chip('ESC', T('サイトへ', 'BACK TO SITE')));
     const ctaRow = el('div', 'row'); ctaRow.style.gap = '28px'; ctaRow.append(cta, menu);
     left.append(label(`01 — TYPING ACTION — v${VERSION}`, C.CYAN), el('div', null, null, { height: '18px' }), logo, el('div', null, null, { height: '26px' }),
       txt(T('打鍵が、光になる。', 'Every keystroke becomes light.'), app.en ? 'dispi' : 'jp', 30, C.TEXT), el('div', null, null, { height: '6px' }),
@@ -112,12 +156,13 @@ export class TitleScene extends BaseScreen {
   }
   next() {
     this.sound.play(Sfx.CONFIRM);
-    if (!this.app.settings.tutorialSeen) this.app.showHowTo(() => this.app.showDifficulty()); else this.app.showDifficulty();
+    this.app.showDifficulty();
   }
   onKey(e) {
     const a = this.app;
     switch (e.code) {
       case 'Enter': case 'Space': case 'NumpadEnter': this.next(); break;
+      case 'KeyT': a.showWarning(); break;
       case 'KeyH': this.sound.play(Sfx.CONFIRM); a.showHowTo(() => a.showTitle()); break;
       case 'KeyR': this.sound.play(Sfx.CONFIRM); a.showStats(); break;
       case 'KeyS': this.sound.play(Sfx.CONFIRM); a.showSettings(); break;

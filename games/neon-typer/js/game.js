@@ -4,23 +4,27 @@ import { Sfx, Bgm } from './sound.js';
 import { GameMode, Rule, Tier, atLeast, Lottery, Fever, KEY_SLOTS } from './model.js';
 import { ScoreManager, WordProvider, Judgement, COMBO_MILESTONES, makeJudge } from './score.js';
 import { Result } from './judge.js';
-import { txt, ruleName } from './scenes.js';
+import { txt, ruleName } from './scenes.js?v=practice2';
 
 const GAUGE_SECONDS = 60, MAX_TRACE_SECONDS = 900, SIDE = 56, INNER_W = W - SIDE * 2;
 const CARD_W = 920, CARD_H = 214, METER_W = 300, HOLD_SIZE = 3, PILL_W = 220, PILL_H = 38, AORI_KEYS = 3, FEVER_BEAT = 60 / 140;
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 
 export class GameScene {
-  constructor(app, mode, difficulty, rule) {
+  constructor(app, mode, difficulty, rule, practice = null) {
+    this.practice = practice;
+    this.missed = new Map();
+    this.reviewIndex = 0;
+    this.duration = practice ? 30 : rule.start;
     this.app = app; this.sound = app.sound; this.mode = mode; this.difficulty = difficulty; this.rule = rule;
     this.stats = app.stats; this.T = app.t;
-    this.words = new WordProvider(app.words[mode.id], mode, difficulty);
+    this.words = new WordProvider(practice?.words || app.words[mode.id], mode, difficulty);
     this.score = new ScoreManager(difficulty);
     this.lottery = new Lottery(); this.fever = new Fever();
     this.keySound = app.profile.keySound;
-    this.bestTrace = app.highScores.getTrace(mode, difficulty, rule);
-    this.timeLeft = rule.start;
-    this.trace = new Array((rule.endless ? MAX_TRACE_SECONDS : rule.start) + 1).fill(0);
+    this.bestTrace = practice ? [] : app.highScores.getTrace(mode, difficulty, rule);
+    this.timeLeft = this.duration;
+    this.trace = new Array((rule.endless ? MAX_TRACE_SECONDS : this.duration) + 1).fill(0);
     this.keyOk = new Array(KEY_SLOTS).fill(0); this.keyMiss = new Array(KEY_SLOTS).fill(0);
     this.weakWeight = new Map(); this.queue = [];
     this.state = 'COUNTDOWN'; this.played = 0; this.superBonuses = 0; this.alarmOn = false; this.lastTickSecond = 99;
@@ -35,7 +39,7 @@ export class GameScene {
   build() {
     const T = this.T, jp = this.mode === GameMode.JAPANESE;
     const modeName = jp ? 'JAPANESE' : 'ENGLISH';
-    this.frameEl = hudFrame(C.CYAN, 'NEON//TYPER', ruleName(this.rule), `${modeName} / ${this.difficulty.label}`, T('ESC = 一時停止', 'ESC = PAUSE'));
+    this.frameEl = hudFrame(C.CYAN, 'NEON//TYPER', ruleName(this.rule, this.practice), `${modeName} / ${this.difficulty.label}`, T('ESC = 一時停止', 'ESC = PAUSE'));
     const content = this.content = el('div', 'layer game col');
     // HUD
     const hud = el('div', 'row hud');
@@ -43,7 +47,7 @@ export class GameScene {
     this.scoreValue = txt('0', 'disp', 46); this.scoreDelta = txt('', 'mono', 17, C.GOLD, { opacity: 0, transformOrigin: 'left center', height: '22px' });
     left.append(label('SCORE'), this.scoreValue, this.scoreDelta);
     const center = el('div', 'col', null, { alignItems: 'center' });
-    this.timeValue = txt('60.0', 'disp', 50, C.TEXT); this.paceText = txt('', 'mono', 14, C.DIM, { height: '18px' });
+    this.timeValue = txt(this.duration.toFixed(1), 'disp', 50, C.TEXT); this.paceText = txt('', 'mono', 14, C.DIM, { height: '18px' });
     center.append(label('TIME'), this.timeValue, this.paceText);
     const right = el('div', 'col', null, { width: '300px', alignItems: 'flex-end' });
     this.multValue = txt('×1', 'dispi', 50, null, { transformOrigin: 'right center' });
@@ -93,7 +97,8 @@ export class GameScene {
     this.comboLabel = label('COMBO'); this.nextLabel = label('NEXT 10');
     const meter = el('div', 'bar', null, { width: METER_W + 'px', height: '4px' }); this.meterFill = el('div', 'fill', null, { height: '4px' }); meter.append(this.meterFill);
     meterRow.append(this.comboLabel, meter, this.nextLabel);
-    const ime = txt(T('IME は「半角英数」でプレイしてください', 'Turn your IME off (direct input) while playing'), 'jpl', 13, rgba(C.DIM, 0.8), { paddingTop: '10px' });
+    const ime = txt(jp ? T('ローマ字入力  /  し = shi・si    つ = tsu・tu    語尾の「ん」= nn', 'Romaji  /  し = shi or si    つ = tsu or tu    Final ん = nn')
+      : T('半角英数で入力。大文字と小文字は区別しません。', 'Use direct input. Upper and lower case both work.'), 'jpl', 15, rgba(C.TEXT, 0.82), { paddingTop: '10px' });
     content.append(hud, gauge, this.judgeSlot, card, hold, comboBox, meterRow, ime);
     // ランプ・暗転・一時停止
     this.lamp = el('div', 'lamp'); this.dim = el('div', 'layer', null, { background: '#000', opacity: 0, transition: 'opacity .2s' });
@@ -125,6 +130,15 @@ export class GameScene {
   start() {
     while (this.queue.length < HOLD_SIZE + 1) this.queue.push(this.newEntry());
     this.renderHold();
+    if (this.practice) {
+      this.state = 'READY';
+      this.nextWord();
+      this.updateTimer();
+      this.paceText.textContent = this.T('入力するとスタート', 'TYPE TO START');
+      this.paceText.className = 'jp';
+      this.paceText.style.color = rgba(C.CYAN);
+      return;
+    }
     this.later(0.3, () => this.count('3')); this.later(1.0, () => this.count('2')); this.later(1.7, () => this.count('1')); this.later(2.4, () => this.go());
   }
   count(n) {
@@ -137,7 +151,16 @@ export class GameScene {
     this.effects.banner('GO!', C.MAGENTA, 160, 250); this.effects.shockwave(c.x, c.y, C.MAGENTA, 700, 0.7);
     this.effects.flashFull(0.3, 250); this.background.kick(1.0);
     this.sound.play(Sfx.GO); this.sound.playBgm(Bgm.PLAY);
-    this.state = 'PLAYING'; this.nextWord();
+    this.state = 'PLAYING'; this.lastPlayTime = performance.now(); this.nextWord();
+  }
+  // Use a monotonic clock for scoring. Animation deltas are capped on slow displays.
+  advanceClock() {
+    const now = performance.now();
+    const delta = Math.min(this.timeLeft, Math.max(0, (now - this.lastPlayTime) / 1000));
+    this.lastPlayTime = now;
+    this.timeLeft -= delta; this.played += delta;
+    if (this.fever.update(delta)) this.onFeverEnd();
+    if (this.timeLeft <= 0) this.finish();
   }
   frame(dt) {
     this.clock += dt;
@@ -147,10 +170,8 @@ export class GameScene {
       if (due.length) { this.timers = this.timers.filter((t) => t.at > this.stime); due.forEach((t) => t.fn()); }
     }
     if (this.state === 'PLAYING') {
-      this.timeLeft -= dt; this.played += dt;
-      if (this.fever.update(dt)) this.onFeverEnd();
+      this.advanceClock();
       this.recordTrace();
-      if (this.timeLeft <= 0) { this.timeLeft = 0; this.finish(); }
       this.updateTimer();
     }
     this.updateFeverHud(); this.updateScoreRoll(dt); this.updateLamp(); this.updateShimmer();
@@ -165,7 +186,7 @@ export class GameScene {
   }
   updateTimer() {
     this.timeValue.textContent = this.timeLeft.toFixed(1);
-    const alarm = this.timeLeft <= 10, lit = Math.min(GAUGE_SECONDS, Math.ceil(this.timeLeft));
+    const alarm = this.timeLeft <= 10, lit = Math.min(GAUGE_SECONDS, Math.ceil(this.timeLeft * (this.practice ? GAUGE_SECONDS / this.duration : 1)));
     if (!alarm && this.alarmOn) {
       this.alarmOn = false; this.lastTickSecond = 99; this.background.setAlarm(false);
       this.timeValue.style.color = rgba(C.TEXT); this.timeValue.style.textShadow = glow(this.currentColor(), 16);
@@ -186,6 +207,11 @@ export class GameScene {
     const e = this.played, idx = Math.min(this.trace.length - 1, Math.floor(e));
     for (let i = idx; i < this.trace.length; i++) this.trace[i] = this.score.score;
     const b = this.bestTrace;
+    if (this.practice) {
+      const n = this.score.correctKeys + this.score.missKeys;
+      this.paceText.textContent = n ? this.T('正確率 ', 'ACCURACY ') + this.score.accuracy().toFixed(1) + '%' : '';
+      return;
+    }
     if (b.length < 2) { this.paceText.textContent = ''; return; }
     const i0 = Math.min(b.length - 1, Math.floor(e)), i1 = Math.min(b.length - 1, i0 + 1), f = e - Math.floor(e);
     const diff = Math.round(this.score.score - (b[i0] + (b[i1] - b[i0]) * f));
@@ -202,13 +228,20 @@ export class GameScene {
     this.trace[last] = this.score.score;
     const finalTrace = this.trace.slice(0, last + 1), elapsed = Math.max(1, this.played);
     this.sound.playBgm(Bgm.NONE);
-    this.endTimer = setTimeout(() => this.app.showResult(this.score.toResult(this.mode, this.rule, elapsed, this.fever.jackpots, this.superBonuses, this.fever.maxChain, finalTrace, this.keyOk.slice(), this.keyMiss.slice())), 1900);
+    const result = this.score.toResult(this.mode, this.rule, elapsed, this.fever.jackpots,
+      this.superBonuses, this.fever.maxChain, finalTrace, this.keyOk.slice(), this.keyMiss.slice());
+    result.practice = this.practice;
+    result.retryWords = [...this.missed.values()].sort((a, b) => b.count - a.count)
+      .slice(0, 12).map(({ word }) => word);
+    this.endTimer = setTimeout(() => this.app.showResult(result), 1150);
   }
 
   // ---------------- 一時停止 ----------------
   imeMessage() { return this.T('IME（日本語入力）がオンになっています。「半角英数」に切り替えてから再開してください', 'Your IME seems to be on. Switch to direct (half-width) input, then resume'); }
   pause(msg) {
-    if (!['PLAYING', 'COUNTDOWN', 'CELEBRATE'].includes(this.state)) return;
+    if (this.state === 'PLAYING') this.advanceClock();
+    if (!['READY', 'PLAYING', 'COUNTDOWN', 'CELEBRATE'].includes(this.state)) return;
+    this.pausedAt = performance.now();
     this.pausedFrom = this.state; this.state = 'PAUSED';
     this.sound.stop(Sfx.RISER); this.sound.playBgm(Bgm.NONE);
     this.pauseMsg.textContent = msg || ''; this.pauseMsg.style.display = msg ? '' : 'none';
@@ -218,7 +251,11 @@ export class GameScene {
   resume() {
     if (this.state !== 'PAUSED') return;
     this.state = this.pausedFrom; this.pauseOverlay.style.display = 'none';
-    if (this.state !== 'COUNTDOWN') this.sound.playBgm(this.fever.active ? Bgm.FEVER : Bgm.PLAY);
+    if (this.state === 'PLAYING') {
+      this.lastPlayTime = performance.now();
+      if (this.wordStart >= 0) this.wordStart += this.lastPlayTime - this.pausedAt;
+      this.sound.playBgm(this.fever.active ? Bgm.FEVER : Bgm.PLAY);
+    }
     this.sound.play(Sfx.CONFIRM);
   }
   onFocusLost() { this.pause(this.T('ウィンドウが切り替わったので一時停止しました', 'Paused because the window lost focus')); }
@@ -228,30 +265,54 @@ export class GameScene {
     if (this.state === 'PAUSED') {
       switch (e.code) {
         case 'Escape': case 'Enter': case 'Space': case 'NumpadEnter': this.resume(); break;
-        case 'KeyR': this.app.showGame(this.mode, this.difficulty, this.rule); break;
+        case 'KeyR': this.app.showGame(this.mode, this.difficulty, this.rule, this.practice); break;
         case 'KeyQ': this.app.showDifficulty(); break;
       }
       return;
     }
     if (e.code === 'Escape') { this.pause(null); return; }
-    if (this.state === 'PLAYING' && (e.key === 'Process' || e.isComposing)) { this.pause(this.imeMessage()); return; }
+    if (e.repeat) return;
+    if (e.key === 'Process' || e.isComposing || e.keyCode === 229) {
+      // A real keyboard exposes the physical code even under a Japanese IME.
+      // The focused soft-keyboard field instead sends committed input once.
+      if (e.target?.id === 'ghost') return;
+      const key = /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase()
+        : e.code === 'Minus' ? '-' : /^Digit[0-9]$/.test(e.code) ? e.code.slice(5) : '';
+      if (key) { e.preventDefault(); this.onChar(key); }
+      else if (e.key === 'Process' && (!e.code || e.code === 'Unidentified')) this.pause(this.imeMessage());
+      return;
+    }
     if (e.key && [...e.key].length === 1) this.onChar(e.key);
   }
   onChar(s) {
-    if (this.state !== 'PLAYING' || !this.judge) return;
+    if ((this.state !== 'PLAYING' && this.state !== 'READY') || !this.judge) return;
     let c = s;
     const code = c.codePointAt(0);
     if (code >= 0xff01 && code <= 0xff5e) c = String.fromCharCode(code - 0xfee0); else if (c === 'ー') c = '-';
     const k = c.charCodeAt(0);
     if (k <= 32 || k === 127) return;
     if (k >= 128) { this.pause(this.imeMessage()); return; }
+    if (this.state === 'READY') {
+      this.state = 'PLAYING'; this.lastPlayTime = performance.now();
+      this.sound.playBgm(Bgm.PLAY);
+    } else {
+      this.advanceClock();
+      if (this.state !== 'PLAYING') return;
+    }
     const key = c.toLowerCase().charCodeAt(0);
     if (this.wordStart < 0) this.wordStart = performance.now();
     const expected = this.judge.remaining();
     const r = this.judge.input(c);
     if (r === Result.CORRECT) { this.keyOk[key]++; this.onCorrect(); }
     else if (r === Result.COMPLETE) { this.keyOk[key]++; this.onCorrect(); this.onWordComplete(); }
-    else { if (expected && expected.charCodeAt(0) < KEY_SLOTS) this.keyMiss[expected.charCodeAt(0)]++; this.onMiss(); }
+    else {
+      const target = expected?.toLowerCase().charCodeAt(0);
+      if (target < KEY_SLOTS) this.keyMiss[target]++;
+      const word = this.judge.word;
+      const previous = this.missed.get(word.reading);
+      this.missed.set(word.reading, { word, count: (previous?.count || 0) + 1 });
+      this.onMiss();
+    }
   }
   onCorrect() {
     const milestone = this.score.onCorrect();
@@ -360,7 +421,10 @@ export class GameScene {
 
   // ---------------- 単語と保留 ----------------
   newEntry() {
-    const w = this.rule === Rule.WEAK_KEYS ? this.words.next((x) => this.weakKeyWeight(x)) : this.words.next();
+    // Visit every missed word before repeating one, most frequent mistakes first.
+    const review = this.practice?.words;
+    const w = review ? review[this.reviewIndex++ % review.length]
+      : this.rule === Rule.WEAK_KEYS ? this.words.next((x) => this.weakKeyWeight(x)) : this.words.next();
     return { word: w, draw: this.lottery.draw(this.score.comboLevel(), this.fever.active) };
   }
   weakKeyWeight(w) {

@@ -1,9 +1,9 @@
 // 結果画面（Java版 ResultScene の移植）。数字のカウントアップ → ランクを叩きつける → XP → 記録・実績、の順に見せる。
 import { W, H, C, LINE, rgba, core, glow, boxGlow, el, at, label, spaced, hudFrame, glassPanel, punch, centerOf, rainbow, hex, NeonBackground, EffectManager, baseRoot } from './ui.js';
 import { Sfx, Bgm } from './sound.js';
-import { GameMode } from './model.js';
+import { GameMode, Rule } from './model.js';
 import { PlayerProfile } from './store.js';
-import { txt, ruleName } from './scenes.js';
+import { action, txt, ruleName } from './scenes.js?v=practice2';
 
 const RIGHT_X = 600, RIGHT_W = W - 96 - RIGHT_X, TILE_GAP = 16, SMALL_W = (RIGHT_W - TILE_GAP * 2) / 3;
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -11,13 +11,15 @@ const fmt = (n) => Math.round(n).toLocaleString('en-US');
 export class ResultScene {
   constructor(app, result) {
     this.app = app; this.sound = app.sound; this.result = result; const T = app.t, r = result;
-    this.previousBest = app.highScores.getBest(r.mode, r.difficulty, r.rule);
-    this.newRecord = app.highScores.submit(r);
-    this.gain = app.profile.addResult(r);
-    this.xpBefore = app.profile.xp - this.gain.xpGained;
-    this.shownLevel = this.gain.levelBefore;
-    this.unlocked = app.stats.record(r, app.profile.level);
-    this.steps = []; this.stepIndex = 0; this.stepTime = 0; this.stepStarted = false; this.speed = 1; this.clock = 0; this.lastCountSound = 0; this.finished = false;
+    if (!r.practice) {
+      this.previousBest = app.highScores.getBest(r.mode, r.difficulty, r.rule);
+      this.newRecord = app.highScores.submit(r);
+      this.gain = app.profile.addResult(r);
+      this.xpBefore = app.profile.xp - this.gain.xpGained;
+      this.shownLevel = this.gain.levelBefore;
+      this.unlocked = app.stats.record(r, app.profile.level);
+    }
+    this.steps = []; this.stepIndex = 0; this.stepTime = 0; this.stepStarted = false; this.speed = 3; this.clock = 0; this.lastCountSound = 0; this.finished = false;
     this.background = new NeonBackground(); this.effects = new EffectManager();
     const layer = this.layer = el('div', 'layer');
     const rc = this.rankColor();
@@ -31,9 +33,9 @@ export class ResultScene {
     left.append(label('RANK', C.CYAN), this.rankText, this.rankCaption);
     layer.append(left);
     // 右：数字
-    const modeName = r.mode === GameMode.JAPANESE ? 'JAPANESE' : 'ENGLISH', rn = ruleName(r.rule);
+    const modeName = r.mode === GameMode.JAPANESE ? 'JAPANESE' : 'ENGLISH', rn = ruleName(r.rule, r.practice);
     const head = el('div', 'col');
-    head.append(label('STEP 03', C.CYAN), txt('RESULT', 'dispi', 56, C.WHITE, { textShadow: glow(C.CYAN, 16) }), label(`${modeName} / ${r.difficulty.label} / ${rn}`));
+    head.append(label(r.practice ? 'TRAINING' : 'STEP 03', C.CYAN), txt('RESULT', 'dispi', 56, C.WHITE, { textShadow: glow(C.CYAN, 16) }), label(`${modeName} / ${r.difficulty.label} / ${rn}`));
     const scoreTile = this.tile('SCORE', r.score, fmt, C.CYAN, RIGHT_W, 76, 1);
     const row = el('div', 'row', null, { gap: TILE_GAP + 'px' });
     row.append(this.tile('WPM', r.wpm, (v) => v.toFixed(1), C.GREEN, SMALL_W, 40, Math.min(1, r.wpm / 100)),
@@ -42,25 +44,42 @@ export class ResultScene {
     const detail = label(`WORDS ${r.wordsCompleted}     KEYS ${r.correctKeys}     MISS ${r.missKeys}` + (r.jackpots > 0 ? `     BONUS ${r.jackpots}` : '') + (r.rule.endless ? `     TIME ${Math.round(r.elapsedSeconds)}s` : ''));
     detail.style.whiteSpace = 'pre'; detail.style.fontSize = '12px';
     const weak = txt(this.weakKeysText(), 'jp', 14, rgba(C.TEXT, 0.75));
-    this.xpLevel = txt('', 'dispi', 22, C.WHITE, { transformOrigin: 'left center' });
-    this.xpGain = label('+' + this.gain.xpGained + ' XP', C.CYAN);
-    const xpHead = el('div', 'row between'); const xl = el('div', 'row', null, { gap: '12px' }); xl.append(label('PLAYER'), this.xpLevel); xpHead.append(xl, this.xpGain);
-    const xpBar = el('div', 'bar', null, { width: RIGHT_W + 'px', height: '4px' }); this.xpFill = el('div', 'fill', null, { height: '4px', background: rgba(C.CYAN), boxShadow: boxGlow(C.CYAN, 8) }); xpBar.append(this.xpFill);
-    this.unlockText = txt('', 'jp', 14, core(C.GOLD), { minHeight: '18px' });
-    this.xpBox = el('div', 'col', null, { gap: '6px', opacity: 0 }); this.xpBox.append(xpHead, xpBar, this.unlockText);
-    this.setXp(this.xpBefore);
-    const right = at(el('div', 'col'), RIGHT_X, 70); right.style.gap = '14px'; right.style.width = RIGHT_W + 'px';
-    right.append(head, scoreTile, row, detail, weak, this.xpBox);
+    const right = at(el('div', 'col'), RIGHT_X, 70);
+    right.style.gap = '11px'; right.style.width = RIGHT_W + 'px';
+    right.append(head, scoreTile, row, detail, weak);
     layer.append(right);
-    // 下：記録・操作
-    this.badge = el('div', 'dispi badge', 'NEW RECORD!', { opacity: 0, boxShadow: boxGlow(C.GOLD, 26) });
-    const best = Math.max(this.previousBest, r.score);
-    this.bestText = txt(r.score < best ? T(`BEST  ${fmt(best)}   あと ${fmt(best - r.score)}`, `BEST  ${fmt(best)}   ${fmt(best - r.score)} TO GO`) : `BEST  ${fmt(best)}`, 'disp', 20, rgba(C.TEXT, 0.7), { opacity: 0, whiteSpace: 'pre' });
-    this.hint = txt(T('ENTER  もう一度      ESC  選択画面へ', 'ENTER  RETRY      ESC  MENU'), 'jp hint', 15, C.TEXT, { opacity: 0, whiteSpace: 'pre', cursor: 'pointer' });
-    this.hint.onclick = () => this.onKey({ code: 'Enter' });
-    const slot = el('div', 'stack'); slot.append(this.badge, this.bestText);
-    const bottom = at(el('div', 'row between'), RIGHT_X, H - 128); bottom.style.width = RIGHT_W + 'px'; bottom.append(slot, this.hint);
-    layer.append(bottom);
+    if (r.practice) {
+      right.append(txt(T('練習では自己ベストと経験値は更新されません。', 'Practice does not change records or XP.'), 'jpl', 16, C.CYAN));
+    } else {
+      this.xpLevel = txt('', 'dispi', 22, C.WHITE, { transformOrigin: 'left center' });
+      this.xpGain = label('+' + this.gain.xpGained + ' XP', C.CYAN);
+      const xpHead = el('div', 'row between'); const xl = el('div', 'row', null, { gap: '12px' }); xl.append(label('PLAYER'), this.xpLevel); xpHead.append(xl, this.xpGain);
+      const xpBar = el('div', 'bar', null, { width: RIGHT_W + 'px', height: '4px' }); this.xpFill = el('div', 'fill', null, { height: '4px', background: rgba(C.CYAN), boxShadow: boxGlow(C.CYAN, 8) }); xpBar.append(this.xpFill);
+      this.unlockText = txt('', 'jp', 14, core(C.GOLD), { minHeight: '18px' });
+      this.xpBox = el('div', 'col', null, { gap: '6px', opacity: 0 }); this.xpBox.append(xpHead, xpBar, this.unlockText);
+      this.setXp(this.xpBefore);
+      right.append(this.xpBox);
+      this.badge = el('div', 'dispi badge', 'NEW RECORD!', { opacity: 0, boxShadow: boxGlow(C.GOLD, 26) });
+      const best = Math.max(this.previousBest, r.score);
+      this.bestText = txt(r.score < best ? T(`BEST  ${fmt(best)}   あと ${fmt(best - r.score)}`, `BEST  ${fmt(best)}   ${fmt(best - r.score)} TO GO`) : `BEST  ${fmt(best)}`, 'disp', 20, rgba(C.TEXT, 0.7), { opacity: 0, whiteSpace: 'pre' });
+      const slot = at(el('div', 'stack'), RIGHT_X, H - 118);
+      slot.append(this.badge, this.bestText);
+      layer.append(slot);
+    }
+    const actions = at(el('div', 'col result-actions'), 96, 491);
+    const rowActions = el('div', 'row');
+    if (r.retryWords.length) {
+      const n = r.retryWords.length;
+      rowActions.append(action('R', T(`ミスした${n}語を復習`, `Review ${n} word${n === 1 ? '' : 's'}`), () => this.review()));
+    }
+    rowActions.append(action('ESC', T('選択画面へ', 'Select mode'), () => app.showDifficulty()));
+    actions.append(action('ENTER', T('もう一度', 'Play again'), () => this.retry(), true), rowActions);
+    layer.append(actions);
+    const speedNote = txt(T(`1分あたり ${Math.round(r.wpm * 5)} 打鍵成功  /  5打鍵 = 1 WPM`,
+      `${Math.round(r.wpm * 5)} correct keys/min  /  5 keys = 1 WPM`), 'jpl', 15, C.TEXT);
+    if (r.practice) right.append(speedNote,
+      action('S', T('同じ難易度で60秒に挑戦', 'Play a ranked 60 seconds'), () => this.sprint()));
+    else layer.append(at(speedNote, RIGHT_X + 295, H - 108));
     this.toasts = at(el('div', 'col'), W - 96 - 320, 64); Object.assign(this.toasts.style, { width: '320px', alignItems: 'flex-end', gap: '8px' });
     layer.append(this.toasts);
     this.frameEl = hudFrame(C.CYAN, 'NEON//TYPER', '03 / RESULT', `${modeName} / ${r.difficulty.label} / ${rn}`, 'ENTER = RETRY   ESC = MENU');
@@ -68,7 +87,7 @@ export class ResultScene {
     this.effects.setShakeTarget(layer);
     this.background.setTheme(hex('#b14cff')); this.background.setSpeed(0.35); this.background.setGridAlpha(0.6);
     this.buildRankSteps();
-    this.root.addEventListener('pointerdown', (e) => { if (!e.target.closest('.hint')) if (!this.finished) this.speed = 8; });
+    this.root.addEventListener('pointerdown', (e) => { if (!e.target.closest('.action')) if (!this.finished) this.speed = 8; });
   }
   tile(name, target, format, color, width, size, ratio) {
     const v = txt(format(0), 'disp', size, core(color), { textShadow: glow(color, 14), transformOrigin: 'left center' });
@@ -109,6 +128,10 @@ export class ResultScene {
         if (r.rank === 'S') this.background.setRainbow(true);
       },
     });
+    if (r.practice) {
+      this.steps.push({ d: 0.15, end: () => { this.finished = true; } });
+      return;
+    }
     this.steps.push({ d: 0.45 });
     this.steps.push({
       d: 1.1,
@@ -129,7 +152,6 @@ export class ResultScene {
         } else this.bestText.style.opacity = 1;
         this.showAchievements();
       },
-      prog: (t) => { this.hint.style.opacity = t; },
       end: () => { this.finished = true; },
     });
   }
@@ -137,6 +159,7 @@ export class ResultScene {
   bgm() { return Bgm.MENU; }
   frame(dt) {
     this.clock += dt; this.background.update(dt); this.effects.update(dt);
+    if (this.toastUntil && this.clock >= this.toastUntil) { this.toasts.replaceChildren(); this.toastUntil = 0; }
     if (this.stepIndex < this.steps.length) {
       const s = this.steps[this.stepIndex];
       if (!this.stepStarted) { s.start?.(); this.stepStarted = true; }
@@ -155,12 +178,16 @@ export class ResultScene {
   }
   weakKeysText() {
     const m = this.result.keyMiss, T = this.app.t, keys = [];
-    if (m) { for (let c = 97; c <= 122; c++) if (m[c] >= 2) keys.push(c); if (m[45] >= 2) keys.push(45); keys.sort((a, b) => m[b] - m[a]); }
-    if (!keys.length) return T('今回は苦手なキーなし。いい感じ。', 'No weak keys this time. Nice.');
+    if (m) {
+      for (let c = 33; c < 127; c++) if (m[c]) keys.push(c);
+      keys.sort((a, b) => m[b] - m[a]);
+    }
+    if (!keys.length) return this.result.correctKeys ? T('ミスなし。', 'No mistakes.') : T('入力なし。', 'No input.');
     return T('間違えやすかったキー： ', 'MOST MISSED KEYS: ') + keys.slice(0, 3).map((c) => `${String.fromCharCode(c).toUpperCase()} ×${m[c]}`).join('   ');
   }
   showAchievements() {
     if (!this.unlocked.length) return;
+    this.toastUntil = this.clock + 3.5;
     this.sound.play(Sfx.LEVELUP, 0.7);
     const lang = this.app.settings.lang;
     this.unlocked.slice(0, 3).forEach((a) => {
@@ -192,12 +219,24 @@ export class ResultScene {
     return s;
   }
   rankColor() { return { S: C.GOLD, A: C.MAGENTA, B: C.CYAN }[this.result.rank] || hex('#8899bb'); }
+  retry() {
+    const r = this.result;
+    this.sound.play(Sfx.CONFIRM);
+    this.app.showGame(r.mode, r.difficulty, r.rule, r.practice);
+  }
+  review() {
+    const r = this.result;
+    if (r.retryWords.length) this.app.showGame(r.mode, r.difficulty, Rule.SPRINT, { kind: 'review', words: r.retryWords });
+  }
+  sprint() {
+    const r = this.result;
+    if (r.practice) this.app.showGame(r.mode, r.difficulty, Rule.SPRINT);
+  }
   onKey(e) {
     switch (e.code) {
-      case 'Enter': case 'Space': case 'NumpadEnter':
-        if (!this.finished) this.speed = 8;
-        else { this.sound.play(Sfx.CONFIRM); this.app.showGame(this.result.mode, this.result.difficulty, this.result.rule); }
-        break;
+      case 'Enter': case 'Space': case 'NumpadEnter': this.retry(); break;
+      case 'KeyR': this.review(); break;
+      case 'KeyS': this.sprint(); break;
       case 'Escape': this.app.showDifficulty(); break;
     }
   }

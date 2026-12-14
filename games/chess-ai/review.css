@@ -1,0 +1,60 @@
+[data-open-study]{border:1px solid #e2c58661;color:#fae0a6;background:#e2b24912;border-radius:7px;font:600 13px/1.4 system-ui,sans-serif;padding:9px;cursor:pointer;display:flex;gap:7px;justify-content:center;align-items:center;width:100%;margin-top:10px}
+        [data-open-study]:hover{background:#e2b24930}
+        [data-open-study]::before{content:'▷';font:15px system-ui}
+        #move-history-panel .move-list{max-height:min(194px,29vh)}
+        #chess-study{
+            --gold:#f6d796;--line:#fff2;--board:min(440px,49vw,62dvh);
+            color:#ede9df;background:#122522;border:1px solid #f5d19441;border-radius:18px;
+            width:min(94vw,calc(var(--board) + 345px));max-width:94vw;max-height:94vh;max-height:94dvh;
+            box-shadow:0 28px 130px #000a;padding:20px;margin:auto;overflow:auto;overscroll-behavior:contain;
+            font:14px/1.45 system-ui,'Yu Gothic',sans-serif;letter-spacing:.025em;color-scheme:dark
+        }
+        #chess-study::backdrop{background:#03050cd1;backdrop-filter:blur(6px)}
+        #chess-study :focus-visible{outline:2px solid #ffde92;outline-offset:2px}
+        #chess-study header,#chess-study .cs-row{display:flex;align-items:center;justify-content:space-between;gap:7px}
+        #chess-study header{margin-bottom:14px}
+        #chess-study h2{font-size:20px;font-weight:560;letter-spacing:.07em}
+        #chess-study small{font-weight:500;font-size:11px;letter-spacing:.02em;display:block;color:#bfc3d2}
+        #chess-study button{appearance:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+            touch-action:manipulation;color:#f3ecdd;background:#ffffff09;border:1px solid var(--line);border-radius:8px;font:inherit;padding:6px 10px;min-height:37px}
+        #chess-study button:hover:not(:disabled){border-color:var(--gold);background:#373234}
+        #chess-study button:disabled{opacity:.35;cursor:default}
+        #chess-study .cs-body{display:grid;grid-template-columns:var(--board) minmax(0,1fr);gap:20px}
+        #chess-study .cs-board{width:100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1;border-radius:6px;overflow:hidden;container-type:inline-size}
+        #chess-study .cs-board span{
+            position:relative;display:grid;place-items:center;background:#d9c6a9;color:#181621;font:38px/1 "Segoe UI Symbol","DejaVu Sans",serif;
+            font-size:9.8cqw;letter-spacing:0
+        }
+        #chess-study .cs-board .cs-dark{background:#776458}
+        #chess-study .cs-board .cs-white{color:#fffdf7;text-shadow:0 0 2px #393039,0 1px 2px #24151acc;-webkit-text-stroke:.21cqw #312b31}
+        #chess-study .cs-board .cs-from{background:#c29a44}
+        #chess-study .cs-board .cs-to{background:#ffdc72;box-shadow:inset 0 0 0 2px #b58b29}
+        #chess-study .cs-board i{position:absolute;color:#332e27;left:2px;top:2px;font:600 2.4cqw/1 system-ui;text-shadow:none;-webkit-text-stroke:0}
+        #chess-study .cs-board .cs-dark i{color:#fff3d9}
+        #chess-study .cs-board i.cs-file{left:auto;top:auto;right:2px;bottom:2px}
+        #chess-study input{width:100%;height:29px;cursor:pointer;accent-color:var(--gold);margin-top:4px}
+        #chess-study .cs-controls button{flex:1;font-size:18px;min-width:0;padding:5px}
+        #chess-study [data-cs=play]{flex:1.75;font-size:13px;background:var(--gold);color:#171821;font-weight:650}
+        #chess-study [data-cs=play]:hover{background:#ffebbb}
+        #chess-study .cs-info{display:flex;flex-direction:column;gap:11px;min-width:0;min-height:0}
+        #chess-study .cs-number{color:var(--gold);font:20px/1.3 ui-monospace,monospace}
+        #chess-study .cs-label{font-size:12px;color:#e2ddce}
+        #chess-study .cs-chart{width:100%;height:50px;display:block;background:#ffffff06;border-radius:6px;margin-top:5px}
+        #chess-study .cs-list{display:grid;grid-template-columns:2.6em 1fr 1fr;align-items:center;align-content:start;gap:4px;overflow:auto;min-height:66px;height:0;flex:1 1 100px;padding:5px;border-block:1px solid var(--line);overscroll-behavior:contain;scrollbar-width:thin}
+        #chess-study .cs-list button{font:14px ui-monospace,monospace;min-height:32px;padding:6px;border:1px solid transparent;background:transparent}
+        #chess-study .cs-list small{text-align:right}
+        #chess-study .cs-list button[aria-current=true]{background:#e3c27a22;border-color:#e3c27a77;color:var(--gold)}
+        #chess-study .cs-file-actions button{flex:1;padding-inline:4px;font-size:12px}
+        #chess-study textarea{display:block;resize:none;border:1px solid var(--line);padding:6px;width:100%;font:12px ui-monospace,monospace}
+        #chess-study textarea[hidden]{display:none}
+        @media (max-width:700px),(max-height:560px){
+            #chess-study{--board:min(100%,380px,55dvh);width:min(94vw,415px);padding:14px}
+            #chess-study .cs-body{display:flex;flex-direction:column;gap:14px}
+            #chess-study .cs-main{width:var(--board);min-width:min(100%,260px);margin:auto}
+            #chess-study .cs-list{height:86px;flex:none}
+            #chess-study .cs-chart{height:34px}
+            #chess-study .cs-info{gap:8px}
+            #chess-study header{margin-bottom:11px}
+            #chess-study .cs-number{font-size:17px}
+            #chess-study h2{font-size:18px}
+        }

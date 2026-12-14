@@ -51,16 +51,16 @@ export function buildStudy(game) {
         text.push(move.notation);
         frames.push(snapshot(board, game.pgnManager, move, move.notation));
     }
-    const result = board.isCheckmate ? (board.currentPlayer === 'w' ? '0-1' : '1-0')
+    const result = game.timeout ? (game.timeout==='w'?'0-1':'1-0') : board.isCheckmate ? (board.currentPlayer === 'w' ? '0-1' : '1-0')
         : board.isStalemate || board.isDraw ? '1/2-1/2' : '*';
     const opponent = !sample && game.ai.settings.enabled;
     const tags = {
         Event: sample ? 'Opening study' : 'Casual game',
-        Site: "Grandmaster's Arena",
+        Site: "RYO LAB",
         Date: new Date().toISOString().slice(0,10).replaceAll('-', '.'),
         Round: '-',
-        White: opponent && game.aiSelectedColor === 'b' ? 'Stockfish' : 'White',
-        Black: opponent && game.aiSelectedColor === 'w' ? 'Stockfish' : 'Black',
+        White: opponent && game.aiSelectedColor === 'b' ? (game.opponentName || 'Stockfish') : 'White',
+        Black: opponent && game.aiSelectedColor === 'w' ? (game.opponentName || 'Stockfish') : 'Black',
         Result: result
     };
     if (live.reviewFEN) {tags.SetUp = '1';tags.FEN = frames[0].fen}

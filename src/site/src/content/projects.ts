@@ -1,6 +1,15 @@
 // 作品と遊べるゲームのデータ（日本語・英語）
 export type L = { ja: string; en: string }
+export type Feature = {
+  kind: L
+  intro: L
+  action: L
+  alt: L
+  // Positions are percentages of the uncropped 960 × 600 capture.
+  notes: { x: number; y: number; title: L; body: L }[]
+}
 export type Project = {
+  feature?: Feature
   id: string
   title: string
   cat: 'game' | 'web' | 'ai'
@@ -18,6 +27,24 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: 'chess-ai', title: 'Chess AI', cat: 'game', media: 'chess', play: 'games/chess-ai/',
+    src: 'https://github.com/ryouriu159/ryo-lab/tree/main/games/chess-ai',
+    feature: {
+      kind: { ja: '3Dチェス', en: '3D chess' },
+      intro: {
+        ja: '盤を回して、次の一手を考える。ブラウザで動くStockfishと、10段階の強さで対局できます。',
+        en: 'Turn the board and plan your next move. Play Stockfish in your browser at ten difficulty levels.',
+      },
+      action: { ja: '対局する', en: 'Play chess' },
+      alt: { ja: '白の手番。中央の3D盤を挟んで、左にミニマップ、右に形勢バーが並ぶ。', en: 'White to move. A 3D board sits between the minimap and the evaluation bar.' },
+      notes: [
+        { x: 59, y: 49, title: { ja: 'AIが考えている間も、盤を回せる', en: 'A board that stays responsive' },
+          body: { ja: '次の一手を探す処理はWeb Workerに任せました。Three.jsはその間もカメラの動きに合わせて盤面を描き続けます。', en: 'Stockfish searches in a Web Worker, leaving Three.js free to redraw the board as you move the camera.' } },
+        { x: 14, y: 55, title: { ja: '駒が重なったら、真上から指す', en: 'A second way to move' },
+          body: { ja: '斜めからだと手前の駒が奥のマスを隠します。左のミニマップでも駒を動かせるので、視点を戻さずに指せます。', en: 'Pieces can hide squares at a low angle. Move on the minimap to reach a hidden square without resetting the camera.' } },
+        { x: 94, y: 35, title: { ja: '形勢の評価と、次の一手を分ける', en: 'Evaluation and play' },
+          body: { ja: '形勢バーを更新するために読んだ手を、AIがそのまま指すことがありました。探索の目的を記録して、結果の渡し先を分けています。', en: 'The AI sometimes played a move meant for the evaluation bar. Each search now carries a purpose so the result reaches the right place.' } },
+      ],
+    },
     stack: ['JavaScript', 'Three.js', 'Stockfish (WASM)', 'Web Worker'],
     one: { ja: 'Stockfishをブラウザで動かした3DチェスAI。難易度10段階、棋譜の保存・リプレイ対応。', en: 'A 3D chess game against Stockfish running in the browser via WebAssembly. 10 levels, PGN save & replay.' },
     about: {
@@ -37,9 +64,9 @@ export const projects: Project[] = [
   {
     id: 'neon-typer', title: 'NEON//TYPER', cat: 'game', media: 'typer', play: 'games/neon-typer/', src: 'https://github.com/ryouriu159/ryo-lab/tree/main/src/neon-typer',
     stack: ['Java 17', 'JavaFX', 'Maven', 'JUnit', 'GitHub Actions', 'JS (web port)'],
-    one: { ja: 'JavaFXのタイピングゲーム。約8,000行・テスト35件。何通りもの打ち方を受け付けるローマ字判定。', en: 'A JavaFX typing game — ~8,000 lines, 35 tests, romaji judging that accepts every way of typing.' },
+    one: { ja: 'JavaFXで作り、ブラウザへ移植したタイピングゲーム。スマホ版は日本語フリック入力にも対応。', en: 'A JavaFX typing game ported to the web. The mobile version supports Japanese flick input.' },
     about: {
-      ja: '「打つたびに光って、弾けて、揺れて、鳴る」気持ちよさを最優先にした、JavaFXのタイピングゲーム（v1.1.0）。日本語（ローマ字）と英語の2モード、60秒・ENDLESS・苦手キー練習の3ルール、難易度3段階。ソースは約8,000行、テストは35件。Javaが入っていないPCでも動くインストーラまで用意した。さらにブラウザ版へ移植し、判定・得点・抽選のロジックは元のJavaと同じ計算のまま、テストもNode.jsに移して44件が通ることを確認した。',
+      ja: '「打つたびに光って、弾けて、揺れて、鳴る」気持ちよさを最優先にした、JavaFXのタイピングゲーム（v1.1.0）。日本語（ローマ字）と英語の2モード、60秒・ENDLESS・苦手キー練習の3ルール、難易度3段階。ソースは約8,000行、テストは35件。Javaが入っていないPCでも動くインストーラまで用意した。さらにブラウザ版へ移植し、判定・得点・抽選のロジックは元のJavaと同じ計算のまま、テストもNode.jsに移して44件が通ることを確認した。スマホ版では、端末の日本語キーボード、ローマ字、ゲーム内キーから入力方法を選べる。',
       en: 'A JavaFX typing game (v1.1.0) built around one feeling: every keystroke flashes, bursts, shakes and sings. Japanese (romaji) and English modes, three rule sets, three difficulties. About 8,000 lines and 35 tests, with installers that run without Java. I then ported it to the browser, keeping the judging, scoring and lottery math identical to the Java code and moving the tests to Node.js (44 passing).',
     },
     flow: {
@@ -54,6 +81,21 @@ export const projects: Project[] = [
   },
   {
     id: 'katana', title: '玉鋼 刀鍛冶', cat: 'game', media: 'katana', play: 'games/katana/',
+    src: 'https://github.com/ryouriu159/ryo-lab/tree/main/games/katana',
+    feature: {
+      kind: { ja: '3Dシミュレーション', en: '3D simulation' },
+      intro: { ja: '10工程で一振りを仕上げるゲームです。操作のタイミングや選択によって、刀の形や模様が変わります。', en: 'Ten stages, one unique result. Your choices and timing shape the 3D model and its surface patterns.' },
+      action: { ja: '遊んでみる', en: 'Play now' },
+      alt: { ja: '3Dの作業台に素材が並び、右側に選択内容と説明が表示されたゲーム画面。', en: 'The first scene shows a 3D workbench and a panel summarising the current selection.' },
+      notes: [
+        { x: 48, y: 46, title: { ja: '決まった完成モデルを使わない', en: 'A model built for each run' },
+          body: { ja: '操作の結果を数値として持ち、Three.jsで断面をつないで形を作ります。毎回違うシルエットをその場で描けます。', en: 'The game stores each choice as a value. Three.js joins a series of cross sections to draw a different silhouette on each run.' } },
+        { x: 27, y: 11, title: { ja: '10工程をひとつの体験に', en: 'Keeping ten stages connected' },
+          body: { ja: '上部の工程表で現在地を示します。前の場面で選んだ内容は次に引き継ぎ、最後に形や表面の模様として見返せます。', en: 'The strip at the top tracks progress. Choices carry across scenes and reappear as changes to the final shape and texture.' } },
+        { x: 82, y: 51, title: { ja: '初めての人には画面内で案内', en: 'Guidance inside the scene' },
+          body: { ja: '3Dの作業台の隣に、今できる操作をまとめました。「かんたん」では、短い説明を順に読んで進められます。', en: 'Controls sit alongside the 3D scene. In easy mode, short prompts explain each interaction as it comes up.' } },
+      ],
+    },
     stack: ['JavaScript', 'Three.js', 'Canvas', 'Web Audio'],
     one: { ja: '刀を打つ10の工程を3Dで再現した鍛冶シミュレーション。選んだ材料と腕で、一振りごとに違う刀ができる。', en: 'A 3D katana-forging sim covering all ten steps. Your materials and your hands make every blade different.' },
     about: {
@@ -69,6 +111,42 @@ export const projects: Project[] = [
       en: ['<b>Choices that matter.</b> Three charcoals, four folding styles, four constructions, five tip shapes, three quench waters. The finest construction peels apart if your folding was sloppy; snow-melt water hardens the edge but cracks easily.', '<b>A procedural blade.</b> 64 cross-sections carry width, thickness, curve and tip shape, swept into the ridge, side and flat faces. A 4096×256 texture for the grain and temper line is painted from your results.', '<b>Luck on top of skill.</b> Twelve kinds of rare blade activity can appear, and so can flaws. No two swords come out the same.'],
     },
     learn: { ja: '最初に作った2D版は「刀っぽくないし自由度がない」と感じて、全工程を3Dで作り直した。見た目の説得力が、遊ぶ人の没入感を大きく左右すると分かった。', en: 'My first 2D version didn’t feel like a sword and left no freedom, so I rebuilt every step in 3D. I learned how much visual credibility drives immersion.' },
+  },
+  {
+    id: 'haisen-lab', title: '配線ラボ', cat: 'web', media: 'haisen', play: 'games/haisen-lab.html',
+    src: 'https://github.com/ryouriu159/ryo-lab/blob/main/games/haisen-lab.html',
+    stack: ['JavaScript', 'SVG', 'Python', 'Skulpt'],
+    one: { ja: '画面で回路を組み、PythonからLEDを動かせる実習用のWebアプリ。', en: 'A virtual breadboard where you can wire a circuit and run Python.' },
+    feature: {
+      kind: { ja: '回路シミュレータ', en: 'Circuit simulator' },
+      intro: { ja: '授業の実習で使った回路シミュレータです。画面で配線を組み、Pythonを書いて、LEDの反応を確かめられます。', en: 'A circuit simulator I used in class. Wire a breadboard, write Python and watch an LED respond in the browser.' },
+      action: { ja: '回路を試す', en: 'Try the lab' },
+      alt: { ja: 'Raspberry Piとブレッドボードを接続した「スイッチとLED」の例題。左に部品、右に設定が並ぶ。', en: 'A Raspberry Pi wired to a switch and LED, with parts on the left and settings on the right.' },
+      notes: [
+        { x: 52, y: 50, title: { ja: '穴の下のつながりまで判定', en: 'Connections beneath the board' },
+          body: { ja: 'ブレッドボードの内部でつながる穴と、線で結んだ端子を同じグループにまとめます。配線を変えるたびに接続を計算し直します。', en: 'Holes linked inside the breadboard belong to the same group as pins joined by a wire. The groups are rebuilt after each edit.' } },
+        { x: 30, y: 39, title: { ja: '同じ回路を二つの視点で見る', en: 'Two views of one circuit' },
+          body: { ja: '部品ごとに端子のIDを決め、ブレッドボードと回路図で共有しました。図を切り替えても同じ端子の接続を追えます。', en: 'Each pin keeps its ID in the breadboard and schematic views, so you can follow the same connection across both.' } },
+        { x: 81, y: 12, title: { ja: 'Pythonの出力をLEDに反映', en: 'Python controls the LED' },
+          body: { ja: 'SkulptでPythonをブラウザ内で実行。プログラムが仮想のGPIOピンに出した信号を、回路の計算に渡します。', en: 'Skulpt runs Python in the browser. Signals written to virtual GPIO pins feed into the circuit simulation.' } },
+      ],
+    },
+    about: {
+      ja: '授業の実習で使った、配線とプログラムを一緒に確認できるアプリです。サンプルの「例題4 スイッチとLED」を開くと、画面のスイッチとLEDを結ぶ回路を見ながらPythonを試せます。',
+      en: 'I used this app during electronics labs. Open the switch and LED example to inspect a circuit and try its Python program in the same workspace.',
+    },
+    flow: {
+      ja: [['配置', '部品を選び、ブレッドボード上で端子を合わせる。'], ['接続', '導線と内部配線をたどり、つながった端子をまとめる。'], ['実行', 'Pythonの入出力を仮想のGPIOピンとやり取りする。'], ['表示', '回路の計算結果をLEDの表示やGPIOモニターに反映する。']],
+      en: [['Place', 'Choose parts and place their pins on the breadboard.'], ['Connect', 'Group pins linked by wires and internal connections.'], ['Run', 'Exchange signals between Python and virtual GPIO pins.'], ['Display', 'Update the LED and GPIO monitor from the simulation.']],
+    },
+    points: {
+      ja: ['<b>端子をグループにまとめる。</b>Union-Findを使い、複数の線や穴を経由した接続もまとめて判定します。', '<b>入出力を追えるようにする。</b>GPIOモニターには、プログラムが使うピンの番号と入出力の状態が並びます。'],
+      en: ['<b>Grouping pins.</b> Union-Find resolves connections through several wires and connected holes.', '<b>Inspecting signals.</b> The GPIO monitor shows the pin numbers and input or output state used by the program.'],
+    },
+    learn: {
+      ja: '配線の位置と、電気的につながっている端子の情報を分けて管理すると、同じ回路を実体図と回路図の両方で表現できます。',
+      en: 'Keeping visual positions separate from electrical connections lets the same circuit appear as a breadboard and a schematic.',
+    },
   },
   {
     id: 'talkrank', title: 'TalkRank', cat: 'ai',

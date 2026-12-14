@@ -9,6 +9,8 @@ on:
       - 'workshop/**'
       - 'profile/**'
       - 'assets/**'
+      - 'media/**'
+      - 'src/portfolio/**'
       - 'games/chess-ai/**'
       - 'games/neon-typer/**'
       - 'tests/**'
@@ -19,7 +21,7 @@ permissions:
 jobs:
   regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,13 +32,13 @@ jobs:
       - name: Test workshop, chess, typing and site assets
         run: node --test tests/*.cjs
       - name: Exercise the published site layout and play a round in Chrome
-        if: always()
-        env:
-          PREVIEW: ${{ github.ref_name == 'studio/observatory-chess' && 'yes' || 'no' }}
         run: |
-          if [ "$PREVIEW" = "yes" ]; then
-            mkdir -p "$HOME/.local/share/fonts"
-            (cd "$RUNNER_TEMP" && apt-get download fonts-noto-cjk && dpkg-deb -x fonts-noto-cjk*.deb cjk && cp cjk/usr/share/fonts/opentype/noto/NotoSansCJK-*.ttc "$HOME/.local/share/fonts/" && fc-cache -f) || echo "Using default CI fonts"
-          fi
+          mkdir -p "$HOME/.local/share/fonts"
+          (cd "$RUNNER_TEMP" && apt-get download fonts-noto-cjk && dpkg-deb -x fonts-noto-cjk*.deb cjk && cp cjk/usr/share/fonts/opentype/noto/NotoSansCJK-*.ttc "$HOME/.local/share/fonts/" && fc-cache -f) || echo "Using default CI fonts"
           npm install --prefix "$RUNNER_TEMP/lab" --ignore-scripts --no-package-lock --no-audit --no-fund playwright@1.57.0
-          NODE_PATH="$RUNNER_TEMP/lab/node_modules" node tests/in-browser.js
+          export NODE_PATH="$RUNNER_TEMP/lab/node_modules"
+          node src/portfolio/build.cjs --check
+          node tests/in-browser.js
+      - name: Check public pages after publication
+        if: github.event_name == 'push' && github.ref_name == 'main' && github.repository == 'ryouriu159/ryo-lab'
+        run: node tests/pages-live.js

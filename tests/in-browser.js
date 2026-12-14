@@ -22,11 +22,11 @@ async function run(){
   p.on('response',r=>{if(r.status()>=400)console.log('CONSOLE HTTP',r.status(),r.url().slice(0,118))})
   p.setDefaultTimeout(16000)
   p.on('pageerror',e=>{issues.push(tag+' '+e.message);console.log('PAGEERROR',e.stack?.slice(0,500))})
-  p.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text().slice(0,600))})
+  p.on('console',m=>{if(m.type()==='error'&&!(['lite','fallback'].includes(tag)&&m.text().includes('net::ERR_FAILED')))console.log('CONSOLE',m.text().slice(0,600))})
   async function shot(name,loc=p){
-   if(process.env.PREVIEW!=='yes')return
-   const data=(await loc.screenshot({type:'jpeg',quality:['preview','cleanHall'].includes(name)?89:66,timeout:24000})).toString('base64')
-   for(let i=0;i<data.length;i+=4000)console.log('SCREEN_'+name+' '+data.slice(i,i+4000)+' END')
+   if(!process.env.PREVIEW_DIR)return
+   fs.mkdirSync(process.env.PREVIEW_DIR,{recursive:true})
+   await loc.screenshot({path:path.join(process.env.PREVIEW_DIR,name+'.jpg'),type:'jpeg',quality:88,timeout:24000})
   }
   try{
    await fn(p,shot)
@@ -43,7 +43,7 @@ async function run(){
    await p.goto(root+'games/chess-ai/')
    await p.locator('#three canvas').waitFor()
    await p.waitForTimeout(1450)
-   console.log('Computer reply prior',await p.locator('#engine').innerText())
+   await shot('chess')
    await p.locator('#view2d').click()
    await p.locator('[data-square=e2]').click()
    assert.ok(await p.locator('[data-square=e4]').evaluate(e=>e.classList.contains('target')))
@@ -85,10 +85,10 @@ async function run(){
    await p.waitForTimeout(520)
    await p.locator('#clue').click()
    const rect=await p.locator('#three canvas').boundingBox()
-   console.log('CHECK canvas bounds',JSON.stringify(rect))
-   for(const [x,y]of [[176,434],[178,212]])await p.touchscreen.tap(x,y)
+   // Pick the white rook on d1, then the empty d8 target in perspective.
+   for(const [x,y]of [[.45,.805],[.455,.2]])await p.touchscreen.tap(rect.x+x*rect.width,rect.y+y*rect.height)
    await p.locator('[data-kind=win]').waitFor({timeout:3000})
-   console.log('CHECK touch result',await p.locator('[data-kind=win]').count())
+   assert.match(await p.locator('#response').innerText(),/Rd8/)
    await p.locator('#pickPuzzle').click()
    assert.equal(await p.locator('[data-n]').count(),18)
   },390,844)
@@ -103,7 +103,7 @@ async function run(){
   await inspect('home',async(p,shot)=>{
    await p.goto(root)
    await p.locator('#tour').waitFor()
-   await p.waitForTimeout(1000)
+   await p.waitForTimeout(1000);await shot('home')
    await p.locator('#tour').click()
    await p.locator('#next').click()
    assert.match(await p.locator('#destination').innerText(),/書架/)
@@ -127,9 +127,7 @@ async function run(){
    await p.goto(root+'index.html')
    await p.locator('#tour').waitFor()
    await p.waitForTimeout(1100)
-   const cleaner=await p.addStyleTag({content:'.mast,.cover{visibility:hidden!important}.hero:after{display:none}'})
-   await shot('portrait',p.locator('#scene'))
-   await cleaner.evaluate(el=>el.remove())
+   await shot('mobile')
    await p.locator('#pause').tap()
    await p.locator('.intro a[href="#works"]').tap()
    await p.waitForTimeout(850)
@@ -193,7 +191,14 @@ async function run(){
    await p.setViewportSize({width:1210,height:920})
    await shot('resume')
    await p.emulateMedia({media:'print'})
-   await p.pdf({format:'A4',preferCSSPageSize:true}).then(pdf=>console.log('CHECK print pages',pdf.toString('binary').match(/\/Type\s*\/Page\b/g)?.length))
+   for(const lang of ['ja','en']){
+    if(lang==='en')await p.goto(root+'profile/?lang=en')
+    await p.evaluate(()=>document.fonts.ready)
+    const pdf=await p.pdf({format:'A4',preferCSSPageSize:true})
+    const count=pdf.toString('binary').match(/\/Type\s*\/Page\b/g)?.length
+    console.log('CHECK print pages',lang,count)
+    assert.equal(count,1)
+   }
   },390,844)
   await inspect('neon',async(p,shot)=>{
    await p.goto(root+'games/neon-typer/')

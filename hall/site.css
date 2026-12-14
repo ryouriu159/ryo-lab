@@ -151,7 +151,7 @@ dialog::backdrop{background:#040b15b8;backdrop-filter:blur(5px)}
   .bio .cardlinks{font-size:13px;gap:10px 15px}footer{font-size:12px}
 }
 @media(max-width:609px){
-  #scene{bottom:20%;background-position:76% center}
+  #scene{bottom:20%;background-image:url('../media/observatory-mobile.jpg');background-position:50% 31%}
   .cover{min-height:clamp(664px,88svh,790px)}
   .cards article{display:flex;align-items:stretch}.cards{gap:44px}
   .picture{width:100%}.medium{margin-top:18px}

@@ -1,5 +1,13 @@
 # NEON//TYPER — ブラウザ版
 
+[PCで試す](https://ryouriu159.github.io/ryo-lab/games/neon-typer/) · [スマホで試す](https://ryouriu159.github.io/ryo-lab/games/neon-typer/pocket/) · [開発ノート](https://ryouriu159.github.io/ryo-lab/#works/neon-typer)
+
+PC では Enter から30秒練習を始められます。最初の打鍵から時間を計り、ミスした語だけを復習できます。練習は通常のスコアや経験値に影響しません。スマホでは「端末・かな」を選ぶと、端末の日本語キーボードを使えます。
+
+[PC版のテスト](../../tests/neon-desktop.cjs) と [モバイル版のテスト](../../tests/typing.cjs) で入力と記録を検証しています。
+
+## 実装
+
 JavaFX 版 NEON//TYPER v1.1.0（`src/neon-typer`）を、ライブラリなしの JavaScript（ES Modules / Canvas / Web Audio）に移植したもの。
 
 | Java | ブラウザ版 |

@@ -1,40 +1,38 @@
-# RYO LAB
+# RYO LAB — 永山 諒
 
-**永山 諒（2028年卒）のポートフォリオ** — ゲーム・Webアプリ・AIの作品集。
-ほとんどの作品はブラウザでそのまま遊べます。
+2028年春卒業予定 ｜ 山形県立産業技術短期大学校 庄内校 情報通信システム系
 
-🔗 **サイト**：https://ryouriu159.github.io/ryo-lab/
-📄 **A4の概要（印刷・PDF用）**：https://ryouriu159.github.io/ryo-lab/profile/
+[ポートフォリオ](https://ryouriu159.github.io/ryo-lab/) · [プロフィールと代表作（A4印刷対応）](https://ryouriu159.github.io/ryo-lab/profile/) · [ゲーム一覧](https://ryouriu159.github.io/ryo-lab/#games)
 
-## 遊べる作品
+## 代表作
+
+| ブラウザで試す | 見てほしいところ | 実装 |
+| --- | --- | --- |
+| [Chess AI の1手詰](https://ryouriu159.github.io/ryo-lab/games/chess-ai/?mode=puzzle&problem=back-rank) | 3Dと2Dを切り替えても盤面は同じです。対局ではAIが考えている間も盤を回せます。 | [ルールと探索の分離](games/chess-ai/) · [テスト](tests/chess-core.cjs) |
+| [NEON//TYPER](https://ryouriu159.github.io/ryo-lab/games/neon-typer/) | PCでは Enter で30秒の練習へ。「し」は shi と si の両方を受け付けます。[スマホ版](https://ryouriu159.github.io/ryo-lab/games/neon-typer/pocket/)では端末の日本語キーボードも使えます。 | [JavaFX版からの移植](games/neon-typer/) · [入力テスト](tests/typing.cjs) |
+| [配線ラボ](https://ryouriu159.github.io/ryo-lab/games/haisen-lab.html) | 端子の接続を Union-Find で判定します。「スイッチとLED」の例題で Python の出力と LED の状態を比べられます。 | [JavaScript・SVG・Python](games/haisen-lab.html) |
+
+## 3Dの展示空間
+
+[天文書斎](https://ryouriu159.github.io/ryo-lab/index.html#lab) と [歩ける工房](https://ryouriu159.github.io/ryo-lab/workshop/) を Three.js で描画しています。プロフィールと代表作のリンクは3Dの読み込み前から開けます。
+
+- [天文書斎の描画](hall/observatory.mjs) と [カメラの操作](hall/site.mjs)
+- [工房の経路探索・入室の記録](https://ryouriu159.github.io/ryo-lab/workshop/journal/) と [移動テスト](tests/workshop-walk.cjs)
+- [旧トップの工房入口](https://ryouriu159.github.io/ryo-lab/atelier.html) と [更新手順](src/portfolio/)
+
+## ほかの作品
 
 | 作品 | 内容 | 技術 |
 | --- | --- | --- |
-| [NEON//TYPER](https://ryouriu159.github.io/ryo-lab/games/neon-typer/) | 打つたびに光って鳴るタイピングゲーム。JavaFX版をブラウザへ全面移植 | Java 17 / JavaFX / JUnit → JavaScript |
-| [Chess AI](https://ryouriu159.github.io/ryo-lab/games/chess-ai/) | Stockfish を WebAssembly で動かす3DチェスAI | Three.js / WASM / Web Worker |
-| [玉鋼 刀鍛冶](https://ryouriu159.github.io/ryo-lab/games/katana/) | 刀を打つ工程を再現した鍛冶シミュレーション | Three.js |
+| [玉鋼 刀鍛冶](https://ryouriu159.github.io/ryo-lab/games/katana/) | 3Dシミュレーション | Three.js |
 | [MONDBLITZ](https://ryouriu159.github.io/ryo-lab/games/mondblitz.html) | 2Dアクション | Canvas / pixelfx |
 | [PLANET FORGE](https://ryouriu159.github.io/ryo-lab/games/planet-forge.html) | 3D惑星開拓オートメーション | Three.js |
-| [灰鉄の鍛冶屋](https://ryouriu159.github.io/ryo-lab/games/ashen-anvil.html) | 武器を作って売る鍛冶シミュレーション | Three.js |
+| [灰鉄の鍛冶屋](https://ryouriu159.github.io/ryo-lab/games/ashen-anvil.html) | 経営シミュレーション | Three.js |
 | [DELVE](https://ryouriu159.github.io/ryo-lab/games/delve.html) | ダンジョン探索 | Three.js |
 | [3D Chess](https://ryouriu159.github.io/ryo-lab/games/chess3d.html) | 3Dチェス | Three.js |
-| [配線ラボ](https://ryouriu159.github.io/ryo-lab/games/haisen-lab.html) | ブレッドボード＋回路図のシミュレータ（授業の実習で使用） | JavaScript / Canvas |
 
-## スマホで遊ぶ
+## 開発と確認
 
-[NEON//TYPER Pocket](https://ryouriu159.github.io/ryo-lab/games/neon-typer/pocket/) で「端末・かな」を選び、日本語キーボードで入力してください。端末のローマ字入力とゲーム内キーにも対応しています。
+Node.js 22 でリポジトリのルートから `node --test tests/*.cjs` を実行できます。[GitHub Actions](.github/workflows/check-portfolio.yml) では、Chrome での画面操作も検査します。作品の改修やテストには生成AIを活用しています。
 
-## リポジトリの中身
-
-```
-/               公開中のサイト（ビルド済み）
-src/site/       サイト本体のソースコード（React + Three.js）→ README あり
-src/neon-typer/ NEON//TYPER の JavaFX 版ソース（約8,000行・テスト35件）
-games/          ブラウザで遊べる作品
-profile/        A4 2枚のポートフォリオ概要
-old/            以前のサイト
-```
-
----
-
-**RYO LAB** — Portfolio of Ryo Nagayama (graduating 2028): games, web apps and AI projects, most playable right in the browser.
+[JavaFX版のソース](src/neon-typer/) · [ブラウザ版のソース](games/) · [開発ノートの本文](hall/works.mjs)

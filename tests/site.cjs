@@ -56,5 +56,5 @@ test('The landing page exposes featured work and the profile before WebGL starts
     if(route)assert.ok(fs.existsSync(path.join(root,route+(route.endsWith('/')?'index.html':''))),route)
   }
   assert.ok(games.length>=9)
-  for(const name of ['media/observatory.jpg','media/chess-room.jpg','hall/observatory.mjs','hall/site.mjs','hall/site.css','workshop/three.min.js'])assert.ok(fs.statSync(path.join(root,name)).size>1500,name)
+  for(const name of ['media/observatory-mobile.jpg','media/observatory.jpg','media/chess-room.jpg','hall/observatory.mjs','hall/site.mjs','hall/site.css','workshop/three.min.js'])assert.ok(fs.statSync(path.join(root,name)).size>1500,name)
 })

@@ -1,0 +1,29 @@
+name: Portfolio checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'workshop/**'
+      - 'profile/**'
+      - 'assets/**'
+      - 'games/chess-ai/**'
+      - 'games/neon-typer/pocket/**'
+      - 'tests/**'
+      - '.github/workflows/check-portfolio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test workshop, chess, mobile typing and site assets
+        run: node --test tests/*.cjs

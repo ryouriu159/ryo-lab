@@ -188,7 +188,7 @@ footer{display:grid;gap:0;padding:15px 0 30px}
         <p class="desc"><span class="ja">ポートフォリオの背景になっている工房を、自由に歩けます。スクロールで炉に近づいてから入室しても視点が飛ばないように、カメラの位置や向き、ズームを引き継いでいます。</span><span class="en">The workshop behind my homepage is also a space you can walk through. I keep the camera position, direction and zoom unchanged when you enter, even after scrolling closer to the fire.</span></p>
         <div class="links">
           <a class="launch" href="../workshop/"><span class="ja">工房を歩く</span><span class="en">Explore the room</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
-          <a href="../index.html#top"><span class="ja">トップで見る</span><span class="en">See on homepage</span></a>
+          <a href="../workshop/journal/"><span class="ja">開発ノート</span><span class="en">Build notes</span></a>
           <a href="https://github.com/ryouriu159/ryo-lab/blob/main/workshop/room.js"><span class="ja">コード</span><span class="en">Code</span><svg aria-hidden="true"><use href="#external"/></svg></a>
         </div>
       </div>
@@ -206,6 +206,12 @@ footer{display:grid;gap:0;padding:15px 0 30px}
   const langs=document.querySelectorAll('[data-lang]')
   function render(){
     document.title=root.lang==='ja'?'永山 諒｜プロフィール・代表作 — RYO LAB':'Ryo Nagayama | Selected projects — RYO LAB'
+    for(const link of document.querySelectorAll('a[href^="../workshop/"]')){
+      const url=new URL(link.href)
+      if(root.lang==='en')url.searchParams.set('lang','en')
+      else url.searchParams.delete('lang')
+      link.setAttribute('href','../workshop/'+url.pathname.split('/workshop/').pop()+url.search)
+    }
     for(const btn of langs)btn.setAttribute('aria-pressed',String(btn.dataset.lang===root.lang))
   }
   for(const btn of langs)btn.addEventListener('click',()=>{

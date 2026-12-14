@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f6f0">
+<title>3D工房のカメラと移動｜RYO LAB 開発ノート</title>
+<meta name="description" content="背景のまま歩き出せる3D工房。カメラの引き継ぎ、障害物を避ける経路探索、WebGLの描画とNode.jsでの検証を紹介します。">
+<link rel="canonical" href="https://ryouriu159.github.io/ryo-lab/workshop/journal/">
+<meta property="og:title" content="3D工房のカメラと移動｜RYO LAB 開発ノート">
+<meta property="og:image" content="https://ryouriu159.github.io/ryo-lab/forge/poster.jpg">
+<meta property="og:url" content="https://ryouriu159.github.io/ryo-lab/workshop/journal/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%2325221d'/%3E%3Cpath d='M5 21V3h7.5a4.5 4.5 0 0 1 0 9H5M11 12l4.5 4.5H19V21' stroke='%23fff' stroke-width='2' fill='none'/%3E%3Ccircle cx='19' cy='21' r='1.6' fill='%23ff652b'/%3E%3C/svg%3E">
+<script>
+  const root=document.documentElement
+  const explicit=new URL(location.href).searchParams.get('lang')
+  let preferred
+  try{preferred=localStorage.getItem('ryolab-lang')}catch{}
+  const valid=v=>['ja','en'].includes(v)
+  root.lang=valid(explicit)?explicit:valid(preferred)?preferred:'ja'
+  root.classList.add('js')
+</script>
+<style>
+@font-face{font-family:Lab;src:url(../../assets/bebas-neue-latin-400-normal-9mHNbWWO.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Mono;src:url(../../assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2) format("woff2");font-display:swap}
+:root{--ink:#26231e;--rust:#a03916;--paper:#f8f6f0;--rule:#cfcac0;--quiet:#625e55;--mono:Mono,ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;-webkit-text-size-adjust:100%}
+html[lang=ja] .en,html[lang=en] .ja,html:not(.js) .requires-js{display:none!important}
+h1,h2,h3,p,figure,ol{margin:0}button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:0;background:none;padding:0}a{text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
+a:hover,button:hover{color:var(--rust);text-decoration:underline;text-underline-offset:.3em}
+svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+.wrap{width:min(100% - 88px,1024px);margin:auto}
+header,nav,.tools,.languages,.identity,.section-title,.links,footer,.brand,.print,.links a,footer a{display:flex;align-items:center}
+nav,.identity,.section-title,footer{justify-content:space-between}
+nav{width:100%;min-height:76px;border-bottom:1px solid var(--rule)}
+.brand{font:27px/1 Lab,sans-serif;letter-spacing:.03em;gap:7px}
+.brand svg{width:24px;height:24px}
+.tools{gap:24px;font:13px/1.4 var(--mono)}
+.languages{gap:2px}.languages button{min-width:38px;min-height:44px;color:var(--quiet)}
+.languages [aria-pressed=true]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--rust);text-underline-offset:6px;text-decoration-thickness:2px}
+.print{gap:8px;padding:0 16px;min-height:42px;background:#26231e;color:white;border-radius:4px;font:600 13px/1.4 system-ui,sans-serif}
+.print:hover{background:var(--rust);color:white;text-decoration:none}
+
+body{line-break:strict;overflow-wrap:anywhere}
+.nav-profile{font:600 14px system-ui,sans-serif}
+.intro{display:grid;grid-template-columns:1.15fr 1fr;gap:5%;align-items:center;padding:clamp(32px,5vw,60px) 0}
+.kicker,small,code,.drawing figcaption,.formula,.command{font-family:var(--mono)}
+.kicker,small{color:var(--rust);font-size:12px;font-weight:400;letter-spacing:.06em}
+.kicker{margin-bottom:16px}
+h1{font-size:clamp(28px,3.2vw,44px);line-height:1.34;letter-spacing:-.028em;text-wrap:balance}
+h1 .en{font:400 clamp(40px,5vw,62px)/1 Lab,sans-serif;letter-spacing:.005em}
+.lead{font-size:16px;margin-top:15px;line-height:1.85;text-wrap:pretty}
+.intro figure img{display:block;aspect-ratio:16/9;width:100%;height:auto;object-fit:cover;border-radius:4px}
+figcaption{margin-top:7px;font-size:12px;color:var(--quiet);line-height:1.5}
+.links{flex-wrap:wrap;gap:0 20px;margin-top:15px;font-size:14px;font-weight:600}
+.links a,footer a{display:inline-flex;align-items:center;gap:5px;min-height:44px}
+.links a:first-child{color:var(--rust)}
+.links svg{width:16px;height:16px}
+article>section{border-top:1px solid var(--rule);padding:32px 0}
+article>section:first-child{border-top:2px solid var(--ink)}
+h2{font-size:clamp(21px,2.25vw,26px);line-height:1.45}
+h2 small{display:inline-block;margin-right:14px;vertical-align:middle}
+h3{font-size:17px;font-weight:650;line-height:1.65}
+h3 small{display:block;margin-bottom:3px;font-size:11px}
+.entry{display:grid;grid-template-columns:24% 1fr;gap:3%;margin-top:22px}
+.entry p,section>p{font-size:15px;line-height:1.9;text-wrap:pretty}
+section>p{margin-top:15px;max-width:78ch}
+.entry+.entry{border-top:1px solid var(--rule);padding-top:19px}
+code{font-size:.9em;color:#653a23}
+.drawing{padding:19px 0;margin:21px 0 8px;border-block:1px solid var(--rule)}
+ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+li{position:relative;line-height:1.45;min-width:0}
+li:not(:last-child)::after{content:'→';position:absolute;right:-16px;top:50%;transform:translateY(-50%);font-size:19px;color:var(--rust)}
+li b,li code{display:block}li b{font-size:16px;font-weight:650;margin:4px 0}
+li code{color:var(--quiet);font-size:12px}
+.formula{margin:20px 0 10px;color:var(--rust);font-size:clamp(14px,2vw,21px)}
+table{width:100%;border-collapse:collapse;margin:16px 0;line-height:1.65;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:13px 0;border-block:1px solid var(--rule)}
+th{width:27%;font-weight:650;padding-right:12px}
+.scope{color:var(--quiet);border-left:2px solid var(--rust);padding-left:16px}
+.command{font-size:14px;color:var(--ink)}
+.credits{border-top:1px solid var(--rule);padding:20px 0;color:var(--quiet);font-size:13px}
+footer{border-top:2px solid var(--ink);padding:16px 0 36px;font-weight:600;gap:18px;flex-wrap:wrap;font-size:14px}
+@media(max-width:860px){
+  .wrap{width:calc(100% - 56px)}.intro{grid-template-columns:1.25fr 1fr;gap:24px}
+  .tools{gap:12px}.entry{grid-template-columns:28% 1fr}ol{gap:21px}li code{font-size:11px}li b{font-size:15px}
+}
+@media(max-width:720px){
+  .wrap{width:calc(100% - 40px)}nav{min-height:64px}.tools{gap:10px}
+  .brand{font-size:22px;gap:4px}.brand svg{width:19px;height:19px}
+  .languages button{min-width:32px}.nav-profile{font-size:13px}
+  .intro,.entry{display:block}.intro{padding:28px 0}
+  .intro figure{margin-top:14px}.kicker{margin-bottom:12px;font-size:11px}
+  .lead{font-size:15px}.links{gap:0 16px;margin-top:10px}
+  article>section{padding:25px 0}.entry{margin-top:18px}
+  h3{margin-bottom:6px}h3 small{display:inline-block;margin-right:12px}
+  ol{display:flex;flex-direction:column;gap:24px}
+  li{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center}
+  li:not(:last-child)::after{content:'↓';left:3px;top:auto;bottom:-20px;transform:none;font-size:14px}
+  li code{font-size:11px;justify-self:end;text-align:right;max-width:130px}
+  th,td{font-size:14px}th{width:30%}
+  .command code{font-size:12px}
+  footer{gap:0 16px}
+}
+@media(max-width:380px){
+  li{grid-template-columns:24px 1fr;gap:0 6px}
+  li code{grid-column:2;justify-self:start;text-align:left;max-width:none}
+  .links{font-size:13px}.languages button{min-width:29px}.tools{gap:6px}
+}
+@media print{
+  body{background:#fff}.wrap{width:100%}.tools,.links,footer{display:none}
+  nav{min-height:35px}.intro{display:grid;padding:16px 0}
+  .entry,figure,table{break-inside:avoid}h2,h3{break-after:avoid}
+  article>section{padding:15px 0}.entry p,section>p,table{font-size:11pt}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="external" viewBox="0 0 20 20"><path d="M5 15 15 5M6 5h9v9"/></symbol>
+  <symbol id="arrow" viewBox="0 0 20 20"><path d="M2 10H17M11 4l6 6-6 6"/></symbol>
+</svg>
+<div class="wrap">
+<header>
+  <nav>
+    <a href="../../index.html" class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2;stroke-linecap:butt;stroke-linejoin:miter"><path d="M5 21V3h7.5a4.5 4.5 0 0 1 0 9H5M11 12l4.5 4.5H19V21"/><circle cx="19" cy="21" r="1.6" fill="#bf451d" stroke="none"/></svg>RYO LAB</a>
+    <div class="tools">
+      <div class="languages requires-js" role="group" aria-label="言語 / Language">
+        <button type="button" lang="ja" data-lang="ja" aria-label="日本語">JP</button>
+        <button type="button" lang="en" data-lang="en" aria-label="English">EN</button>
+      </div>
+      <a href="../../profile/" class="nav-profile"><span class="ja">プロフィール</span><span class="en">Profile</span></a>
+    </div>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <p class="kicker">RYO LAB &nbsp;/&nbsp; WORKSHOP JOURNAL</p>
+      <h1><span class="ja">3D工房のカメラと移動</span><span class="en">Inside the 3D Workshop</span></h1>
+      <p class="lead"><span class="ja">トップを少しスクロールして、炉に近づいたところで「3D工房を歩く」を押してみてください。炎との距離を保ったまま、その場から歩き出せます。</span><span class="en">Scroll the homepage until the fire comes closer, then choose “Explore in 3D”. You start walking from the exact spot you reached by scrolling.</span></p>
+      <div class="links">
+        <a href="../../index.html#top"><span class="ja">トップで試す</span><span class="en">Try the transition</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="enter" href="../"><span class="ja">工房を開く</span><span class="en">Open the workshop</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </div>
+    <figure>
+      <img src="../../forge/poster_sm.jpg" width="1100" height="619" alt="">
+      <figcaption><span class="ja">入口の構図を決めるために使ったAI生成画像。</span><span class="en">The AI-generated reference image used to frame the entrance.</span></figcaption>
+    </figure>
+  </div>
+  <article>
+  <section>
+    <h2><small>01</small><span class="ja">入室すると景色が飛んだ理由</span><span class="en">Why the camera jumped on entry</span></h2>
+    <div class="entry">
+      <h3><small>CAMERA</small><span class="ja">視点の引き継ぎ</span><span class="en">Camera handoff</span></h3>
+      <p><span class="ja">以前は入室のたびにカメラを入口の初期位置へ戻していました。そのため、スクロールで炉に近づくほど、切り替えた瞬間に大きく後ろへ引き戻されました。現在は <code>preview()</code> で決めた位置、向き、ズームを保ち、<code>switchTour()</code> で歩行操作を有効にします。</span><span class="en">The old transition reset the camera to the entrance. The farther you had scrolled toward the fire, the farther you jumped back. Now <code>switchTour()</code> enables movement while keeping the position, orientation and zoom already set by <code>preview()</code>.</span></p>
+    </div>
+    <div class="entry">
+      <h3><small>VIEWPORT</small><span class="ja">構図のずれ</span><span class="en">Framing</span></h3>
+      <p><span class="ja">スクロールバーが消えると、画面内で文字やボタンが横にずれました。入室前にバーの幅を測って余白を確保し、工房の描画領域は切り替えの前後で同じ幅に揃えました。タイトルを消してから移動用の操作パネルを表示します。</span><span class="en">Hiding the scrollbar shifted the interface sideways. The page now reserves the measured scrollbar width for its controls and keeps the workshop viewport the same size. The title fades before the movement controls appear.</span></p>
+    </div>
+  </section>
+  <section>
+    <h2><small>02</small><span class="ja">画面に映るまで</span><span class="en">How a frame is drawn</span></h2>
+    <p><span class="ja">Three.jsで柱や棚を組み立て、静止した部材をまとめて描画します。起動時に影の計算に使う深度情報を保存し、歩行中も再利用します。</span><span class="en">Three.js builds the beams and shelving, grouping static parts into meshes. The scene stores depth information at startup and reuses it to shade the room as you walk.</span></p>
+    <figure class="drawing">
+      <ol>
+        <li><small>01</small><b><span class="ja">入力を受け取る</span><span class="en">Read input</span></b><code>scroll / pointer / keys</code></li>
+        <li><small>02</small><b><span class="ja">視点と移動を更新</span><span class="en">Update camera</span></b><code>preview() · tick()</code></li>
+        <li><small>03</small><b><span class="ja">炎と光を更新</span><span class="en">Update light</span></b><code>time · intensity</code></li>
+        <li><small>04</small><b><span class="ja">WebGLで描画</span><span class="en">Draw with WebGL</span></b><code>renderer.render()</code></li>
+      </ol>
+    </figure>
+    <div class="entry">
+      <h3><small>GLSL</small><span class="ja">動く光と影</span><span class="en">Flickering light</span></h3>
+      <p><span class="ja">炉の中の高さが違う2点から影を計算し、炎に合わせて混ぜる割合を変えます。歩いている間に影のためだけに部屋全体を描き直す処理を省けます。</span><span class="en">Two shadow maps capture the room from different heights inside the fire. A shader blends them as the flame flickers, avoiding an extra rendering pass for those shadows on every frame.</span></p>
+    </div>
+    <div class="entry">
+      <h3><small>QUALITY</small><span class="ja">負荷の調整</span><span class="en">Rendering cost</span></h3>
+      <p><span class="ja">自動画質では、描画間隔を64回分ずつ集計します。遅い状態が続くと解像度や粒子数を下げ、余裕が戻ったら段階的に上げます。画質を上げる条件と下げる条件を分けて、切り替えの頻発を抑えます。</span><span class="en">Automatic quality uses groups of 64 frame intervals. Sustained slow frames reduce resolution and particle counts. The renderer raises detail again in stages, using separate thresholds to avoid rapid changes.</span></p>
+    </div>
+  </section>
+  <section>
+    <h2><small>03</small><span class="ja">柱の向こう側まで歩く</span><span class="en">Walking around a column</span></h2>
+    <div class="entry">
+      <h3><small>ROUTE</small><span class="ja">床を選んだとき</span><span class="en">Click to walk</span></h3>
+      <p><span class="ja">通り道に柱があると、現在地を起点に12.5cm間隔の格子を8方向に探索します。一直線で通れる部分は途中の点を省き、角では障害物に当たらない範囲で経路を丸めます。</span><span class="en">When a column blocks the direct path, the search checks eight directions on a grid spaced 12.5 cm apart. It skips unnecessary waypoints and rounds corners only when every segment has enough clearance.</span></p>
+    </div>
+    <div class="entry">
+      <h3><small>INPUT</small><span class="ja">自分で歩くとき</span><span class="en">Manual movement</span></h3>
+      <p><span class="ja">歩行者の幅を考慮して、障害物の判定範囲を各辺から18.5cm広げています。手動操作では横方向と奥行き方向を別々に判定するので、壁に斜めに当たっても、壁に沿って歩き続けられます。</span><span class="en">Obstacle bounds extend 18.5 cm on each side to allow room for the visitor. Manual movement checks the two horizontal axes separately, so approaching a wall at an angle lets you slide along it.</span></p>
+    </div>
+  </section>
+  <section>
+    <h2><small>04</small><span class="ja">移動テストの結果</span><span class="en">Movement test results</span></h2>
+    <p><span class="ja">Node.jsで本番の <code>room.js</code> を読み込み、Three.jsで工房の配置を再現しました。47個の障害物に対して、基本の視点5か所と展示を見る位置7か所を出発点・到着点にしています。</span><span class="en">The Node.js test loads the production <code>room.js</code> and builds its Three.js layout with 47 obstacles. It uses five preset viewpoints and seven exhibit positions as both origins and destinations.</span></p>
+    <p class="formula"><span class="ja">12地点 × 12地点 × 3条件 ＝ 432ケース</span><span class="en">12 starts × 12 ends × 3 rates = 432 cases</span></p>
+    <table>
+      <tbody>
+      <tr><th scope="row"><span class="ja">条件</span><span class="en">Setup</span></th><td><span class="ja">同じ地点への移動も含め、毎秒15・30・60回の更新をシミュレート。</span><span class="en">Simulated 15, 30 and 60 updates per second, including trips that begin and end at the same point.</span></td></tr>
+      <tr><th scope="row"><span class="ja">自動移動</span><span class="en">Automatic walks</span></th><td><span class="ja">432ケースがすべて通過。合計32,906回の更新で障害物への侵入はなく、最終位置の水平誤差は最大0mでした。</span><span class="en">All 432 cases passed. Across 32,906 updates the walker stayed clear of obstacles. Maximum horizontal error at the destination was 0 m.</span></td></tr>
+      <tr><th scope="row"><span class="ja">手動操作の再現</span><span class="en">Simulated controls</span></th><td><span class="ja">乱数の初期値を固定した16,000回の更新で、方向転換や走行を含む移動を検証しました。</span><span class="en">A fixed random seed generated repeatable input sequences for 16,000 updates, including turns and runs.</span></td></tr>
+      <tr><th scope="row"><span class="ja">停止距離</span><span class="en">Stopping distance</span></th><td><span class="ja">毎秒60回の更新で1秒間前進した後、キーを離してから進んだ距離は約7.3cmでした。</span><span class="en">After one second of forward movement at 60 updates per second, the simulated walker traveled another 7.3 cm after key release.</span></td></tr>
+      </tbody>
+    </table>
+    <p class="scope"><span class="ja">このテストはブラウザとGPUの処理を代替し、移動の計算を検証したものです。実機での描画速度、画質、タッチ操作の使い心地は別途確認が必要です。</span><span class="en">The test substitutes stand-ins for the browser and GPU to check movement logic. Actual frame rates, image quality and touch responsiveness require separate device testing.</span></p>
+    <p class="command"><code>node tests/workshop-walk.cjs</code></p>
+    <div class="links">
+      <a href="https://github.com/ryouriu159/ryo-lab/blob/main/workshop/room.js"><span class="ja">工房の実装を見る</span><span class="en">Workshop source</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+      <a href="https://github.com/ryouriu159/ryo-lab/blob/main/tests/workshop-walk.cjs"><span class="ja">移動テストを見る</span><span class="en">Movement tests</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+    </div>
+  </section>
+  </article>
+  <p class="credits"><span class="ja">工房の構図にはAI生成画像を使用し、コードの作成と検証にも生成AIを活用しています。</span><span class="en">Generative AI helped produce the reference image, write code and test the workshop.</span></p>
+</main>
+<footer>
+  <a class="enter" href="../"><span class="ja">工房を開く</span><span class="en">Open the workshop</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  <a href="../../profile/"><span class="ja">プロフィールと代表作</span><span class="en">Profile and selected work</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+</footer>
+</div>
+<script>
+  const langs=document.querySelectorAll('[data-lang]')
+  function render(){
+    document.title=root.lang==='ja'?'3D工房のカメラと移動｜RYO LAB 開発ノート':'Inside the 3D Workshop | RYO LAB'
+    for(const btn of langs)btn.setAttribute('aria-pressed',String(btn.dataset.lang===root.lang))
+    for(const link of document.querySelectorAll('.enter'))link.href=root.lang==='en'?'../?lang=en':'../'
+  }
+  for(const btn of langs)btn.addEventListener('click',()=>{
+    root.lang=btn.dataset.lang
+    render()
+    try{localStorage.setItem('ryolab-lang',root.lang)}catch{}
+    const url=new URL(location.href)
+    url.searchParams.set('lang',root.lang)
+    try{history.replaceState(null,'',url)}catch{}
+  })
+  render()
+</script>
+</body>
+</html>

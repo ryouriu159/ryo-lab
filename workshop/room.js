@@ -2408,7 +2408,7 @@ const exhibits=[
   {id:'profile',title:['永山 諒','Ryo Nagayama'],hint:['プロフィール・代表作','Profile and selected work'],link:'profile/'},
   {id:'shonai-drift',mark:'庄',title:['SHONAI DRIFT','SHONAI DRIFT'],hint:['庄内のコース地図','Shonai course map'],link:'index.html#works/shonai-drift',action:['作品紹介','Project']},
   {id:'github',mark:'&lt;/&gt;',title:['GitHub','GitHub'],hint:['公開リポジトリ','Public repositories'],link:'https://github.com/ryouriu159',action:['開く','Open']},
-  {id:'workshop',mark:'本',title:['工房の開発記録','Workshop journal'],hint:['奥の棚・制作ノート','Books on the back shelf'],link:'index.html#works/workshop',action:['読む','Read']},
+  {id:'workshop',mark:'本',title:['工房の開発記録','Workshop journal'],hint:['奥の棚・制作ノート','Books on the back shelf'],link:'workshop/journal/',action:['読む','Read']},
   {id:'katana',media:'katana',title:['玉鋼 刀鍛冶','Tamahagane'],hint:['炉のそばで作品を見る','Project at the hearth'],link:'games/katana/'}
 ]
 const panelList=[$('gallery'),$('settings')]
@@ -2423,6 +2423,10 @@ function setStudioLang(){
     el.textContent=host.en?el.dataset.en:el.dataset.ja
   })
   $('options').setAttribute('aria-label',txt('工房の設定','Workshop settings'))
+  $('journal').href='./journal/'+(host.en?'?lang=en':'')
+  $('spotClose').setAttribute('aria-label',txt('展示案内を閉じる','Close exhibit'))
+  $('stick').setAttribute('aria-label',txt('移動スティック','Walk joystick'))
+  $('places').setAttribute('aria-label',txt('視点を移動','Viewpoints'))
   $('options').title=txt('設定・撮影','Settings and photo')
   $('view').setAttribute('aria-label',txt('工房。床を押して移動、ドラッグで見回す','Workshop. Click the floor to move and drag to look around.'))
   $('browse').title=txt('展示に移動','Walk to an exhibit')
@@ -2442,7 +2446,7 @@ function describe(item){
   $('ui').classList.add('has-spot')
   $('spotName').textContent=localized(item.title)
   $('spotKind').textContent=localized(item.hint)
-  $('spotOpen').href=(item.id==='github'?'':'../')+item.link+(item.id==='profile'&&host.en?'?lang=en':'')
+  $('spotOpen').href=(item.id==='github'?'':'../')+item.link+((item.id==='profile'||item.id==='workshop')&&host.en?'?lang=en':'')
   $('spotOpen').textContent=(item.action?localized(item.action):item.id==='profile'?txt('開く','Open'):txt('遊ぶ','Play'))+' ↗'
   $('spotNotes').hidden=!!item.action||item.id==='profile'
   $('spotNotes').href='../index.html#works/'+(item.id==='profile'?'workshop':item.id)
@@ -2462,7 +2466,7 @@ function focusExhibit(item,automatic=false){
     const [x,z,h]=where.eye,c=where.center
     beginWalk(x,z);mark(-1)
     const delta=Math.hypot(c.x-x,c.z-z)
-    aim={yaw:Math.atan2(x-c.x,z-c.z),pitch:Math.atan2(c.y-h,delta),h,lens:camera.aspect<.88?1.17:1.08}
+    aim={yaw:Math.atan2(x-c.x,z-c.z),pitch:Math.atan2(c.y-h,delta),h,lens:camera.aspect<.72?clamp(camera.aspect*(item.id==='shonai-drift'?1.37:item.id==='workshop'?1.71:item.id==='chess-ai'?1.85:2.10),.56,1.10):1.08}
     if(reduce){here.set(x,h,z);yaw=aim.yaw;tilt=aim.pitch;lens=aim.lens;path=[];aim=null}
   }
   if(!automatic&&soundOn&&ctx?.state==='running'){
@@ -2562,14 +2566,47 @@ $('statsToggle').onclick=()=>{
   $('metrics').hidden=!$('metrics').hidden
   $('statsToggle').setAttribute('aria-pressed',String(!$('metrics').hidden))
 }
+// The diagnostic view reads the same expanded bounds and remaining waypoints
+// as the collision solver. Throttle its redraw independently of the GPU.
+let mapFrame=-Infinity
+const radar=$('floorplan'), ink=radar.getContext('2d')
+function drawPlan(now){
+  if(now-mapFrame<85||!ink)return
+  mapFrame=now
+  const px=x=>139+x*15.4,pz=z=>8+z*15.4
+  ink.setTransform(2,0,0,2,0,0);ink.clearRect(0,0,148,152)
+  ink.fillStyle='#eacfa81c';ink.fillRect(px(-8.1),pz(.1),124.74,129)
+  ink.lineWidth=.6;ink.strokeStyle='#ecce9860';ink.strokeRect(px(-8.1),pz(.1),124.74,129)
+  for(const [l,t,r,b] of obstacles){
+    ink.fillStyle='#edbe7221';ink.fillRect(px(l-.185),pz(t-.185),(r-l+.37)*15.4,(b-t+.37)*15.4)
+    ink.fillStyle='#eed7ba69';ink.fillRect(px(l),pz(t),(r-l)*15.4,(b-t)*15.4)
+  }
+  for(const {center:c,id} of displays){
+    ink.fillStyle=id===selected?.id?'#fff':'#f7a652'
+    ink.fillRect(px(c.x)-1.8,pz(c.z)-1.8,3.6,3.6)
+  }
+  ink.fillStyle='#f7a652';ink.fillRect(px(hearth.x)-2,pz(hearth.z)-2,4,4)
+  ink.strokeStyle='#7ff5e8';ink.lineWidth=1.5
+  ink.beginPath();ink.moveTo(px(here.x),pz(here.z))
+  for(const p of path)ink.lineTo(px(p.x),pz(p.z))
+  ink.stroke()
+  ink.save()
+  ink.translate(px(here.x),pz(here.z));ink.rotate(-yaw)
+  ink.beginPath();ink.moveTo(0,0);ink.lineTo(-9,-19);ink.lineTo(9,-19)
+  ink.fillStyle='#98fff346';ink.fill()
+  ink.beginPath();ink.moveTo(0,-6);ink.lineTo(3.8,3);ink.lineTo(0,1.9);ink.lineTo(-3.8,3)
+  ink.fillStyle='#a4fffa';ink.fill();ink.restore()
+}
+
 let sampled=0,epoch=0
 function diagnostics(now){
   if($('metrics').hidden||!host.tour)return
+  drawPlan(now)
   if(!epoch||now-epoch>2900){epoch=now;sampled=0}
   sampled++
   if(now-epoch>=850){
     const stats=renderer.info.render
-    $('metrics').textContent=Math.round(1000*sampled/(now-epoch))+' fps   '+canvas.width+' × '+canvas.height+'\n'+stats.triangles.toLocaleString()+' tris   '+stats.calls+' draws'
+    $('counts').textContent=Math.round(1000*sampled/(now-epoch))+' fps   '+canvas.width+' × '+canvas.height+'\n'+stats.triangles.toLocaleString()+' tris   '+stats.calls+' draws'
     sampled=0;epoch=now
   }
 }
@@ -2590,8 +2627,11 @@ if(embedded)preview(0)
 tick(0);capture();renderer.render(scene,camera)
 if(renderer.info.programs.some(p=>p.diagnostics?.runnable===false))throw new Error('Shader compilation failed')
 body.classList.add('ready')
-const startPoint=['entry','bench','fire','shelf','water'].indexOf(new URLSearchParams(location.search).get('view'))
+const locationParams=new URLSearchParams(location.search)
+const startPoint=['entry','bench','fire','shelf','water'].indexOf(locationParams.get('view'))
+const startExhibit=exhibits.find(e=>e.id===locationParams.get('exhibit'))
 if(embedded)signal('ready')
+else if(startExhibit)focusExhibit(startExhibit)
 else if(startPoint>0){$('note').classList.add('gone');go(startPoint)}
-else note(coarse?'左で移動　·　スワイプで見回す　·　ピンチで拡大':'床をクリックして移動　·　ホイールで拡大　·　H で表示を隠す',4500)
+else note(coarse?txt('左で移動　·　スワイプで見回す　·　ピンチで拡大','Walk with the left stick · Swipe to look · Pinch to zoom'):txt('床をクリックして移動　·　ホイールで拡大　·　H で表示を隠す','Click to walk · Scroll to zoom · H hides the controls'),4500)
 requestAnimationFrame(render)

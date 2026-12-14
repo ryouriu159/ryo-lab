@@ -121,6 +121,14 @@ svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.55;stroke-linecap:
 @media(max-width:455px){#actions #full{display:none}#actions #zoom{display:none}#spot a.secondary{display:none}}
 @media(max-width:365px){#actions #compare{font-size:10.5px;padding:0 5px}#actions #browse{font-size:11px;padding:0 10px}#actions .icon{min-width:29px;padding:0 3px}header a{font-size:18px;gap:7px}.sheet{padding:17px 15px}}
 @media(max-height:510px){#spot{top:68px;bottom:auto;padding-block:5px}#tourStop{top:auto;bottom:68px}#metrics{top:73px}}
+#floorplan{display:block;width:144px;height:148px;margin:0 auto 5px}
+#counts{white-space:pre;text-align:center}
+@media(max-height:625px){#floorplan{width:88px;height:90px}}
+@media(max-height:470px){#floorplan{display:none}}
+@media(max-width:460px){#floorplan{width:102px;height:105px}#metrics{font-size:10px;top:160px}}
+.entry .book{font-size:19px}
+#gallery{scrollbar-color:#725640 transparent;scrollbar-width:thin}
+@media(min-width:770px){#gallery{width:min(756px,calc(100% - 60px))}#directory{display:grid;grid-template-columns:repeat(2,1fr);column-gap:30px}}
 </style>
 </head>
 <body>
@@ -156,7 +164,7 @@ svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.55;stroke-linecap:
   <a id="spotOpen" target="_blank" rel="noopener"></a>
   <button id="spotClose" aria-label="Close">×</button>
 </div>
-<div id="metrics" hidden></div>
+<div id="metrics" hidden><canvas id="floorplan" width="296" height="304" aria-hidden="true"></canvas><div id="counts"></div></div>
 <div id="note" role="status">ドラッグで見回す　·　床を押して移動</div>
 </div>
 <button class="icon" id="show" aria-label="操作パネルを表示" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12 12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -187,9 +195,9 @@ svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.55;stroke-linecap:
   <div class="sheet-head"><h2 id="gallery-title" data-en="Exhibits">工房の展示</h2><button class="dismiss" data-en="Close">閉じる</button></div>
   <p class="how" data-en="Pick a piece to walk over to it. Open the project from there.">展示を選ぶと、作品を置いた場所まで歩いていきます。</p>
   <div id="directory"></div>
-  <div class="quick"><button id="tourStart" data-en="Guided tour">展示を自動で巡る</button><a href="../index.html#works/workshop" target="_blank" rel="noopener" data-en="How I built this ↗">工房の開発ノート ↗</a></div>
+  <div class="quick"><button id="tourStart" data-en="Guided tour">展示を自動で巡る</button><a id="journal" href="./journal/" target="_blank" rel="noopener" data-en="How I built this ↗">工房の開発ノート ↗</a></div>
 </dialog>
 <script src="three.min.js"></script>
-<script type="module">import('./room.js?v=studio7').catch(e=>{console.warn(e);if(document.documentElement.classList.contains('exhibit'))parent.postMessage({src:'ryo-workshop',type:'failed'},location.origin);document.getElementById('loading').textContent='3Dを読み込めません。WebGL対応ブラウザで再読み込みしてください。'})</script>
+<script type="module">import('./room.js?v=studio8').catch(e=>{console.warn(e);if(document.documentElement.classList.contains('exhibit'))parent.postMessage({src:'ryo-workshop',type:'failed'},location.origin);document.getElementById('loading').textContent='3Dを読み込めません。WebGL対応ブラウザで再読み込みしてください。'})</script>
 </body>
 </html>

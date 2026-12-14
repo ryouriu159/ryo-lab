@@ -1,0 +1,18 @@
+let abort=false,seen=0,fadeTimer,deadline
+const picture=document.querySelector('#top img'),fonts=document.fonts
+const done=()=>{
+  if(abort)return
+  abort=true
+  clearTimeout(deadline)
+  i(true);e()
+  fadeTimer=setTimeout(()=>o(true),430)
+  try{sessionStorage.setItem('ryolab-ignited','1')}catch{}
+}
+const parts=[picture?.decode?.(),fonts?.load('64px "Bebas Neue"'),fonts?.load('14px Inter')]
+deadline=setTimeout(done,1700)
+parts.forEach(part=>Promise.resolve(part).catch(()=>{}).then(()=>{
+  if(abort)return
+  n(Math.round(++seen*100/parts.length))
+  if(seen===parts.length)done()
+}))
+return ()=>{abort=true;clearTimeout(fadeTimer);clearTimeout(deadline)}

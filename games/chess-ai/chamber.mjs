@@ -8,7 +8,7 @@ const params=new URLSearchParams(location.search)
 const files='abcdefgh',names={k:['キング','King'],q:['クイーン','Queen'],r:['ルーク','Rook'],n:['ナイト','Knight'],b:['ビショップ','Bishop'],p:['ポーン','Pawn']}
 const get=(key,def)=>{try{return JSON.parse(localStorage.getItem('chamber.2.'+key))??def}catch{return def}}
 function set(key,value){try{localStorage.setItem('chamber.2.'+key,JSON.stringify(value))}catch{}}
-let lang=params.get('lang')==='en'?'en':get('lang','ja')==='en'?'en':'ja'
+let lang=(params.get('lang')||get('lang','ja'))==='en'?'en':'ja'
 const t=(jp,en)=>lang==='en'?en:jp
 const opposite=c=>c==='w'?'b':'w'
 const who=c=>c==='w'?t('白','White'):t('黒','Black')
@@ -62,7 +62,10 @@ let mode=['puzzle','pair'].includes(params.get('mode'))?params.get('mode'):'ai'
 const firstOpen=()=>Math.max(0,lessons.findIndex(q=>!solved.has(q.id)))
 let idx=params.has('problem')?Math.max(0,lessons.findIndex(q=>q.id===params.get('problem'))):firstOpen()
 let round,route=[],won=false,feedback='',kind='',selected=null,hint=null,busy=false,helping=false,serial=0,engineState='loading',stamp=performance.now(),view3=get('view','3d')!=='2d',table=null,viewSeq=0
-const opponent=createOpponent(status=>{engineState=status;displayEngine()})
+// A direct puzzle link shouldn't have to start the chess search engine.
+let opponent
+const getOpponent=()=>opponent??=createOpponent(status=>{engineState=status;displayEngine()})
+if(mode==='ai')getOpponent()
 const game=()=>mode==='puzzle'?round:games[mode]
 const board=()=>game().engine
 const problem=()=>lessons[idx]
@@ -74,10 +77,13 @@ function save(){
  set(mode,{...state,start:e.reviewFEN,moves:e.moveHistory.map(m=>m.uci)})
 }
 function cancel(){
- ++serial;opponent.cancel();selected=null;hint=null;busy=helping=false;stamp=performance.now()
+ ++serial;opponent?.cancel();selected=null;hint=null;busy=helping=false;stamp=performance.now()
 }
 function puzzle(n){
  cancel();idx=(n+lessons.length)%lessons.length
+ const url=new URL(location.href)
+ url.searchParams.set('problem',problem().id)
+ history.replaceState(null,'',url)
  const e=fromFEN(problem().fen);round=blank('puzzle',e.currentPlayer,0,0,e)
  route=[];won=false;feedback='';kind='';paint()
 }
@@ -93,9 +99,15 @@ function updateLang(){
  }
 }
 function choose(next){
- if(game())save()
+ if(game()){tick();save()}
  cancel();mode=next
- if(mode==='puzzle'){if(!round||(!won&&!humanTurn()))puzzle(idx);else paint()}
+ if(mode==='ai')getOpponent()
+ const url=new URL(location.href)
+ url.searchParams.delete('problem')
+ if(next==='ai')url.searchParams.delete('mode')
+ else url.searchParams.set('mode',next)
+ history.replaceState(null,'',url)
+ if(mode==='puzzle'){if(!round||(!won&&!humanTurn()))puzzle(idx);else{url.searchParams.set('problem',problem().id);history.replaceState(null,'',url);paint()}}
  else{paint();reply()}
 }
 function displayEngine(){
@@ -245,13 +257,13 @@ function commit(code){
  if(mode==='puzzle')return exerciseMove(code)
  tick()
  if(game().timeout||!humanTurn()||over(board()))return
- if(helping){serial++;opponent.cancel();helping=false}
+ if(helping){serial++;opponent?.cancel();helping=false}
  if(!playUci(board(),code))return
  afterMove();reply()
 }
 function onSquare(s){
  const e=board()
- if(!/^[a-h][1-8]$/.test(s)||busy||!humanTurn()||over(e)||game().timeout||$('menu').open)return
+ if(!/^[a-h][1-8]$/.test(s)||won&&mode==='puzzle'||busy||!humanTurn()||over(e)||game().timeout||$('menu').open)return
  const p=square(e.board,s)
  if(p?.color===e.currentPlayer){
    selected=s===selected?null:s;hint=null
@@ -271,13 +283,14 @@ $('flat').onkeydown=e=>{
  if(!d)return
  e.preventDefault()
  const list=Array.from($('flat').children),i=list.indexOf(document.activeElement)
+ if(d===1&&i%8===7||d===-1&&i%8===0)return
  list[i+d]?.focus()
 }
 async function reply(){
  if(mode!=='ai'||humanTurn()||over(board())||game().timeout||busy)return
  const token=++serial,e=board()
  busy=true;paint()
- const [u]=await Promise.all([opponent.think(e,game().level).catch(()=>null),new Promise(done=>setTimeout(done,300))])
+ const [u]=await Promise.all([getOpponent().think(e,game().level).catch(()=>null),new Promise(done=>setTimeout(done,300))])
  if(token!==serial)return
  tick()
  if(token!==serial||game().timeout)return
@@ -299,7 +312,7 @@ $('suggest').onclick=async()=>{
  if(hint){hint=null;paint();return}
  const token=++serial
  helping=true;selected=null;paint()
- const h=await opponent.think(board(),7).catch(()=>null)
+ const h=await getOpponent().think(board(),7).catch(()=>null)
  if(token!==serial)return
  hint=h;helping=false;paint()
 }
@@ -351,7 +364,7 @@ $('help').onclick=()=>show('<h2>'+t('チェスの遊び方','Playing chess')+'</
  '<h3>'+t('盤面を見る','Board views')+'</h3><p>'+t('奥の駒を選びにくいときは2Dへ。2Dでは矢印キーで移動し、Enterで駒を選べます。棋譜の手を押すとその局面を振り返れます。','Switch to 2D for a top view, keyboard arrows and Enter. Select a move in the scoresheet to replay it.')+'</p>'+
  '<h3>'+t('練習と保存','Practice & saves')+'</h3><p>'+t('詰め問題でヒントを2回押すと候補を表示します。対局はこの端末に自動保存。時計は初手から進み、タブを隠すと一時停止します。戻しても消費時間は戻りません。','Ask twice for a puzzle hint to highlight a move. Games save in this browser. Clocks start on the first move, pause in hidden tabs and are not rewound on undo.')+'</p>'+
  '<p>'+t('対局AIはStockfish。起動できないときは軽量AIに切り替わります。','Stockfish plays by default. A local engine takes over if needed.')+'</p><a href="classic.html">'+t('従来版の追加設定・PGN読込','More settings and PGN import in Classic')+' ↗</a>')
-$('lang').onclick=()=>{lang=lang==='ja'?'en':'ja';set('lang',lang);feedback='';updateLang();paint()}
+$('lang').onclick=()=>{lang=lang==='ja'?'en':'ja';set('lang',lang);const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);feedback='';updateLang();paint()}
 $('audio').onclick=()=>{sound=!sound;$('audio').setAttribute('aria-pressed',String(sound));chime('move')}
 $('flip').onclick=()=>{game().flipped=!game().flipped;save();paint()}
 $('resetCam').onclick=()=>table?.reset()

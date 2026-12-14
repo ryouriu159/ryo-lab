@@ -47,7 +47,7 @@ test('Journal, profile and portfolio share exhibition routes',()=>{
 
 test('The landing page exposes featured work and the profile before WebGL starts',async()=>{
   const html=read('index.html')
-  for (const link of ['profile/','games/chess-ai/','games/chess-ai/?mode=puzzle','games/neon-typer/','games/haisen-lab.html','#works','#about','atelier.html'])assert.ok(html.includes('href="'+link+'"'),link)
+  for (const link of ['profile/','games/chess-ai/','games/chess-ai/?mode=puzzle&amp;problem=back-rank','games/neon-typer/','games/haisen-lab.html','#works','#about','atelier.html'])assert.ok(html.includes('href="'+link+'"'),link)
   const {projects,games}=await import('../hall/works.mjs')
   const ids=projects.map(x=>x.id)
   assert.equal(new Set(ids).size,ids.length)

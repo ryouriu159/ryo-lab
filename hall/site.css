@@ -1,6 +1,6 @@
 @font-face{font-family:Inter;src:url('../assets/inter-latin-400-normal-C38fXH4l.woff2') format('woff2');font-display:swap}
 @font-face{font-family:Ledger;src:url('../assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2') format('woff2');font-display:swap}
-:root{--paper:#f6f3eb;--ink:#132431;--brass:#885524;--pale:#efd3a0;--stroke:#21344335;--gutter:clamp(24px,6.5vw,145px);--serif:Georgia,'Times New Roman','Yu Mincho','Hiragino Mincho ProN',serif;--mono:Ledger,monospace;scroll-behavior:smooth}
+:root{--paper:#f6f3eb;--ink:#132431;--brass:#885524;--pale:#efd3a0;--stroke:#21344335;--gutter:clamp(24px,6.5vw,145px);--serif:Georgia,'Times New Roman','Yu Mincho','Hiragino Mincho ProN',serif;--mono:Ledger,monospace;scroll-behavior:auto}
 *,*:before,*:after{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}body{background:var(--paper);color:var(--ink);font:16px/1.75 Inter,'Hiragino Sans','Yu Gothic Medium',Meiryo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}

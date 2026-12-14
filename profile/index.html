@@ -180,7 +180,7 @@ aside h2{font-size:15px}aside p{font-size:14px;color:var(--quiet)}
   <section aria-labelledby="work">
     <div class="section-title">
       <h2 id="work"><span class="ja">代表作</span><span class="en">Selected projects</span></h2>
-      <a class="quick" href="../games/chess-ai/?mode=puzzle"><span class="ja">30秒で体験　チェスの詰め問題</span><span class="en">30-second demo · Chess puzzle</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a class="quick" href="../games/chess-ai/?mode=puzzle&amp;problem=back-rank"><span class="ja">30秒で体験　チェスの詰め問題</span><span class="en">30-second demo · Chess puzzle</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
     <article>
       <img src="../media/chess-room.jpg" alt="" width="960" height="600" decoding="async" fetchpriority="high">
@@ -190,7 +190,7 @@ aside h2{font-size:15px}aside p{font-size:14px;color:var(--quiet)}
         <p class="desc"><span class="ja">対局中に駒が重なって見えるときは、同じ局面を2Dで確認できます。Stockfishの探索はWeb Workerで実行し、思考中も3D盤を操作できるようにしました。棋譜は再生やPGN形式での保存に対応しています。</span><span class="en">A 2D view reveals squares hidden by pieces in 3D. Stockfish searches in a Web Worker so the board stays responsive while the engine thinks. Games can be replayed or saved as PGN.</span></p>
         <p class="check"><span class="ja">1手詰・2手詰の局面を開き、2Dと3Dで駒の配置を見比べてください。</span><span class="en">Open a mate-in-one or mate-in-two puzzle and compare the position in 2D and 3D.</span></p>
         <div class="links">
-          <a class="launch" href="../games/chess-ai/?mode=puzzle"><span class="ja">詰め問題を試す</span><span class="en">Try a puzzle</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="launch" href="../games/chess-ai/?mode=puzzle&amp;problem=back-rank"><span class="ja">詰め問題を試す</span><span class="en">Try a puzzle</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
           <a href="../games/chess-ai/"><span class="ja">対局する</span><span class="en">Play chess</span></a>
           <a href="../index.html#works/chess-ai"><span class="ja">開発ノート</span><span class="en">Build notes</span></a>
           <a href="https://github.com/ryouriu159/ryo-lab/blob/main/games/chess-ai/core.mjs"><span class="ja">対局コード</span><span class="en">Game logic</span><svg aria-hidden="true"><use href="#external"/></svg></a>
@@ -245,7 +245,7 @@ aside h2{font-size:15px}aside p{font-size:14px;color:var(--quiet)}
   </section>
   <aside>
     <h2><span class="ja">制作と検証</span><span class="en">Tools and testing</span></h2>
-    <p><span class="ja">3D工房では構図の参考画像、コードの作成、検証に生成AIを活用しました。掲載した入力・移動の件数はNode.jsでのロジックテストの結果です。</span><span class="en">Generative AI helped create the workshop reference image, develop code and test the scene. The typing and movement counts come from Node.js logic tests.</span></p>
+    <p><span class="ja">チェスやタイピングの改修、研究室の制作、テストに生成AIを活用しました。掲載した入力・移動の件数はNode.jsでのロジックテストの結果です。</span><span class="en">I used generative AI to revise the chess and typing games, build the 3D scenes and test the site. The typing and movement counts come from Node.js logic tests.</span></p>
   </aside>
 </main>
 <footer>

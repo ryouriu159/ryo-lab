@@ -55,7 +55,7 @@ function showNote(p){
   const start=p.id==='chess-ai'?t('AIと対局','Play AI'):t('作品を開く','Try the project')
   const actions=[
     p.play?'<a class="demo" href="'+link(p.play)+'">'+start+' ↗</a>':'',
-    p.id==='chess-ai'?'<a href="'+link(p.play+'?mode=puzzle')+'">'+t('1手詰を試す','Mate in one')+'</a>':'',
+    p.id==='chess-ai'?'<a href="'+link(p.play+'?mode=puzzle&problem=back-rank')+'">'+t('1手詰を試す','Mate in one')+'</a>':'',
     p.id==='workshop'?'<a href="'+link('workshop/journal/')+'">'+t('制作記録','Journal')+'</a>':'',
     p.src?'<a href="'+p.src+'">'+t('コードを見る','View source')+' ↗</a>':''
   ].join('')
@@ -99,8 +99,9 @@ notebook.addEventListener('click',e=>{
 })
 addEventListener('hashchange',route)
 
+let settling=false
 function syncMotion(){
-  const stop=paused&&!view
+  const stop=paused&&!view&&!settling
   world?.pause(stop||!visible||notebook.open)
   const label=paused?t('アニメーションを再生','Play animation'):t('アニメーションを停止','Pause animation')
   $('pause').setAttribute('aria-label',label)
@@ -109,7 +110,7 @@ function syncMotion(){
 }
 function focusRoom(n){
   const [place,action,url]=[
-    [t('天球儀','Armillary sphere'),t('Chess AI の1手詰','Chess AI · Mate in one'),'games/chess-ai/?mode=puzzle'],
+    [t('天球儀','Armillary sphere'),t('Chess AI の1手詰','Chess AI · Mate in one'),'games/chess-ai/?mode=puzzle&problem=back-rank'],
     [t('書架','Library'),t('工房の制作記録','Workshop journal'),'workshop/journal/'],
     [t('窓辺の机','Writing desk'),t('タイピングを試す','Play NEON//TYPER'),'games/neon-typer/']
   ][n-1]
@@ -139,7 +140,8 @@ function leave(){
   $('tour').focus({preventScroll:true})
   if(location.hash==='#lab')history.replaceState(null,'',location.pathname+location.search)
   // Allow the camera to settle before pausing the panorama again.
-  setTimeout(syncMotion,1700)
+  settling=true
+  setTimeout(()=>{settling=false;syncMotion()},1700)
 }
 $('tour').onclick=enter
 $('prev').onclick=()=>focusRoom(view===1?3:view-1)

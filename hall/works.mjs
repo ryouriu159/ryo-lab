@@ -84,7 +84,7 @@ export const projects = [
     "cat": "game",
     "media": "typer",
     "play": "games/neon-typer/",
-    "src": "https://github.com/ryouriu159/ryo-lab/tree/main/src/neon-typer",
+    "src": "https://github.com/ryouriu159/ryo-lab/tree/main/games/neon-typer",
     "stack": [
       "JavaFX",
       "JavaScript",

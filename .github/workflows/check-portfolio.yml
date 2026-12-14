@@ -34,5 +34,9 @@ jobs:
         env:
           PREVIEW: ${{ github.ref_name == 'studio/observatory-chess' && 'yes' || 'no' }}
         run: |
+          if [ "$PREVIEW" = "yes" ]; then
+            mkdir -p "$HOME/.local/share/fonts"
+            (cd "$RUNNER_TEMP" && apt-get download fonts-noto-cjk && dpkg-deb -x fonts-noto-cjk*.deb cjk && cp cjk/usr/share/fonts/opentype/noto/NotoSansCJK-*.ttc "$HOME/.local/share/fonts/" && fc-cache -f) || echo "Using default CI fonts"
+          fi
           npm install --prefix "$RUNNER_TEMP/lab" --ignore-scripts --no-package-lock --no-audit --no-fund playwright@1.57.0
           NODE_PATH="$RUNNER_TEMP/lab/node_modules" node tests/in-browser.js

@@ -5,6 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
 const mime={'.js':'application/javascript','.mjs':'application/javascript','.html':'text/html','.woff2':'font/woff2','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.css':'text/css','.txt':'text/plain','.wasm':'application/wasm','.json':'application/json'}
 const server=http.createServer((req,res)=>{
  let p=decodeURIComponent(new URL(req.url,'http://localhost').pathname)
+ if(p==='/favicon.ico')return res.writeHead(204).end()
  if(!p.startsWith('/ryo-lab/')||p.includes('..'))return res.writeHead(404).end()
  const f=path.resolve(p.slice(9)+(p.endsWith('/')?'index.html':''))
  if(!f.startsWith(process.cwd()+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end()
@@ -18,12 +19,13 @@ async function run(){
  const issues=[]
  async function inspect(tag,fn,w=1280,h=800){
   const p=await browser.newPage({viewport:{width:w,height:h},locale:'ja-JP'})
+  p.on('response',r=>{if(r.status()>=400)console.log('CONSOLE HTTP',r.status(),r.url().slice(0,118))})
   p.setDefaultTimeout(16000)
   p.on('pageerror',e=>{issues.push(tag+' '+e.message);console.log('PAGEERROR',e.stack?.slice(0,500))})
   p.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text().slice(0,600))})
-  async function shot(name){
+  async function shot(name,loc=p){
    if(process.env.PREVIEW!=='yes')return
-   const data=(await p.screenshot({type:'jpeg',quality:name==='preview'?88:63,timeout:24000})).toString('base64')
+   const data=(await loc.screenshot({type:'jpeg',quality:['preview','cleanHall'].includes(name)?89:66,timeout:24000})).toString('base64')
    for(let i=0;i<data.length;i+=4000)console.log('SCREEN_'+name+' '+data.slice(i,i+4000)+' END')
   }
   try{
@@ -38,9 +40,19 @@ async function run(){
  }
  try{
   await inspect('chess',async(p,shot)=>{
+   await p.addInitScript(()=>{
+    const Original=window.Worker
+    window.Worker=class extends Original{
+     constructor(url,opt){super(url,opt)
+      this.addEventListener('error',e=>console.error('Worker problem',String(url),e.message,e.lineno))
+      this.addEventListener('message',e=>{if(typeof e.data==='string'&&!/^(info|option)/.test(e.data))console.error('Worker info',e.data.slice(0,120))})
+     }
+    }
+   })
    await p.goto(root+'games/chess-ai/')
    await p.locator('#three canvas').waitFor()
-   await p.waitForTimeout(800);await shot('chess')
+   await p.waitForTimeout(1450);await shot('chess')
+   console.log('Computer reply prior',await p.locator('#engine').innerText())
    await p.locator('#view2d').click()
    await p.locator('[data-square=e2]').click()
    assert.ok(await p.locator('[data-square=e4]').evaluate(e=>e.classList.contains('target')))
@@ -73,6 +85,10 @@ async function run(){
    await p.locator('#three canvas').waitFor()
    await p.waitForTimeout(520);await shot('mobile')
    await p.locator('#clue').click()
+   const rect=await p.locator('#three canvas').boundingBox()
+   console.log('CHECK canvas bounds',JSON.stringify(rect))
+   for(const [x,y]of [[176,434],[181,278]])await p.mouse.click(x,y)
+   console.log('CHECK touch result',await p.locator('[data-kind=win]').count())
    await p.locator('#pickPuzzle').click()
    assert.equal(await p.locator('[data-n]').count(),18)
   },390,844)
@@ -80,13 +96,13 @@ async function run(){
    await p.goto(root+'games/chess-ai/')
    await p.locator('#three canvas').waitFor()
    await p.waitForTimeout(900)
-   await shot('preview')
+   await shot('preview',p.locator('#three canvas'))
   },1120,700)
   await inspect('hall',async(p,shot)=>{
    if(!fs.existsSync('hall/index.html'))return
    await p.goto(root+'hall/')
    await p.locator('canvas').first().waitFor()
-   await p.waitForTimeout(850);await shot('hall')
+   await p.waitForTimeout(850);await shot('cleanHall',p.locator('canvas').first())
   })
   await inspect('profile',async(p,shot)=>{
    await p.goto(root+'profile/');await p.locator('a[href*="mode=puzzle"]').first().waitFor()

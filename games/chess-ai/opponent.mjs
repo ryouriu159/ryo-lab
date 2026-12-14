@@ -217,8 +217,7 @@ export function createOpponent(onStatus=()=>{}) {
                 for (const text of event.data.split(/\r?\n/)) {
                     const message=text.trim();
                     if (message==='uciok') {
-                        w.postMessage('setoption name Threads value 1');
-                        w.postMessage('setoption name Hash value 16');
+                        // The single-threaded bundled build stalls when resizing its thread pool.
                         w.postMessage('isready');
                     } else if (message==='readyok') {
                         clearTimeout(startup);
@@ -248,7 +247,7 @@ export function createOpponent(onStatus=()=>{}) {
             job=request;
             if (ready) send(request);
             else if (disabled) local(request);
-            else request.timer=setTimeout(()=>local(request),650);
+            else request.timer=setTimeout(()=>local(request),3500);
         });
     }
     boot();

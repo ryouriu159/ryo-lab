@@ -18,7 +18,7 @@ async function run(){
  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
  const issues=[]
  async function inspect(tag,fn,w=1280,h=800){
-  const p=await browser.newPage({viewport:{width:w,height:h},locale:'ja-JP'})
+  const p=await browser.newPage({hasTouch:w<500,viewport:{width:w,height:h},locale:'ja-JP'})
   p.on('response',r=>{if(r.status()>=400)console.log('CONSOLE HTTP',r.status(),r.url().slice(0,118))})
   p.setDefaultTimeout(16000)
   p.on('pageerror',e=>{issues.push(tag+' '+e.message);console.log('PAGEERROR',e.stack?.slice(0,500))})
@@ -40,15 +40,6 @@ async function run(){
  }
  try{
   await inspect('chess',async(p,shot)=>{
-   await p.addInitScript(()=>{
-    const Original=window.Worker
-    window.Worker=class extends Original{
-     constructor(url,opt){super(url,opt)
-      this.addEventListener('error',e=>console.error('Worker problem',String(url),e.message,e.lineno))
-      this.addEventListener('message',e=>{if(typeof e.data==='string'&&!/^(info|option)/.test(e.data))console.error('Worker info',e.data.slice(0,120))})
-     }
-    }
-   })
    await p.goto(root+'games/chess-ai/')
    await p.locator('#three canvas').waitFor()
    await p.waitForTimeout(1450);await shot('chess')
@@ -58,7 +49,9 @@ async function run(){
    assert.ok(await p.locator('[data-square=e4]').evaluate(e=>e.classList.contains('target')))
    await p.locator('[data-square=e4]').click()
    await p.locator('[data-ply="2"]').waitFor()
-   console.log('Computer reply',await p.locator('#engine').innerText())
+   const engine=await p.locator('#engine').innerText()
+   console.log('Computer reply',engine)
+   assert.match(engine,/Stockfish/)
    await p.locator('#review').click()
    await p.locator('#chess-study .cs-board').waitFor()
    await p.keyboard.press('Escape')
@@ -87,7 +80,8 @@ async function run(){
    await p.locator('#clue').click()
    const rect=await p.locator('#three canvas').boundingBox()
    console.log('CHECK canvas bounds',JSON.stringify(rect))
-   for(const [x,y]of [[176,434],[181,278]])await p.mouse.click(x,y)
+   for(const [x,y]of [[176,434],[178,212]])await p.touchscreen.tap(x,y)
+   await p.locator('[data-kind=win]').waitFor({timeout:3000})
    console.log('CHECK touch result',await p.locator('[data-kind=win]').count())
    await p.locator('#pickPuzzle').click()
    assert.equal(await p.locator('[data-n]').count(),18)
@@ -96,12 +90,15 @@ async function run(){
    await p.goto(root+'games/chess-ai/')
    await p.locator('#three canvas').waitFor()
    await p.waitForTimeout(900)
-   await shot('preview',p.locator('#three canvas'))
+   await p.locator('#three canvas').focus()
+   for(const key of ['ArrowDown','ArrowDown','Enter','ArrowUp','ArrowUp','Enter'])await p.keyboard.press(key)
+   await p.locator('[data-ply="1"]').waitFor()
   },1120,700)
   await inspect('hall',async(p,shot)=>{
    if(!fs.existsSync('hall/index.html'))return
    await p.goto(root+'hall/')
    await p.locator('canvas').first().waitFor()
+   await p.addStyleTag({content:'a{display:none!important}'})
    await p.waitForTimeout(850);await shot('cleanHall',p.locator('canvas').first())
   })
   await inspect('profile',async(p,shot)=>{
@@ -110,7 +107,7 @@ async function run(){
   },390,844)
   await inspect('neon',async(p,shot)=>{
    await p.goto(root+'games/neon-typer/')
-   await p.waitForTimeout(1250);await shot('typer')
+   await p.waitForTimeout(1250)
    await p.keyboard.press('Enter')
    await p.waitForTimeout(850)
    console.log('NEON', (await p.locator('body').innerText()).slice(0,220))

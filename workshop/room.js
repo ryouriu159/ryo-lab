@@ -1140,7 +1140,7 @@ function go(i){
   if(compare)toggleReference()
   const [x,z,u,v,w]=viewpoints[i]
   path=route(x,z);mark(i)
-  if(i===4)note('水面をタップすると波紋が広がります',4100)
+  if(i===4)note(host.en?'Tap the water to make ripples':'水面をタップすると波紋が広がります',4100)
   const h=i===1?1.30:i===2?1.21:i===4?1.427:1.48
   const horizontal=Math.hypot(u-x,w-z)
   aim={yaw:i===0?refYaw-(camera.aspect<.9?.146:0):Math.atan2(x-u,z-w),pitch:i===0?0:Math.atan2(v-h,horizontal),h,lens:i===0?1:i===2?1.035:1.105}
@@ -1149,10 +1149,10 @@ function go(i){
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>go(+b.dataset.view))
 function toggleReference(){
   compare=!compare;body.classList.toggle('ref',compare)
-  $('compare').textContent=compare?'3Dに戻る':'見本'
+  $('compare').textContent=host.en?(compare?'Back to 3D':'Reference'):(compare?'3Dに戻る':'見本')
   $('compare').title=compare?'3Dに戻る':'元画像を表示'
   $('compare').setAttribute('aria-pressed',String(compare))
-  if(compare)note(camera.aspect<.9?'見本画像　·　横向きで大きく表示':'見本画像　／　元の構図',3400)
+  if(compare)note(host.en?'Original image':camera.aspect<.9?'見本画像　·　横向きで大きく表示':'見本画像　／　元の構図',3400)
   else $('note').classList.add('gone')
   clear()
 }
@@ -1218,12 +1218,12 @@ function visitPoint(x,y){
   if(p.x>-1.21&&Math.abs(p.z-3.71)<.84&&p.y<1.84)return go(2)
   if(Math.hypot(p.x-ax,p.z-az)<.55&&p.y<1.01)return go(1)
   if(p.z<.4&&p.y>1.4&&p.y<2.39&&Math.abs(p.x+1.83)<.73)return go(3)
-  if(p.y>.082||hit.distance>10.4){note('移動したい場所の床を選んでください',1350);return}
+  if(p.y>.082||hit.distance>10.4){note(host.en?'Click a spot on the floor':'移動したい場所の床を選んでください',1350);return}
   const len=Math.hypot(here.x-p.x,here.z-p.z)
   const back=Math.max(.0,Math.min(.97,len*.21))
   p.lerp(here,back/Math.max(.001,len))
   stop();path=route(p.x,p.z)
-  if(!path.length){note('通路の床を選んでください');return}
+  if(!path.length){note(host.en?'Click a clear spot on the floor':'通路の床を選んでください');return}
   aim={yaw,pitch:clamp(tilt,-.39,-.167),h:1.48,lens:1}
   if(reduce){
     const dest=path[path.length-1]
@@ -1290,12 +1290,84 @@ joystick.onpointerdown=e=>{joystick.setPointerCapture(e.pointerId);stickTo(e)}
 joystick.onpointermove=stickTo
 function release(){stick.x=stick.y=0;joystick.firstElementChild.style.transform='none'}
 joystick.onpointerup=joystick.onpointercancel=joystick.onlostpointercapture=release
+// A same-origin host may use this view as a non-interactive background.
+// Pointer, wheel and keyboard control only go to the tour after entry.
+const embedded=document.documentElement.classList.contains('exhibit')
+const host={tour:!embedded,running:true,progress:0,x:0,y:0,dx:0,dy:0,en:false}
+function signal(type){
+  if(embedded)parent.postMessage({src:'ryo-workshop',type},location.origin)
+}
+function language(en){
+  host.en=en
+  document.documentElement.lang=en?'en':'ja'
+  document.querySelector('header a').innerHTML=en?'RYO LAB <small>Back</small>':'RYO LAB <small>戻る</small>'
+  const names=en?['Entrance','Bench','Fire','Shelf','Water']:['入口','作業台','炉','奥の棚','水槽']
+  document.querySelectorAll('[data-view]').forEach(b=>b.textContent=names[+b.dataset.view])
+  $('compare').textContent=en?'Reference':'見本'
+  $('fan').lastChild.textContent=en?'Fan the flames':'炉に風を送る'
+  $('keys').innerHTML=en?'<kbd>W A S D</kbd> Move · Drag to look around':'<kbd>W A S D</kbd> 移動 · ドラッグで見回す'
+  const namesById={sound:['環境音','Sound'],hide:['操作パネルを隠す','Hide controls'],show:['操作パネルを表示','Show controls'],full:['全画面表示','Fullscreen'],zoom:['拡大','Zoom in']}
+  for(const [id,label] of Object.entries(namesById))$(id).setAttribute('aria-label',label[+en])
+}
+function switchTour(active){
+  if(host.tour===active)return
+  host.tour=active
+  clear();path=[];aim=null;bob=0
+  if(compare)toggleReference()
+  if(body.classList.contains('quiet'))quiet()
+  document.documentElement.classList.toggle('exhibit',!active)
+  if(active){
+    mark(0);here.copy(origin);tilt=0;lens=1;yaw=refYaw-(camera.aspect<.9?.146:0)
+    note(host.en?(coarse?'Swipe to look · Pinch to zoom':'Click the floor to move · Esc to return'):(coarse?'スワイプで見回す　·　ピンチで拡大':'床をクリックして移動　·　Esc で戻る'),3800)
+    canvas.focus({preventScroll:true})
+  }else{
+    if(soundOn)setSound()
+    if(ctx)ctx.suspend().catch(()=>{})
+    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
+    mark(0)
+    preview(0)
+  }
+  tick(0);renderer.render(scene,camera)
+}
+if(embedded){
+  document.querySelector('header a').onclick=e=>{e.preventDefault();signal('exit')}
+  addEventListener('message',e=>{
+    if(e.origin!==location.origin||e.source!==parent||e.data?.src!=='ryo-hero')return
+    const {type,value}=e.data
+    if(type==='tour')switchTour(!!value)
+    if(type==='lang')language(value==='en')
+    if(type==='run')host.running=!!value
+    if(type==='scroll')host.progress=clamp(+value||0,0,1)
+    if(type==='pointer'&&Array.isArray(value)){
+      host.dx=clamp(+value[0]||0,-.5,.5);host.dy=clamp(+value[1]||0,-.5,.5)
+    }
+    if(type==='fan'&&!host.tour)lastGust=clock
+  })
+}
+function preview(dt){
+  const p=host.progress, k=p*p*(3-2*p), a=1-Math.exp(-dt*4.6)
+  host.x+=(host.dx-host.x)*a;host.y+=(host.dy-host.y)*a
+  const turn=camera.aspect<.9?.21:camera.aspect<1.4?.052:0
+  const [x,z,u,v,w]=viewpoints[2]
+  const f=refYaw-turn
+  const drift=(1-k)*host.x*.103
+  here.set(origin.x+(x-origin.x)*k+drift*.768,1.48-.27*k-(1-k)*host.y*.075,origin.z+(z-origin.z)*k+drift*.64)
+  yaw=f+(Math.atan2(x-u,z-w)-f)*k+drift*.073
+  tilt=k*Math.atan2(v-1.21,Math.hypot(u-x,w-z))+(1-k)*host.y*.011
+  lens=1+.133*k
+}
 const keys=['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','KeyQ','KeyE','ShiftLeft']
 addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.altKey||e.metaKey)return
+  if(!host.tour||e.ctrlKey||e.altKey||e.metaKey)return
   if(!e.repeat&&e.code==='KeyH')quiet()
   if(!e.repeat&&e.code==='KeyZ')zoomToggle()
-  if(e.code==='Escape'){if(compare)toggleReference();else if(body.classList.contains('quiet'))quiet()}
+  if(e.code==='Escape'&& !document.fullscreenElement){
+    if(embedded)e.preventDefault()
+    if(compare)toggleReference()
+    else if(body.classList.contains('quiet'))quiet()
+    else signal('exit')
+    return
+  }
   if(compare)return
   if(e.code==='Home'||e.code==='KeyR'){e.preventDefault();go(0)}
   if(!e.repeat&&/^Digit[1-5]$/.test(e.code))go(+e.code.slice(-1)-1)
@@ -1340,7 +1412,7 @@ function tick(dt){
   if($('zoom').getAttribute('aria-pressed')!==String(magnified)){
     $('zoom').setAttribute('aria-pressed',String(magnified))
     $('zoom').title=magnified?'縮小（Z）':'拡大（Z）'
-    $('zoom').setAttribute('aria-label',magnified?'縮小':'拡大')
+    $('zoom').setAttribute('aria-label',host.en?(magnified?'Zoom out':'Zoom in'):(magnified?'縮小':'拡大'))
   }
   camera.zoom=lens;camera.updateProjectionMatrix()
   // Set the original horizon at y=430 on a 1080px high frame.
@@ -1351,8 +1423,9 @@ function tick(dt){
 let then=0,frames=0,slow=0
 function render(now){
   requestAnimationFrame(render)
-  if(document.hidden)return
-  if(now-then<(coarse?31:15))return
+  if(document.hidden||(!host.tour&&!host.running))return
+  if(now-then<(!host.tour?32:coarse?31:15))return
+  if(!host.tour)preview(Math.min(.1,(now-then)/1000))
   // Re-evaluate frame time over a moving window. Never penalise a background tab.
   if(!compare&&now-then<440){
     if(now-then>48)slow++
@@ -1385,6 +1458,7 @@ tick(0);capture();renderer.render(scene,camera)
 if(renderer.info.programs.some(p=>p.diagnostics?.runnable===false))throw new Error('Shader compilation failed')
 body.classList.add('ready')
 const startPoint=['entry','bench','fire','shelf','water'].indexOf(new URLSearchParams(location.search).get('view'))
-if(startPoint>0)go(startPoint)
+if(embedded)signal('ready')
+else if(startPoint>0){$('note').classList.add('gone');go(startPoint)}
 else note(coarse?'左で移動　·　スワイプで見回す　·　ピンチで拡大':'床をクリックして移動　·　ホイールで拡大　·　H で表示を隠す',4500)
 requestAnimationFrame(render)

@@ -22,7 +22,7 @@ const js=base.slice(0,f)+loader+base.slice(g,a).replace('opacity 600ms var(--eas
 const name='index-'+hash(js).slice(0,10)+'.js'
 const css=read('styles/workshop.css')+'\n',cssname='workshop-'+hash(css).slice(0,10)+'.css'
 const html=read('index.template.html').replace('__HOME_JS__',name).replace('__STUDIO_CSS__',cssname)+'\n'
-for (const [filename,content] of [['assets/'+name,js],['assets/'+cssname,css],['index.html',html]]) {
+for (const [filename,content] of [['assets/'+name,js],['assets/'+cssname,css],['atelier.html',html]]) {
   const where=path.join(site,filename)
   if(process.argv.includes('--check')){
     if (read(where)!==content.trimEnd()) throw Error('Out of date: '+filename)

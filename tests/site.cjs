@@ -4,9 +4,9 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs'), path=require('node:path')
 const root=path.resolve(__dirname,'..')
 const read=name=>fs.readFileSync(path.join(root,name),'utf8').replace(/\r\n/g,'\n')
-const home=read('index.html'), room=read('workshop/index.html'), world=read('workshop/room.js')
+const home=read('atelier.html'), room=read('workshop/index.html'), world=read('workshop/room.js')
 const js=home.match(/src="\/ryo-lab\/(assets\/index-[\w-]+\.js)"/)[1], script=read(js)
-test('Homepage uses the intended local assets and the same workshop revision',()=>{
+test('Atelier uses the intended local assets and the same workshop revision',()=>{
   const files=Array.from(home.matchAll(/(?:src|href)="\/ryo-lab\/(assets\/[^"]+)"/g),m=>m[1])
   assert.ok(files.length>=4)
   for(const f of files)assert.ok(fs.statSync(path.join(root,f)).size>0,f)
@@ -43,4 +43,18 @@ test('Journal, profile and portfolio share exhibition routes',()=>{
     assert.ok(world.includes("id:'"+id+"'"),id)
     assert.ok(script.includes(id),id)
   }
+})
+
+test('The landing page exposes featured work and the profile before WebGL starts',async()=>{
+  const html=read('index.html')
+  for (const link of ['profile/','games/chess-ai/','games/chess-ai/?mode=puzzle','games/neon-typer/','games/haisen-lab.html','#works','#about','atelier.html'])assert.ok(html.includes('href="'+link+'"'),link)
+  const {projects,games}=await import('../hall/works.mjs')
+  const ids=projects.map(x=>x.id)
+  assert.equal(new Set(ids).size,ids.length)
+  for(const item of [...projects,...games]){
+    const route=item.play||item.href
+    if(route)assert.ok(fs.existsSync(path.join(root,route+(route.endsWith('/')?'index.html':''))),route)
+  }
+  assert.ok(games.length>=9)
+  for(const name of ['media/observatory.jpg','media/chess-room.jpg','hall/observatory.mjs','hall/site.mjs','hall/site.css','workshop/three.min.js'])assert.ok(fs.statSync(path.join(root,name)).size>1500,name)
 })

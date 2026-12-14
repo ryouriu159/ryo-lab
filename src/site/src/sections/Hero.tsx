@@ -1,178 +1,170 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLang } from '../content/i18n'
-import { useReducedMotion } from '../hooks/useReducedMotion'
-import type { OrreryApi } from '../three/orrery'
-import '../styles/orbit.css'
+import { useIsMobile, useReducedMotion } from '../hooks/useReducedMotion'
+import Embers2D from '../components/Embers2D'
+import type { ForgeApi } from '../three/forge2'
 
-const base = import.meta.env.BASE_URL + 'orbit/'
+gsap.registerPlugin(ScrollTrigger)
+const F = import.meta.env.BASE_URL + 'forge/'
 
-// Geometric wordmark. Paths keep the same kerning even without a font download.
-function Signature() {
-  const a = 'M0 64 38 0H62L101 64H78L71 52H29L22 64ZM38 37H62L50 16Z'
-  const y = 'M0 0H25L45 24 65 0H90L55 40V64H35V40Z'
-  return <svg viewBox="0 0 709 144" fill="currentColor" fillRule="evenodd" aria-hidden="true">
-    <path d="M0 0H61Q81 0 81 19V26Q81 43 63 44L85 64H58L39 45H19V64H0ZM19 16V30H56Q62 30 62 24V22Q62 16 56 16Z"/>
-    <path transform="translate(80)" d={y}/>
-    <path transform="translate(167)" d="M18 0H65Q83 0 83 18V46Q83 64 65 64H18Q0 64 0 46V18Q0 0 18 0ZM26 16Q20 16 20 23V41Q20 48 26 48H57Q63 48 63 41V23Q63 16 57 16Z"/>
-    <g transform="translate(0 80)">
-      <path d="M0 64V0H22L63 40V0H82V64H60L19 23V64Z"/>
-      <path transform="translate(83)" d={a}/>
-      <path transform="translate(181)" d="M78 21H59Q59 16 53 16H25Q19 16 19 23V42Q19 48 25 48H58V39H37V26H78V48Q78 64 60 64H17Q0 64 0 46V18Q0 0 17 0H60Q78 0 78 17Z"/>
-      <path transform="translate(260)" d={a}/>
-      <path transform="translate(337)" d={y}/>
-      <path transform="translate(405)" d={a}/>
-      <path transform="translate(507)" d="M0 64V0H22L49 32 76 0H98V64H79V25L50 59H47L19 25V64Z"/>
-      <path transform="translate(608)" d={a}/>
-    </g>
-  </svg>
-}
-function Monogram() {
-  return <svg width="60" height="24" viewBox="0 0 60 24" fill="currentColor" aria-hidden="true">
-    <path d="M1 22 5 8h17l1-3H6L7 1h20l2 3-2 8H15l10 10h-7L8 12l-3 10H1Zm23 0 6-21h5l14 14 4-14h5l-6 21h-5L33 8l-4 14z"/>
-  </svg>
-}
-function Arrow({ diag=false }: {diag?:boolean}) {
-  return <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true"><path d={diag?'M4 16 16 4M5 4h11v11':'M10 2v16m-7-7 7 7 7-7'}/></svg>
+const Arrow = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" /></svg>
+)
+const Diag = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3 11L11 3M5 3h6v6" stroke="currentColor" strokeWidth="1.5" /></svg>
+)
+
+function webglOk() {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false }
 }
 
-export default function Hero() {
-  const {lang,setLang}=useLang()
-  const ja=lang==='ja'
-  const reduced=useReducedMotion()
-  const root=useRef<HTMLElement>(null)
-  const host=useRef<HTMLDivElement>(null)
-  const api=useRef<OrreryApi|null>(null)
-  const [front,setFront]=useState(true)
-  const [live,setLive]=useState(false)
-  const [paused,setPaused]=useState(false)
-  const [changed,setChanged]=useState(false)
-  const [optIn,setOptIn]=useState(false)
-  const dataSaver=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
-  const enabled=optIn||(!reduced&&!dataSaver)
-  const [failed,setFailed]=useState(false)
-  const [moving,setMoving]=useState(false)
+export default function Hero({ ready }: { ready: boolean }) {
+  const { t, lang } = useLang()
+  const reduced = useReducedMotion()
+  const mobile = useIsMobile()
+  const root = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const canvasHost = useRef<HTMLDivElement>(null)
+  const text = useRef<HTMLDivElement>(null)
+  const shade = useRef<HTMLDivElement>(null)
+  const api = useRef<ForgeApi | null>(null)
+  const [live, setLive] = useState(false)
+  const saveData = typeof navigator !== 'undefined' && (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+  // PCでは3Dの工房、スマホ・データ節約・動きを減らす設定では静止画
+  const use3D = !reduced && !mobile && !saveData && typeof window !== 'undefined' && webglOk()
 
-  useEffect(()=>{
-    let dead=false
-    const target=host.current
-    if(!target||!enabled||failed)return
-    let started=false
-    const fail=()=>{
-      if(dead)return
-      setLive(false)
-      api.current?.dispose()
-      api.current=null
-      setFailed(true)
-    }
-    async function start(){
-      if(started||dead||!target)return
-      started=true
-      try{
-        const {mountOrrery}=await import('../three/orrery')
-        if(dead)return
-        const instance=await mountOrrery(target,base+'plate.webp',fail)
-        if(dead){instance.dispose();return}
-        api.current=instance
+  // 3Dの工房を読み込む
+  useEffect(() => {
+    if (!use3D || !canvasHost.current) return
+    let dead = false
+    let cleanup = () => {}
+    ;(async () => {
+      try {
+        await document.fonts.load('400 120px "Bebas Neue"')
+        const { mountForge } = await import('../three/forge2')
+        if (dead || !canvasHost.current) return
+        const a = await mountForge(canvasHost.current, { base: F, titleFont: '"Bebas Neue", Impact, sans-serif' })
+        if (dead) { a.dispose(); return }
+        api.current = a; (window as unknown as { __forgeApi?: ForgeApi }).__forgeApi = a
+        // タイトルの「RYO」と「LAB」の間の空白が、手前の柱にちょうど重なるように文字ごとずらす
+        const place = () => {
+          const box = text.current, el = box?.querySelector('h1 .ttl-measure') as HTMLElement | null
+          if (!box || !el) return
+          box.style.marginLeft = '0px'
+          const sp = el.querySelectorAll('.rise-mask')[3] as HTMLElement | undefined
+          if (sp && innerWidth > 900) {
+            const r = sp.getBoundingClientRect(), gap = r.left + r.width / 2
+            const shift = a.pillarX() - gap
+            if (shift > -150 && shift < 260) box.style.marginLeft = shift + 'px'
+          }
+          a.placeTitle(el.getBoundingClientRect())
+        }
+        place(); addEventListener('resize', place); cleanup = () => removeEventListener('resize', place)
         setLive(true)
-      }catch{fail()}
-    }
-    const trigger=new IntersectionObserver(([e])=>{if(e.isIntersecting)void start()},{rootMargin:'120px'})
-    trigger.observe(target)
-    return ()=>{
-      dead=true
-      trigger.disconnect()
-      api.current?.dispose()
-      api.current=null
-      setLive(false)
-    }
-  },[enabled,failed])
+      } catch (e) { console.warn('forge 3D fallback', e) }
+    })()
+    return () => { dead = true; cleanup(); api.current?.dispose(); api.current = null }
+  }, [use3D])
 
-  useEffect(()=>{api.current?.setMotion(!paused)},[live,paused])
-  useEffect(()=>{
-    const el=root.current!
-    let frame=0
-    const measure=()=>{
-      frame=0
-      const h=Math.max(1,el.offsetHeight)
-      const progress=Math.min(1,Math.max(0,-el.getBoundingClientRect().top/h))
-      setFront(progress<.66)
-      const t=paused||reduced?0:progress
-      el.style.setProperty('--dolly',String(t))
-      api.current?.setScroll(t)
+  // 画面外では描画を止める
+  useEffect(() => {
+    if (!live || !root.current) return
+    const io = new IntersectionObserver(([e]) => api.current?.setRunning(e.isIntersecting))
+    io.observe(root.current)
+    return () => io.disconnect()
+  }, [live])
+
+  // 文字の登場
+  useEffect(() => {
+    if (!ready || !text.current) return
+    const letters = text.current.querySelectorAll('.rise-mask > span')
+    const fades = text.current.querySelectorAll('.fade-in')
+    if (reduced) {
+      gsap.set(letters, { y: 0 }); gsap.set(fades, { opacity: 1, y: 0 })
+      api.current?.setTitleIn(1)
+      return
     }
-    const read=()=>{if(!frame)frame=requestAnimationFrame(measure)}
-    measure()
-    window.addEventListener('scroll',read,{passive:true})
-    window.addEventListener('resize',read)
-    return ()=>{
-      cancelAnimationFrame(frame)
-      window.removeEventListener('scroll',read)
-      window.removeEventListener('resize',read)
+    const tl = gsap.timeline({ delay: 0.15 })
+    const o = { v: 0 }
+    tl.to(letters, { y: 0, duration: 1.2, ease: 'expo.out', stagger: 0.06 })
+      .to(o, { v: 1, duration: 1.6, ease: 'expo.out', onUpdate: () => api.current?.setTitleIn(o.v) }, 0)
+      .to(fades, { opacity: 1, y: 0, duration: 1, ease: 'expo.out', stagger: 0.08 }, '-=0.8')
+    return () => { tl.kill() }
+  }, [ready, reduced, live])
+
+  // スクロール：画面を固定したまま、カメラが炉へ近づき、文字が消える
+  useEffect(() => {
+    if (reduced || !root.current) return
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: root.current, start: 'top top', end: '+=100%', scrub: true, pin: true, pinSpacing: true,
+          onUpdate: (s) => api.current?.setScroll(s.progress),
+        },
+      })
+      tl.to(text.current, { opacity: 0, y: -40, ease: 'none', duration: 0.5 }, 0)
+        .to(shade.current, { opacity: 0.9, ease: 'power1.in', duration: 0.35 }, 0.65)
+        .to(stage.current, { scale: 1.04, ease: 'none', duration: 1 }, 0)
+      ScrollTrigger.sort(); ScrollTrigger.refresh()
+    }, root)
+    return () => ctx.revert()
+  }, [reduced])
+
+  // 静止画のときだけ、マウスで背景を少し動かす（3Dのときは3D側が動く）
+  useEffect(() => {
+    if (reduced || mobile || live) return
+    const on = (e: PointerEvent) => {
+      const x = (e.clientX / innerWidth - 0.5) * -0.5
+      const y = (e.clientY / innerHeight - 0.5) * -0.5
+      if (stage.current) stage.current.style.translate = `${-x * 3}vw ${-y * 3}vh`
     }
-  },[paused,reduced,live])
-  function down(e:PointerEvent<HTMLDivElement>){
-    if(!api.current||!e.isPrimary||e.button!==0)return
-    e.currentTarget.setPointerCapture(e.pointerId)
-    api.current.begin(e.clientX,e.clientY)
-    setMoving(true)
-  }
-  function move(e:PointerEvent<HTMLDivElement>){
-    if(!api.current||!e.isPrimary)return
-    if(e.currentTarget.hasPointerCapture(e.pointerId)){
-      api.current.move(e.clientX,e.clientY)
-      setChanged(true)
-    }else{
-      const r=e.currentTarget.getBoundingClientRect()
-      api.current.look(2*(e.clientX-r.left)/r.width-1,2*(e.clientY-r.top)/r.height-1)
-    }
-  }
-  function stop(){
-    api.current?.end()
-    setMoving(false)
-  }
-  const dragLabel=ja?'天球儀をドラッグで回転。左右の矢印キーでも操作できます':'Drag to rotate the armillary or use the left and right arrow keys'
-  return <section id="top" className={'oh'+(live?' live':'')+(paused?' paused':'')} ref={root}
-    aria-label="Ryo Nagayama" data-front={front}>
-    <div className="oh-image">
-      <img className="oh-poster" src={base+'poster.webp'} width="1672" height="941" alt="" fetchPriority="high" />
-      <div className="oh-live" aria-hidden="true" style={{backgroundImage:live?'url("'+base+'plate.webp")':undefined}}>
-        <div className="oh-gl" ref={host}/>
+    addEventListener('pointermove', on)
+    return () => removeEventListener('pointermove', on)
+  }, [reduced, mobile, live])
+
+  const title = 'RYO LAB'
+  return (
+    <section id="top" ref={root} className="relative h-[100svh] w-full overflow-hidden bg-[#070505]" aria-label="RYO LAB">
+      <div ref={stage} className="absolute inset-0" style={{ transition: 'translate 1200ms var(--ease)' }}>
+        {/* AIで描いた刀鍛冶の工房（3Dが動くまでの下地・スマホでの背景） */}
+        <img src={F + (mobile ? 'poster_sm.jpg' : 'poster.jpg')} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ opacity: live ? 0 : 1, transition: 'opacity 1200ms var(--ease)', objectPosition: '35% 50%' }} />
+        <div ref={canvasHost} className="absolute inset-0" style={{ opacity: live ? 1 : 0, transition: 'opacity 1200ms var(--ease)' }} aria-hidden="true" />
+        {!live && <Embers2D count={mobile ? 50 : 110} reduced={reduced} />}
       </div>
-      <div className="oh-sun" aria-hidden="true" />
-    </div>
-    <div className="oh-shade" aria-hidden="true"/>
-    <nav className="oh-nav" aria-label={ja?'トップナビゲーション':'Portfolio'}>
-      <a href="#top" className="oh-logo"><Monogram/><b>RYO LAB</b></a>
-      <span/>
-      <a href="#works">Works</a>
-      <a href="#about">About</a>
-      <a href="https://github.com/ryouriu159" rel="noopener" target="_blank">GitHub <Arrow diag/></a>
-    </nav>
-    <div className="oh-intro">
-      <h1 aria-label="Ryo Nagayama"><Signature/></h1>
-      <p lang="ja" className="oh-name">永山 諒</p>
-      <p className="oh-role">GAME &amp; WEB DEVELOPER <span>/</span> 2028 GRADUATE</p>
-      <a href="#works" className="oh-link">{ja?'作品を見る':'View works'}<Arrow/></a>
-    </div>
-    {live&&<div className={'oh-drag'+(moving?' active':'')} role="group" tabIndex={0}
-      aria-label={dragLabel}
-      onKeyDown={e=>{
-        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-          e.preventDefault()
-          api.current?.step(e.key==='ArrowLeft'?-1:1)
-          setChanged(true)
-        }else if(e.key==='Home'){e.preventDefault();api.current?.reset();setChanged(false)}
-      }}
-      onPointerDown={down} onPointerMove={move} onPointerUp={stop} onLostPointerCapture={stop} onPointerCancel={stop} />}
-    <div className="oh-controls">
-      {live&&<span className="oh-drag-hint" aria-hidden="true">{ja?'ドラッグで回転':'Drag to rotate'}</span>}
-      {live&&changed&&<button aria-label={ja?'初期位置に戻す':'Reset view'} onClick={()=>{api.current?.reset();setChanged(false)}}>↺</button>}
-      {live&&<button aria-label={paused?(ja?'再生':'Play'):(ja?'一時停止':'Pause')} onClick={()=>setPaused(!paused)}>
-        <svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d={paused?'M3 2l11 6-11 6z':'M3 2h3v12H3zm7 0h3v12h-3z'}/></svg>
-      </button>}
-      {!enabled&&!failed&&<button onClick={()=>setOptIn(true)}>{ja?'3Dを表示':'Enable 3D'}</button>}
-      <button lang={ja?'en':'ja'} aria-label={ja?'Switch to English':'日本語に切り替え'} onClick={()=>setLang(ja?'en':'ja')}>{ja?'EN':'JP'}</button>
-    </div>
-    <a className="oh-scroll" href="#works" aria-label={ja?'作品へスクロール':'Scroll to works'}/>
-  </section>
+      {/* 暗幕：左と下を濃く（文字を読みやすく） */}
+      <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(7,5,5,.32), rgba(7,5,5,.06) 45%, transparent 70%), linear-gradient(to bottom, rgba(7,5,5,.25), transparent 30%, transparent 62%, rgba(7,5,5,.92))' }} />
+      <div ref={shade} className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
+
+      <div ref={text} className="relative z-10 flex h-full flex-col justify-start px-6 pt-[20vh] md:px-[8vw] md:pt-[17vh]">
+        {/* 3Dのときは、タイトルは3D空間の中（吊るした縄の後ろ）に描くので、ここは読み上げ用に残すだけ */}
+        <h1
+          className={`display text-bone ${live ? 'opacity-0' : ''}`}
+          style={{ fontSize: 'clamp(4.2rem, 11vw, 10rem)', lineHeight: 0.9, filter: 'drop-shadow(0 8px 40px rgba(0,0,0,.6))' }}
+          aria-label={title}
+        >
+          <span className="ttl-measure inline-block">
+            {title.split('').map((c, i) => (
+              <span key={i} className="rise-mask" aria-hidden="true"><span>{c === ' ' ? '\u00a0' : c}</span></span>
+            ))}
+          </span>
+        </h1>
+        <p className="fade-in mono mt-6 text-[12px] text-bone md:text-[13px]" style={{ opacity: 0, transform: 'translateY(16px)', letterSpacing: '0.22em' }}>
+          {t.hero.role}
+        </p>
+        <p className={`fade-in mt-3 text-bone/80 ${lang === 'ja' ? 'text-[17px] md:text-[20px]' : 'text-[18px] md:text-[22px]'}`} style={{ opacity: 0, transform: 'translateY(16px)' }}>
+          {t.hero.tagline}
+        </p>
+        <div className="fade-in mt-10 flex flex-wrap items-center gap-4" style={{ opacity: 0, transform: 'translateY(16px)' }}>
+          <a href="#works" className="glass refract pill btn-glass" onClick={(e) => { e.preventDefault(); document.getElementById('works')?.scrollIntoView({ behavior: 'smooth' }) }}>
+            {t.hero.works} <Arrow />
+          </a>
+          <a href="#arcade" className="glass refract pill btn-glass diag" onClick={(e) => { e.preventDefault(); document.getElementById('arcade')?.scrollIntoView({ behavior: 'smooth' }) }}>
+            {t.hero.play} <Diag />
+          </a>
+        </div>
+      </div>
+    </section>
+  )
 }

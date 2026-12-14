@@ -20,6 +20,10 @@
 | [3D Chess](https://ryouriu159.github.io/ryo-lab/games/chess3d.html) | 3Dチェス | Three.js |
 | [配線ラボ](https://ryouriu159.github.io/ryo-lab/games/haisen-lab.html) | ブレッドボード＋回路図のシミュレータ（授業の実習で使用） | JavaScript / Canvas |
 
+## スマホで遊ぶ
+
+[NEON//TYPER Pocket](https://ryouriu159.github.io/ryo-lab/games/neon-typer/pocket/) で「端末・かな」を選び、日本語キーボードで入力してください。端末のローマ字入力とゲーム内キーにも対応しています。
+
 ## リポジトリの中身
 
 ```

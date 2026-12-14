@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preload" href="./surfaces.jpg" as="image">
 <link rel="preload" href="../forge/back.webp" as="image">
 <meta name="theme-color" content="#090907">
 <title>工房を歩く — RYO LAB</title>
@@ -43,7 +44,8 @@ svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.55;stroke-linecap:
 #show{position:fixed;z-index:4;top:24px;right:var(--edge);background:#0004;opacity:0;pointer-events:none}
 .quiet #show{opacity:.44;pointer-events:auto}.quiet #show:hover{opacity:1}
 .quiet #ui,.quiet .shade{opacity:0;visibility:hidden}
-.ref #cover{object-fit:contain;object-position:50% 50%;background:#090807}.ref footer,.ref #stick{visibility:hidden}.ref .shade{background:none}
+.ref #cover{object-fit:contain;object-position:50% 50%;background:#090807}#zoom[aria-pressed=true] #plus,.ref #zoom{display:none}
+.ref footer,.ref #stick{visibility:hidden}.ref .shade{background:none}
 #loading{position:fixed;right:var(--edge);bottom:30px;z-index:5;color:#ffecda;padding:12px 17px;background:#0c0a09c9;border-radius:6px;font-size:13px}
 .ready #loading,body:not(.ready) footer,body:not(.ready) #note,body:not(.ready) #actions,body:not(.ready) #stick{display:none}
 @media(max-width:1030px){#keys{display:none}#places{position:static;transform:none}}
@@ -51,6 +53,7 @@ svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.55;stroke-linecap:
 @media(max-width:660px){.panel button{padding:0 11px;font-size:12px}#actions button{padding:0 8px}header a small{display:none}header a{font-size:21px}header{gap:6px}#cover{object-position:69% 50%}.ref #note{bottom:17vh}#fan{padding:0 13px}#note{bottom:225px;font-size:11px}#stick{bottom:100px}#actions svg{width:16px;height:16px}#actions{gap:0}}
 @media(max-width:370px){body{--edge:12px}#actions .icon{min-width:32px;padding:0 6px}#stick{left:16px}}
 @media(max-height:510px){header{top:max(8px,env(safe-area-inset-top))}footer{bottom:max(9px,env(safe-area-inset-bottom))}#note{display:none}#stick{bottom:75px;width:75px;height:75px}#fan{bottom:69px}}
+@media(max-width:340px){#places button{padding:0 9px}#actions .icon{min-width:30px;padding:0 5px}header a{font-size:18px}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:0s!important}}
 </style>
 </head>
@@ -63,6 +66,7 @@ svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.55;stroke-linecap:
 <a href="../index.html">RYO LAB <small>工房</small></a>
 <div id="actions" class="panel">
 <button id="compare" aria-pressed="false" title="元画像を表示">見本</button>
+<button id="zoom" class="icon" aria-label="拡大" title="拡大（Z）" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6M7 10h6"/><path id="plus" d="M10 7v6"/></svg></button>
 <button id="sound" aria-label="環境音" aria-pressed="false" title="環境音のオン・オフ" class="icon"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="wave" d="m17 10 5 5m-5 0 5-5"/></svg></button>
 <button id="hide" title="表示を隠す（H）" aria-label="操作パネルを隠す" class="icon"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12 12 26 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></svg></button>
 <button id="full" aria-label="全画面表示" title="全画面表示" class="icon"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
@@ -72,7 +76,7 @@ svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.55;stroke-linecap:
 <footer>
 <div id="keys"><kbd>W A S D</kbd> 移動 <span>·</span> ドラッグで見回す</div>
 <div class="panel" id="places" role="group" aria-label="視点を移動">
-<button data-view="0" aria-pressed="true">入口</button><button data-view="1" aria-pressed="false">作業台</button><button data-view="2" aria-pressed="false">炉</button><button data-view="3" aria-pressed="false">奥の棚</button>
+<button data-view="0" aria-pressed="true">入口</button><button data-view="1" aria-pressed="false">作業台</button><button data-view="2" aria-pressed="false">炉</button><button data-view="3" aria-pressed="false">奥の棚</button><button data-view="4" aria-pressed="false">水槽</button>
 </div>
 <button id="fan"><svg viewBox="0 0 24 24"><path d="M2 9h10a3 3 0 1 0-3-3M4 13h15a2.5 2.5 0 1 0-2.5-2.5M2 17h10a2.5 2.5 0 1 1-2.5 2.5"/></svg>炉に風を送る</button>
 </footer>
@@ -81,6 +85,6 @@ svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.55;stroke-linecap:
 <button class="icon" id="show" aria-label="操作パネルを表示" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12 12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
 <div id="loading" role="status">工房を読み込み中…</div>
 <script src="three.min.js"></script>
-<script type="module">import('./room.js').catch(e=>{console.warn(e);document.getElementById('loading').textContent='3Dを読み込めません。WebGL対応ブラウザで再読み込みしてください。'})</script>
+<script type="module">import('./room.js?v=grain1').catch(e=>{console.warn(e);document.getElementById('loading').textContent='3Dを読み込めません。WebGL対応ブラウザで再読み込みしてください。'})</script>
 </body>
 </html>

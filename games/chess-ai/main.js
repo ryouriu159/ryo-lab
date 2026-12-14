@@ -2135,6 +2135,7 @@ class ChessEngine {
         this.board = this._createInitialBoard();
         this.currentPlayer = 'w';
         this.moveHistory = [];
+        this.reviewFEN = null;
         this.capturedPieces = { w: [], b: [] };
         
         // Castling rights
@@ -5298,12 +5299,36 @@ class GameManager {
         document.getElementById('replay-end')?.addEventListener('click', () => this.replayGoToEnd());
         document.getElementById('replay-exit')?.addEventListener('click', () => this.exitReplayMode());
         
+        // An isolated analysis board keeps a running game and its WebGL meshes intact.
+        let openingStudy = false;
+        const study = async position => {
+            if (openingStudy || document.getElementById('chess-study')) return;
+            openingStudy = true;
+            try {
+                const { openStudy } = await import('./study.js?v=1');
+                openStudy(this, position);
+            } catch (error) {
+                console.warn('Review unavailable', error);
+                this.showToast(this.lang.getLanguage() === 'ja' ? '棋譜を読み込めませんでした。' : 'Unable to open the scoresheet.');
+            } finally {
+                openingStudy = false;
+            }
+        };
+        document.querySelectorAll('[data-open-study]').forEach(button => {
+            button.addEventListener('click', () => study());
+        });
+
         // Click on move list to enter replay mode
         document.getElementById('move-list')?.addEventListener('click', (e) => {
             if (e.target.classList.contains('move-item')) {
                 const moveIndex = parseInt(e.target.dataset.moveIndex);
                 if (!isNaN(moveIndex)) {
-                    this.enterReplayMode(moveIndex);
+                    const engine = this.chessEngine;
+                    if (engine.isCheckmate || engine.isStalemate || engine.isDraw) {
+                        this.enterReplayMode(moveIndex);
+                    } else {
+                        study(moveIndex + 1);
+                    }
                 }
             }
         });
@@ -5314,8 +5339,7 @@ class GameManager {
             this.newGame();
         });
         document.getElementById('game-end-review')?.addEventListener('click', () => {
-            this.hideGameEndModal();
-            this.enterReplayMode(0);
+            study();
         });
         
         // Keyboard shortcuts
@@ -7169,6 +7193,9 @@ class GameManager {
             this.chessEngine.castlingRights = state.castlingRights;
             this.chessEngine.enPassantTarget = state.enPassantTarget;
             this.chessEngine.halfMoveClock = state.halfMoveClock;
+            this.chessEngine.fullMoveNumber = state.fullMoveNumber;
+            this.chessEngine.reviewFEN = fen.trim();
+            this.chessEngine.kingPositions = {};
             this.chessEngine.moveHistory = [];
             
             // Find kings
@@ -7361,9 +7388,10 @@ class GameManager {
             [{ type: 'r', color: 'b' }, { type: 'n', color: 'b' }, { type: 'b', color: 'b' }, { type: 'q', color: 'b' }, { type: 'k', color: 'b' }, { type: 'b', color: 'b' }, { type: 'n', color: 'b' }, { type: 'r', color: 'b' }]
         ];
         
-        this.replayBoardStates = [this.deepCopyBoard(initialBoard)];
+        const root = this.chessEngine.reviewFEN ? this.pgnManager.parseFEN(this.chessEngine.reviewFEN).board : initialBoard;
+        this.replayBoardStates = [this.deepCopyBoard(root)];
         
-        let currentBoard = this.deepCopyBoard(initialBoard);
+        let currentBoard = this.deepCopyBoard(root);
         
         for (const move of this.replayMoveHistory) {
             // Apply move to board
@@ -7386,8 +7414,8 @@ class GameManager {
         const newBoard = this.deepCopyBoard(board);
         
         // Move piece
-        newBoard[move.to.row][move.to.col] = move.promoted 
-            ? { type: move.promoted, color: move.piece.color }
+        newBoard[move.to.row][move.to.col] = move.promotedTo
+            ? { type: move.promotedTo, color: move.piece.color }
             : { ...move.piece };
         newBoard[move.from.row][move.from.col] = null;
         

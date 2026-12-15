@@ -211,7 +211,7 @@ function demo(e){
  if(!PyEngine.isRunning()&&DOC.parts.some(p=>p.type==='rpi')){
   if(pythonState==='failed'){python();toast('Pythonを再読み込みします');return}
   if(pythonState!=='ready'){toast('Pythonを準備中です。しばらくお待ちください');return}
-  if(!DOC.code.trim()){play();return}
+  if(!DOC.code?.trim()){play();return}
   runCode()
  }
  onPress(!UI.pressed[DOC.parts.find(p=>p.type==='tact')?.id])
@@ -277,7 +277,9 @@ function tick(){
   const el=id(name);if(el.getAttribute('aria-pressed')!==String(!!on))el.setAttribute('aria-pressed',!!on)
  }
  const quick=id('labQuick')
- const enableQuick=!!button&&!UI.guide&&!UI.sig&&!tap&&UI.view!=='3d'&&!document.querySelector('#hlLesson:not([hidden]),#labScope:not([hidden]),#warnings .warn,#envwin:not([hidden])')
+ const scopeOpen=!!id('labScope')&&!id('labScope').hidden
+ const enableQuick=!!button&&!UI.guide&&!UI.sig&&!tap&&(mobile()||(!scopeOpen&&UI.view!=='3d'))&&!document.querySelector('#hlLesson:not([hidden]),#warnings .warn,#envwin:not([hidden])')
+ quick.classList.toggle('monitorSwitch',scopeOpen)
  quick.hidden=!enableQuick
  if(enableQuick){
   if(!id('quickBtn')){
@@ -318,7 +320,7 @@ function scope(){
  closeSheets();clearWire(true)
  if(id('labScope')&&!id('labScope').hidden){LabScope.close();return}
  if(id('hlLesson')&&!id('hlLesson').hidden){toast('実習を終了してから波形を表示してください');return}
- LabScope.open()
+ LabScope.open();tick()
 }
 function lessons(){closeSheets();LabScope.close();clearWire(true);LabLessons.open()}
 function rename(){

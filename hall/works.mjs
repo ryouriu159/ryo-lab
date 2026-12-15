@@ -190,7 +190,7 @@ export const projects = [
     "cat": "web",
     "media": "haisen",
     "play": "games/haisen-lab.html",
-    "src": "https://github.com/ryouriu159/ryo-lab/blob/main/games/haisen-lab.html",
+    "src": "https://github.com/ryouriu159/ryo-lab/tree/main/games/haisen",
     "stack": [
       "JavaScript",
       "SVG",
@@ -198,8 +198,8 @@ export const projects = [
       "Skulpt"
     ],
     "one": {
-      "ja": "画面で回路を組み、PythonからLEDを動かせる実習用のWebアプリ。",
-      "en": "A virtual breadboard where you can wire a circuit and run Python."
+      "ja": "PythonでLEDを制御し、入力と出力の波形を比較できます。配線を学ぶ5つの実習つき。",
+      "en": "Control an LED with Python, compare two signals and try five guided exercises."
     },
     "about": {
       "ja": "授業の実習で使った、配線とプログラムを一緒に確認できるアプリです。サンプルの「例題4 スイッチとLED」を開くと、画面のスイッチとLEDを結ぶ回路を見ながらPythonを試せます。",
@@ -245,10 +245,14 @@ export const projects = [
     },
     "points": {
       "ja": [
+        "<b>信号を2点で比べる。</b>スイッチの入力とLEDへの出力を同じ時間軸で描き、波形のデータをCSVに保存できます。",
+        "<b>配線をたどる。</b>診断結果から該当する部品に移動できます。実体図、回路図、3D表示は同じ回路データを使います。",
         "<b>端子をグループにまとめる。</b>Union-Findを使い、複数の線や穴を経由した接続もまとめて判定します。",
         "<b>入出力を追えるようにする。</b>GPIOモニターには、プログラムが使うピンの番号と入出力の状態が並びます。"
       ],
       "en": [
+        "<b>Comparing signals.</b> Switch input and LED output share a time axis. The recorded data can be exported to CSV.",
+        "<b>Tracing a connection.</b> Jump to a component from diagnostics. The breadboard, schematic and 3D views share one circuit model.",
         "<b>Grouping pins.</b> Union-Find resolves connections through several wires and connected holes.",
         "<b>Inspecting signals.</b> The GPIO monitor shows the pin numbers and input or output state used by the program."
       ]

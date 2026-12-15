@@ -21,9 +21,9 @@ async function main(){
   p.on('requestfailed',r=>console.log('ERROR request',r.url().slice(0,130),r.failure().errorText))
   p.setDefaultTimeout(11000)
   async function shot(n,quality=70){
-   if(process.env.PREVIEW!=='yes'||['desk','live','lesson','scope'].includes(n))return
-   const s=(await p.screenshot({type:'jpeg',quality,timeout:20000})).toString('base64')
-   for(let i=0;i<s.length;i+=4000)console.log('SHOT_'+n+' '+s.slice(i,i+4000)+' END')
+   if(!process.env.PREVIEW_DIR)return
+   fs.mkdirSync(process.env.PREVIEW_DIR,{recursive:true})
+   await p.screenshot({path:path.join(process.env.PREVIEW_DIR,n+'.jpg'),type:'jpeg',quality,timeout:20000})
   }
   try{
    await p.goto(url+params,{waitUntil:'domcontentloaded',timeout:30000})
@@ -68,7 +68,7 @@ async function main(){
    await p.locator('[data-view=bb]').first().click()
    await p.locator('#themeLab').click()
    await p.locator('#tabPy').click()
-   await shot('coder')
+   await p.waitForTimeout(510);await shot('coder')
  })
  await check('phone',390,844,async(p,shot)=>{
    await p.locator('#pocketMeter b').waitFor()
@@ -144,7 +144,7 @@ async function main(){
     await p.setViewportSize({width,height:810})
     const bounds=await p.evaluate(()=>Array.from(document.querySelectorAll('.top .mast,.top .strip')).map(n=>[n.clientWidth,n.scrollWidth]))
     if(bounds.some(([w,s])=>s>w+2))overflow.push([width,bounds])
-    if(width===320||width===861)await shot('screen'+width)
+    if(width===320||width===861){await p.waitForTimeout(350);await shot('screen'+width)}
    }
    console.log('APP toolbar overflow',JSON.stringify(overflow))
    assert.deepEqual(overflow,[])
@@ -158,6 +158,12 @@ async function main(){
    await p.locator('#hlLesson [data-hl=exit]').tap()
    await p.locator('#scopeBtn').tap()
    await p.locator('#labScope').waitFor()
+   await p.locator('#mainRun:not(:disabled)').waitFor()
+   await p.locator('#quickBtn').tap()
+   await p.waitForFunction(()=>SIM.I[DOC.parts.find(q=>q.type==='led').id+'|D']>.0003)
+   await p.waitForTimeout(380)
+   await p.locator('#quickBtn').tap()
+   await p.waitForFunction(()=>SIM.I[DOC.parts.find(q=>q.type==='led').id+'|D']<.00001)
    await shot('miniScope')
  },'?lesson=1')
  }finally{await b.close()}

@@ -286,3 +286,13 @@ button,a{-webkit-tap-highlight-color:transparent}
 }
 @media(max-width:360px){.strip #undoBtn{display:none}}
 @media(min-width:861px){#labCanvasTop{display:none}}
+
+@media(max-width:860px) and (min-height:571px){
+ .stage #labQuick.monitorSwitch{top:12px;bottom:auto}
+ .stage:has(#v3d:not([hidden])) #labQuick.monitorSwitch{top:64px}
+ .stage:has(#cv[data-view=sch]) #labQuick.monitorSwitch{top:66px}
+ .stage:has(#labScope:not([hidden])) .zoom{bottom:auto;top:90px}
+}
+@media(min-width:861px) and (max-width:940px){
+ body:not(.focusLab) .zoom{bottom:86px}
+}

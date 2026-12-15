@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | [Chess AI の1手詰](https://ryouriu159.github.io/ryo-lab/games/chess-ai/?mode=puzzle&problem=back-rank) | 3Dと2Dを切り替えても盤面は同じです。対局ではAIが考えている間も盤を回せます。 | [ルールと探索の分離](games/chess-ai/) · [テスト](tests/chess-core.cjs) |
 | [NEON//TYPER](https://ryouriu159.github.io/ryo-lab/games/neon-typer/) | PCでは Enter で30秒の練習へ。「し」は shi と si の両方を受け付けます。[スマホ版](https://ryouriu159.github.io/ryo-lab/games/neon-typer/pocket/)では端末の日本語キーボードも使えます。 | [JavaFX版からの移植](games/neon-typer/) · [入力テスト](tests/typing.cjs) |
-| [配線ラボ](https://ryouriu159.github.io/ryo-lab/games/haisen-lab.html) | 端子の接続を Union-Find で判定します。「スイッチとLED」の例題で Python の出力と LED の状態を比べられます。 | [JavaScript・SVG・Python](games/haisen-lab.html) |
+| [配線ラボ](https://ryouriu159.github.io/ryo-lab/games/haisen-lab.html) | [LED実習](https://ryouriu159.github.io/ryo-lab/games/haisen-lab.html?lesson=1) で回路を操作。Python と GPIO の信号を2チャンネルの波形で比較できます。 | [回路計算と3D表示](games/haisen/) · [テスト](tests/haisen.cjs) |
 
 ## 3Dの展示空間
 

@@ -33,6 +33,7 @@
       const button=event.target.closest('[data-hl]');
       if(button) {
         menu.close();
+        if(button.dataset.hl==='pi'){PiAtlas.open();return;}
         if(button.dataset.hl!=='cancel')start(Number(button.dataset.hl));
       }else if(event.target===menu){
         const b=menu.getBoundingClientRect();
@@ -74,6 +75,7 @@
       '<div class="hlCover"><div><h2 id="hlTitle">電子回路実習</h2><p>回路を読み、予想を立て、実験で確かめる。</p></div>'+LabCourse.figure(0)+'</div>'+
       '<div class="hlRuleTitle"><b>目次</b><span>'+done.size+' / '+lessons.length+' 章　実験完了</span></div>'+
       lessons.map((l,k)=>btn(k,'<span class="hlNo">'+num(k)+'</span><b>'+l.title+'</b><small>'+l.note+'</small><em>'+(done.has(l.key)?'完了':l.time)+'</em>','hlOpt')).join('')+
+      '<button class="hlPi" data-hl="pi"><b>基板図鑑</b>　Raspberry Pi 4 の部品と端子を調べる　→</button>'+
       '<p class="hlInstructions">どの章からでも始められます。実習中は別の回路を使い、「終了」で元の作業に戻れます。記録はこのブラウザに残ります。授業時間は目安です。</p>'
     if(!menu.open)menu.showModal();
     menu.scrollTop=0;

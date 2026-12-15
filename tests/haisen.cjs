@@ -14,9 +14,16 @@ const source = inline.find(js => js.includes('function buildNetlist(')) || read(
 
 // Each test gets a fresh closure. Only browser side effects are stubbed, leaving
 // graph construction, circuit solving, hardware I/O and history in production code.
-const create = compileFunction(source + `
+const create = compileFunction(source + "\n" + read("haisen/course.js") + `
 render = refreshInspector = scheduleSave = updateToolbar = toast = consoleLine = function(){}
 return {
+  course:window.LabCourse,
+  experiment(i){
+    DOC=window.LabCourse.make(i)
+    changed()
+    if(DOC.autoRoute) routeRats()
+    simulate(.001)
+  },
   SAMPLES, TYPES, UI, SIM, HW, ENV, hwIface, netOf, netVolt, partWorldPins,
   snapshot, begin, commit, undo, redo, changed, simulate, guideSteps, rotateSel,
   routeRats, ratsnest, adcRead, i2cDevices, i2cRead, i2cWrite, lcdState,
@@ -329,4 +336,51 @@ test('Haisen · rotating an assembled board keeps its components and wire bends 
     for(let i=0;i<3;i++)a.rotateSel()
     assert.equal(a.snapshot(),before)
   }
+})
+
+test('Workbook · all seven chapters have complete diagrams, exercises and answer keys', () => {
+ const {course}=lab()
+ assert.equal(course.chapters.length,7)
+ for(const [i,c] of course.chapters.entries()){
+   assert.ok(course.figure(i).includes(c.figure))
+   assert.equal(c.steps.length,3)
+   for(const section of [c.predict,c.check])assert.ok(section[1][section[2]]&&section[3])
+   assert.equal(new Set(c.rows).size,c.rows.length)
+ }
+})
+test('Workbook · a missing jumper is not the same as an open switch',()=>{
+ for(let omit=0;omit<3;omit++){
+   const a=lab('led')
+   const intact=()=>a.course.hasLEDPath(...['battery','resistor','led','tact'].map(k=>a.part(k)))
+   assert.ok(intact())
+   a.doc.wires.splice(omit,1);a.changed();a.simulate(.001)
+   assert.ok(!intact())
+ }
+})
+test('Workbook · ADC conversion requires the power, ground and all four SPI jumpers',()=>{
+ const a=lab('ex5')
+ const valid=()=>a.course.adcWired(a.part('mcp3208'),a.part('rpi'),a.part('pot'))
+ assert.ok(valid())
+ for(const tag of ['w7','w10','w11','w12','w13','w14']){
+   a.start('ex5')
+   const index=a.doc.wires.findIndex(w=>w.id===tag)
+   assert.ok(index>=0)
+   a.doc.wires.splice(index,1);a.changed();a.simulate(.001)
+   assert.equal(valid(),false,tag)
+ }
+})
+test('Workbook · series drops and parallel currents agree with the actual power source',()=>{
+ for(const i of [5,6]){
+   const a=lab()
+   a.experiment(i)
+   const r=a.doc.parts.filter(p=>p.type==='resistor')[1]
+   for(const k of [1,2,3]){
+     r.props.r=k*1000;a.changed();a.simulate(.001)
+     const x=a.course.readPair(i)
+     assert.ok(x)
+     if(i===5){near(x.v1+x.v2,3,.003);near(x.v2/x.v1,k,.001);near(x.a,x.b,.00001)}
+     else{near(x.sum,x.a+x.b,.0001);near(x.a/x.b,k,.001);near(x.v1,x.v2,.0001)}
+     near(x.sum,i===5?3/(1+k):3+3/k,.005)
+   }
+ }
 })

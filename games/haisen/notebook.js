@@ -59,7 +59,7 @@ function quiz(i,key){
 function content(){
  const i=idx,c=chapters[i],d=data(i)
  if(page===0)return '<h2>'+c.title+'</h2><p class="eduLead">'+c.intro+'</p>'+drawing(i)+'<p>'+c.theory+'</p><div class="eduEq">'+c.equation+'</div><p>'+c.example+'</p>'+
- '<button class="eduProceed" data-page="1">予想と実験手順へ →</button>'
+ '<button class="eduProceed" data-page="1">予想と実験手順へ →</button>'+(idx===3?'<button data-book="pi" class="eduProceed">SPI 端子を基板で見る</button>':'')
  if(page===1)return '<h2>'+c.title+'</h2>'+quiz(i,'predict')+'<h3>実験手順</h3>'+steps(i)+'<p class="eduNote">画面の回路を操作すると、測定結果を自動で記録します。</p>'+
  '<button class="eduProceed" data-book="try">'+(screen.matches?'実験画面に戻る':'操作する場所を表示')+'</button>'
  return '<h2>'+c.title+'</h2><h3>測定記録</h3>'+table(i,false,true)+
@@ -141,6 +141,7 @@ function setup(){
    node.querySelector('[data-answer="'+b.dataset.answer+'"]').focus({preventScroll:true});return
   }
   switch(b.dataset.book){
+   case 'pi':PiAtlas.open(19);break
    case 'close':hide();break
    case 'index':if(screen.matches)hide();LabLessons.open();break
    case 'try':if(screen.matches)hide();LabLessons.locate();break
@@ -153,6 +154,7 @@ function setup(){
  screen.addEventListener('change',()=>{if(idx>=0){opened=!screen.matches;render();layout()}})
 }
 function start(i){
+ id('eduPrint')?.remove()
  setup();idx=i;page=0;observation='';opened=!screen.matches;lastButton=null
  render();layout()
 }

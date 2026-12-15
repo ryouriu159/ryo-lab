@@ -425,7 +425,7 @@ function adcWired(chip,pi,pot){
  return !mcpSpiCheck(chip,pi,0).length&&same(chip,'14',chip,'9')&&same(chip,'1',pot,'2')&&
    [1,9,14,15,16].every(n=>Number.isFinite(v(n)))&&v(16)-v(9)>=2.7&&Math.abs(v(15)-v(14)-3.3)<.06&&
    same(chip,'14',pi,'6')&&same(chip,'16',pi,'1')&&same(chip,'15',pi,'1')&&
-   ((same(pot,'1',pi,'1')&&same(pot,'3',pi,'6'))||(same(pot,'3',pi,'1')&&same(pot,'1',pi,'6')))
+   same(pot,'1',pi,'1')&&same(pot,'3',pi,'6')
 }
 function readPair(i){
  const [r,t]=DOC.parts.filter(p=>p.type==='resistor'),bt=DOC.parts.find(p=>p.type==='battery')

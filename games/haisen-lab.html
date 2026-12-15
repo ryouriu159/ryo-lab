@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="haisen/base.css?v=classroom-1">
 <link rel="stylesheet" href="haisen/workbench.css?v=classroom-1">
 <link rel="stylesheet" href="haisen/classroom.css?v=classroom-1">
+<link rel="stylesheet" href="haisen/atlas.css?v=classroom-1">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('haisen-lab:theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
 </head>
 <body>
@@ -24,6 +25,7 @@
     </button>
     <div class="docTitle"><button id="renameLab" title="回路名を変更"></button><span id="savedLab"></span></div>
     <div class="actionsLab">
+     <button class="ib txt" id="piBtn" aria-label="基板図鑑を開く" title="Raspberry Pi 4 の部品とピン配置"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span class="lbl">基板図鑑</span></button>
      <button class="ib accentBtn" id="lessonBtn" aria-label="実習書を開く" title="電子回路実習の目次"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span class="lbl">実習書</span></button>
            <button class="ib txt" id="sampleBtn" title="サンプル回路"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h9l3 3v11H4z"/><path d="M7 9h6M7 12h6M7 15h3"/></svg><span class="lbl">サンプル</span></button>
       <button class="ib txt" id="fileBtn" title="保存・読み込み"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a2 2 0 0 1 2-2h3l2 2h5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">ファイル</span></button>
@@ -160,6 +162,7 @@
 <script src="haisen/lessons.js?v=classroom-1"></script>
 <script src="haisen/lens.js?v=classroom-1"></script>
 <script src="haisen/export.js?v=classroom-1"></script>
+<script src="haisen/atlas.js?v=classroom-1"></script>
 <script src="haisen/workbench.js?v=classroom-1"></script>
 </body>
 </html>

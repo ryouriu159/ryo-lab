@@ -507,7 +507,7 @@ function help(){
 }
 function more(){
  closeSheets()
- const buttons=['lessonBtn','sampleBtn','fileBtn','locatorBtn','checkBtn','scopeBtn','wireLab','undoBtn','redoBtn','rotBtn','delBtn','xrBtn','sigBtn','guideBtn','themeLab','helpLab']
+ const buttons=['lessonBtn','piBtn','sampleBtn','fileBtn','locatorBtn','checkBtn','scopeBtn','wireLab','undoBtn','redoBtn','rotBtn','delBtn','xrBtn','sigBtn','guideBtn','themeLab','helpLab']
  modal('操作一覧','<div class="moreGrid">'+buttons.map(k=>{
    const b=id(k)
    return '<button data-more="'+k+'" class="btn" '+(b.disabled?'disabled':'')+'>'+b.querySelector('svg').outerHTML+esc(({sampleBtn:'サンプル',fileBtn:'ファイル',xrBtn:'透視',themeLab:'配色を変更',guideBtn:'配線手順',sigBtn:'信号表示'})[k]||b.getAttribute('aria-label')||b.title)+'</button>'
@@ -519,7 +519,7 @@ function start(){
  const meter=document.createElement('span')
  meter.id='pocketMeter';id('labCanvasTop').append(meter)
  library();title();tick()
- const events={labInfo:help,helpLab:help,themeLab:theme,moreLab:more,wireLab:tapWire,wireNote:()=>clearWire(true),scopeBtn:scope,checkBtn:()=>{closeSheets();clearWire(true);LabCheck.open()},lessonBtn:lessons,renameLab:rename,docMobile:rename,mainRun:play,sheetShade:closeSheets,scaleLab:()=>fitView(),
+ const events={piBtn:()=>{closeSheets();clearWire(true);PiAtlas.open()},labInfo:help,helpLab:help,themeLab:theme,moreLab:more,wireLab:tapWire,wireNote:()=>clearWire(true),scopeBtn:scope,checkBtn:()=>{closeSheets();clearWire(true);LabCheck.open()},lessonBtn:lessons,renameLab:rename,docMobile:rename,mainRun:play,sheetShade:closeSheets,scaleLab:()=>fitView(),
  expandLab:()=>{const focus=document.body.classList.toggle('focusLab');id('expandLab').setAttribute('aria-pressed',focus);id('expandLab').title=focus?'パネルを戻す':'作業面を広げる';fitView()}}
  for(const [key,fn] of Object.entries(events))id(key).onclick=fn
  const shade=()=>{
@@ -574,6 +574,7 @@ function start(){
  }
  if(/^[1-7]$/.test(lesson||''))setTimeout(()=>LabLessons.open(Number(lesson)-1),160)
  else if(params.get('course')==='1')setTimeout(lessons,140)
+ else if(params.get('board')==='rpi4'||location.hash==='#rpi4')setTimeout(()=>PiAtlas.open(),100)
 }
 return {start,filter,saved,validate,recover,beforeLoad,afterLoad,python,running,inspect,files,samples,tick,pick,clearWire,wireMarker,archive,isTap:()=>tap}
 })()

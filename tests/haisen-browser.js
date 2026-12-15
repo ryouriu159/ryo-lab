@@ -41,19 +41,19 @@ async function main(){
   finally{await ctx.close()}
  }
  try{
- await check('componentStudy',1376,846,async(p,shot)=>{
+ await check('componentStudy',1440,900,async(p,shot)=>{
   const click=key=>p.locator('#piAtlas [data-atlas="'+key+'"]').filter({visible:true}).first().click()
   await p.locator('#piAtlas[open]').waitFor()
   await p.waitForFunction(()=>document.querySelector('#piWorld canvas')||document.querySelector('.piStatic'))
   await p.waitForTimeout(1000)
-  await shot('atlas',87)
+  await shot('atlas2',87)
   assert.ok(await p.locator('#piWorld canvas').count())
   await click('labels')
   await click('top')
   await p.waitForTimeout(1200);await shot('silk',83)
   await p.locator('#piPage [data-atlas=p0]').click()
   await click('pins')
-  await p.waitForTimeout(1160);await shot('piheader',80)
+  await p.waitForTimeout(1160);await shot('header2',80)
   assert.match(await p.locator('.piDetail').innerText(),/22[\s\S]*GPIO25/)
   assert.equal(await p.locator('.piPinGrid button').count(),40)
   await click('trace')
@@ -73,7 +73,7 @@ async function main(){
  },'?board=rpi4')
  await check('piTouch',375,812,async(p,shot)=>{
   await p.locator('#piWorld canvas').waitFor()
-  await p.waitForTimeout(1080);await shot('piMobile',80)
+  await p.waitForTimeout(1080);await shot('piMobile2',80)
   await p.locator('#piRead [data-atlas=pins]').tap()
   await p.locator('.piPinGrid [data-atlas=n13]').tap()
   assert.match(await p.locator('.piDetail').innerText(),/GPIO27/)

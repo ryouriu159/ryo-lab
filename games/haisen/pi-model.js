@@ -12,7 +12,7 @@ function addDesk(T,scene,compact){
   const a=c.getContext('2d');a.scale(k,k);fn(a)
   const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=compact?2:4;return t
  }
- function mat(color,metalness=0,roughness=.65,map=null){return new T.MeshStandardMaterial({color,metalness,roughness,map})}
+ function mat(color,metalness=0,roughness=.65,map=null){return new T.MeshStandardMaterial({color:new T.Color(color).convertSRGBToLinear(),metalness,roughness,map})}
  function mesh(g,geo,m,x,y,z){
   const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o
  }
@@ -103,10 +103,10 @@ function addDesk(T,scene,compact){
 }
 function buildPi(T,group,parts,header,compact){
  const colors=new Map(),batches=new Map(),cube=new T.BoxGeometry()
- const metal='#d2d6d4',dark='#181f21',gold='#edb847',tin='#c7ccc7',resin='#27272c',ceramic='#c5a478'
+ const metal='#bbc2c2',dark='#181f21',gold='#e3a436',tin='#c7ccc7',resin='#27272c',ceramic='#c5a478'
  const mat=c=>{
   if(typeof c!=='string')return c
-  if(!colors.has(c))colors.set(c,new T.MeshStandardMaterial({color:c,metalness:[metal,tin,gold].includes(c)?.31:.045,roughness:[metal,gold].includes(c)?.34:.66}))
+  if(!colors.has(c))colors.set(c,new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),metalness:[metal,tin,gold].includes(c)?.31:.045,roughness:[metal,gold].includes(c)?.34:.66}))
   return colors.get(c)
  }
  const hit=[]
@@ -272,21 +272,21 @@ function init(T,host,parts,header,select,annotate){
  r.outputEncoding=T.sRGBEncoding;r.setPixelRatio(Math.min(devicePixelRatio,compact?1.5:2))
  r.setClearColor(0xe6dbcb)
  r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false
- const sun=new T.DirectionalLight(0xfff3de,1.02)
+ const sun=new T.DirectionalLight(0xfff3de,.74)
  sun.position.set(-75,137,60);sun.castShadow=true;sun.shadow.mapSize.setScalar(compact?1024:2048)
  Object.assign(sun.shadow.camera,{left:-100,right:100,top:93,bottom:-93,near:1,far:360})
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00012;sun.shadow.normalBias=.055
- const edge=new T.DirectionalLight(0xebf7ff,.65);edge.position.set(75,60,-62)
- scene.add(sun,sun.target,new T.HemisphereLight(0xfffcf4,0xbfccd1,.85),edge)
+ const edge=new T.DirectionalLight(0xebf7ff,.35);edge.position.set(75,60,-62)
+ scene.add(sun,sun.target,new T.HemisphereLight(0xfffcf4,0xbfccd1,.62),edge)
  addDesk(T,scene,compact)
  const board=new T.Group();scene.add(board)
  const objects=buildPi(T,board,parts,header,compact)
  const canvas=r.domElement;host.prepend(canvas)
  canvas.setAttribute('aria-label','基板をドラッグで回転。矢印キーで視点を変え、＋と−で拡大縮小します。')
  canvas.tabIndex=0
- const cursor=new T.Mesh(new T.TorusGeometry(1.1,.21,10,36),new T.MeshBasicMaterial({color:0xff6013,depthTest:false}))
+ const cursor=new T.Mesh(new T.TorusGeometry(1.1,.21,10,36),new T.MeshBasicMaterial({color:0xff3806,depthTest:false}))
  cursor.rotation.x=1.57;cursor.visible=false;cursor.renderOrder=8;board.add(cursor)
- let state=[.39,1.03,0,0,1,0],dest=state.slice(),spin=false,raf=0,last=0,shown=false,focus=null,width=1,height=1,prior=''
+ let state=[.64,.88,0,0,1,0,3],dest=state.slice(),spin=false,raf=0,last=0,shown=false,focus=null,width=1,height=1,prior=''
  const point=(x,y,z)=>new T.Vector3(x,y,z).applyMatrix4(board.matrixWorld)
  const project=(x,y,z)=>{
    const p=point(x,y,z).project(cam)
@@ -299,16 +299,16 @@ function init(T,host,parts,header,select,annotate){
   if(spin)dest[0]+=dt*.00023
   const f=reduced.matches?1:1-Math.exp(-dt/113)
   state=state.map((s,i)=>Math.abs(dest[i]-s)<.0006?dest[i]:s+(dest[i]-s)*f)
-  const [az,el,x,z,zoom,flip]=state
+  const [az,el,x,z,zoom,flip,level]=state
   board.rotation.x=flip
   board.position.y=5.4+16*(1-Math.cos(flip))*.5+26*Math.sin(flip)
   board.updateMatrixWorld()
   const key=[flip,board.position.y].join(',')
   if(prior!==key){prior=key;r.shadowMap.needsUpdate=true}
-  const center=point(x,focus?.[1]||3,z)
-  const dist=Math.max(178,214/cam.aspect)/zoom
+  const center=point(x,level,z)
+  const dist=Math.max(198,232/cam.aspect)/zoom
   cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(dist).add(center)
-  cam.lookAt(center);cam.updateMatrixWorld()
+  cam.lookAt(center);cam.setViewOffset(width,height,0,Math.min(height*.055,40),width,height);cam.updateMatrixWorld()
   r.render(scene,cam)
   annotate(project,flip>Math.PI/2,width,height)
   if(spin||state.some((s,i)=>s!==dest[i]))request()
@@ -325,11 +325,11 @@ function init(T,host,parts,header,select,annotate){
   focus=pin?[pin[0],9.85,pin[1]]:p?p.pos:null
   cursor.visible=!!pin
   if(pin)cursor.position.set(...focus)
-  const zoom=pin?2.07:k===0?1.46:p?1.69:1
-  const az=pin||name==='top'||flip||k===0?0:name==='front'?.05:p&&k>=3&&k<=5?.98:.39
-  const el=pin?1.43:flip||name==='top'?Math.PI/2-.0001:name==='front'?.35:k===0?1.25:1.03
+  const zoom=pin?2.38:k===0?1.71:p?1.92:1
+  const az=pin||name==='top'||flip||k===0?0:name==='front'?.05:p&&k>=3&&k<=5?1.07:.64
+  const el=pin?1.43:flip||name==='top'?Math.PI/2-.0001:name==='front'?.35:k===0?1.25:.88
   state[0]=az+Math.atan2(Math.sin(state[0]-az),Math.cos(state[0]-az))
-  dest=[az,el,focus?focus[0]*.86:0,focus?focus[2]*.85:0,zoom,flip?Math.PI:0]
+  dest=[az,el,focus?focus[0]*.86:0,focus?focus[2]*.85:0,zoom,flip?Math.PI:0,focus?.[1]||3]
   request()
  }
  function zoom(f){dest[4]=bound(dest[4]*f,.67,4.6);request()}

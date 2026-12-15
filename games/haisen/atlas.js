@@ -65,7 +65,7 @@ async function open(n=0){
  if(!dialog)mount()
  if(dialog.open)return
  fromMenu=!!el('hlMenu')&&!el('hlMenu').open&&new URLSearchParams(location.search).has('course')
- dialog.showModal()
+ dialog.showModal();el('piRead').setAttribute('tabindex','-1');el('piRead').focus({preventScroll:true});dialog.classList.remove('piStatic')
  page=n?'pins':'parts';part=-1;pin=n;labels=true;spinning=false;view='angle'
  render();pose()
  if(!loading)loading=Promise.all([window.THREE||load('../workshop/three.min.js'),window.PiScene||load('haisen/pi-model.js?v=1')])
@@ -75,7 +75,7 @@ async function open(n=0){
   if(!scene)scene=PiScene(THREE,host,parts,header,select,annotate)
   el('piWait').hidden=true;scene.show();pose()
  }catch(e){
-  loading=null
+  console.warn("Pi atlas unavailable",e);loading=null
   el('piWait').textContent='3Dを表示できません。部品一覧とピン配置はそのまま使えます。'
   el('piWait').hidden=false;dialog.classList.add('piStatic')
  }
@@ -94,12 +94,12 @@ function annotate(project,back,w,h){
  const used=[]
  markers.forEach((b,k)=>{
   b.hidden=true
-  if(!labels||(k===8)!==back||pin||part>=0&&k!==part)return
+  if(!labels||page==='quiz'&&q>=4&&q<quiz.length||(k===8)!==back||pin||part>=0&&k!==part)return
   const [x,y]=project(...parts[k].pos)
   if(x<14||x>w-14||y<15||y>h-12)return
   let dy=-32
   for(const n of [-32,32,-58,58,-80]){
-   if(y+n<17||y+n>h-17||used.some(([u,v])=>Math.hypot(u-x,v-y-n)<(w<600?34:31)))continue
+   if(y+n<17||y+n>h-17||y+n<(w<600?60:115)&&x>w-80||y+n>h-(w<600?62:107)&&Math.abs(x-w/2)<208||used.some(([u,v])=>Math.hypot(u-x,v-y-n)<(w<600?34:31)))continue
    dy=n;b.hidden=false;break
   }
   if(b.hidden)return
@@ -112,7 +112,7 @@ function annotate(project,back,w,h){
  if(!flag.hidden){
   const [x,z]=header(pin),[u,v]=project(x,9.8,z)
   flag.style.left=u+'px';flag.style.top=v+'px'
-  flag.textContent=pin+'番  '+PI_PINS[pin]
+  flag.textContent=pin+'番  '+pinName(pin)
  }
 }
 function pose(){
@@ -120,7 +120,7 @@ function pose(){
   const cmd=b.dataset.atlas
   b.setAttribute('aria-pressed',String(cmd==='spin'?spinning:cmd==='labels'?labels:cmd===view&&part<0&&!pin))
  }
- scene?.spin(spinning);scene?.pose(view,part,pin)
+ scene?.spin(spinning);scene?.pose(view,page==='quiz'&&q>=4&&q<quiz.length&&!correct&&view==='top'?0:part,pin)
 }
 function pinName(n){return n===27?'ID_SD':n===28?'ID_SC':PI_PINS[n]}
 function pinInfo(n){
@@ -168,7 +168,9 @@ function render(){
    (hint?'<p>ヒント　'+question[2]+'</p>':btn('hint','ヒントを見る','class="piBack"'))+btn('answer','解答を見る','class="piBack"')+
    (q>=4?pins(true):'<div class="piShort">'+parts.map((p,k)=>btn('p'+k,num(k+1),'aria-label="部品番号 '+num(k+1)+'"')).join('')+'</div>'))
  }
+ const updateFocus=container.contains(document.activeElement)
  container.innerHTML=h;container.scrollTop=0
+ if(updateFocus){container.tabIndex=-1;container.focus({preventScroll:true})}
 }
 function select(k,n=0){
  if(page==='quiz'){

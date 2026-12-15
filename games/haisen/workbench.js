@@ -317,7 +317,7 @@ function tick(){
  id('labCanvasTop').hidden=UI.view==='3d'||!!UI.guide||UI.sig||UI.xray||tap
  content(id('viewLab'),selectedView+'　'+label)
  content(id('scaleLab'),UI.view==='3d'?'3D':Math.round(UI.cam[UI.view].s*100)+'%')
- content(id('hintLab'),UI.view==='3d'?'ドラッグで回転　·　ホイールでズーム':tap?'配線の始点と終点を順に選択':LabLens.probing()?'接続を追う　·　配線を編集するには「接続を追う」をオフ':'端子をドラッグして配線　·　X で透視')
+ content(id('hintLab'),UI.view==='3d'?'ドラッグで回転　·　ホイールでズーム':tap?'配線の始点と終点を順に選択':LabLens.probing()?'接続を追跡中　·　配置や配線は「編集」から':'端子をドラッグして配線　·　X で透視')
  for(const [name,on] of [['xrBtn',UI.xray],['sigBtn',UI.sig],['guideBtn',UI.guide],['wireLab',tap]]){
   const el=id(name);if(el.getAttribute('aria-pressed')!==String(!!on))el.setAttribute('aria-pressed',!!on)
  }
@@ -472,7 +472,7 @@ function theme(){
  store('haisen-lab:theme',document.documentElement.dataset.theme)
 }
 function help(){
- modal('配線ラボの使い方','<div class="howLab"><h3>最初の30秒</h3><p>「実習」からLEDの点灯に挑戦できます。実習を終了すると、編集中の回路に戻ります。</p><button class="btn primary" id="startLab">最初の実習へ</button><h3>回路を作る</h3><p>部品をタップして追加し、ドラッグで配置します。端子から端子までドラッグするか、「タップ配線」で始点と終点を順に選択します。背景をドラッグして移動、ピンチやホイールで拡大できます。</p><h3>配置した部品を探す</h3><p>「回路内検索」にGPIO25、R1、a14などを入力すると、該当する端子や穴へ移動できます。モニターの電圧を選ぶと、その接続を強調します。</p><h3>透視して接続を追う</h3><p>「透視」で部品の下の穴や基板内部のつながりが見えます。配線や端子を選ぶと同じ接続が黄色で表示されます。上の端子名を押すと接続全体を拡大できます。透視したまま編集するときは「接続を追う」をオフにします。</p><h3>動かして調べる</h3><p>回路の計算は自動です。Pythonが必要な例題は「Python 実行」で開始します。スイッチは盤上で長押し、または画面のボタンで切り替えます。「診断」では配線の状態を、「波形」では2点の電圧を比較できます。</p><p><kbd>1</kbd> 実体図　<kbd>2</kbd> 回路図　<kbd>3</kbd> 3D　<kbd>R</kbd> 回転　<kbd>F</kbd> 回路内を検索　<kbd>X</kbd> 透視　<kbd>W</kbd> タップ配線　<kbd>Ctrl Z</kbd> 元に戻す　<kbd>Ctrl S</kbd> 保存</p><h3>シミュレーションの範囲</h3><p>数値は学習用の簡略モデルによる計算値です。Pythonはブラウザ内で動き、実機への接続は行いません。対応する機能はgpiozeroなどの一部です。外部から入手したコードは実行前に確認してください。</p><a href="../index.html#works/haisen-lab">制作ノート ↗</a></div>',()=>{
+ modal('配線ラボの使い方','<div class="howLab"><h3>最初の30秒</h3><p>「実習」からLEDの点灯に挑戦できます。実習を終了すると、編集中の回路に戻ります。</p><button class="btn primary" id="startLab">最初の実習へ</button><h3>回路を作る</h3><p>部品をタップして追加し、ドラッグで配置します。端子から端子までドラッグするか、「タップ配線」で始点と終点を順に選択します。背景をドラッグして移動、ピンチやホイールで拡大できます。</p><h3>配置した部品を探す</h3><p>「回路内検索」にGPIO25、R1、a14などを入力すると、該当する端子や穴へ移動できます。モニターの電圧を選ぶと、その接続を強調します。</p><h3>透視して接続を追う</h3><p>「透視」で部品の下の穴や基板内部のつながりが見えます。配線や端子を選ぶと同じ接続が黄色で表示されます。上の端子名を押すと接続全体を拡大できます。線が重なるときは「配線を薄く」、部品を動かすときは「編集」を選びます。</p><h3>動かして調べる</h3><p>回路の計算は自動です。Pythonが必要な例題は「Python 実行」で開始します。スイッチは盤上で長押し、または画面のボタンで切り替えます。「診断」では配線の状態を、「波形」では2点の電圧を比較できます。</p><p><kbd>1</kbd> 実体図　<kbd>2</kbd> 回路図　<kbd>3</kbd> 3D　<kbd>R</kbd> 回転　<kbd>F</kbd> 回路内を検索　<kbd>X</kbd> 透視　<kbd>W</kbd> タップ配線　<kbd>Ctrl Z</kbd> 元に戻す　<kbd>Ctrl S</kbd> 保存</p><h3>シミュレーションの範囲</h3><p>数値は学習用の簡略モデルによる計算値です。Pythonはブラウザ内で動き、実機への接続は行いません。対応する機能はgpiozeroなどの一部です。外部から入手したコードは実行前に確認してください。</p><a href="../index.html#works/haisen-lab">制作ノート ↗</a></div>',()=>{
   id('startLab').onclick=()=>{closeModal();closeSheets();LabScope.close();LabLessons.open(0)}
  })
 }

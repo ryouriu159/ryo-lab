@@ -95,7 +95,25 @@ function focus(){
  paintCamera()
 }
 function display(el,text){if(el.textContent!==text)el.textContent=text}
+function quickZoom(){
+ const b=DOC?.parts.find(p=>TYPES[p.type].isBoard)
+ const available=!!b&&UI.view==='bb'&&!UI.guide&&!UI.sig&&!id('cv').classList.contains('sc-probe')&&
+  !document.querySelector('#hlLesson:not([hidden]),#labScope:not([hidden]),.chips .chip:not([hidden]):not(:empty)')
+ const el=id('focusBoard')
+ el.hidden=!available
+ if(!available)return
+ const bounds=worldBox(b,'bb'),cam=UI.cam.bb
+ const close=cam.s*bounds[2]>id('cv').clientWidth*.88||cam.s*bounds[3]>id('cv').clientHeight*.81
+ display(el.querySelector('span'),close?'全体を表示':'基板を拡大')
+ el.onclick=()=>{
+  if(GS)return
+  if(close)fitView()
+  else position(bounds[0]+bounds[2]/2,bounds[1]+bounds[3]/2,bounds[2]*.91,bounds[3]*.93,4)
+  quickZoom()
+ }
+}
 function readout(){
+ if(ready&&window.innerWidth<=860&&(!quickZoom.last||performance.now()-quickZoom.last>220)){quickZoom.last=performance.now();quickZoom()}
  if(!ready||!UI.xray)return
  if(!valid(fixed))fixed=null
  const r=ref(), hidden=!r
@@ -125,7 +143,9 @@ function highlight(hover){
  const cv=id('cv'),world=id('world')
  const r=ref()||(UI.xray&&!UI.guide&&valid(hover)?hover:null)
  if(UI.view==='3d')return
- id('traceInk')?.remove()
+ const live=id('traceInk')
+ if(live&&r&&live.dataset.ref===r&&cv.classList.contains('hasProbe')===!!fixed)return
+ live?.remove()
  cv.classList.toggle('hasProbe',!!(r&&fixed))
  if(!r)return
  const root=netOf(r),refs=NET.nets[root]||[], rings=new Map(), paths=[]
@@ -148,6 +168,7 @@ function highlight(hover){
  const marks=[...rings.values()].map(p=>'<circle class="'+(p.b?'busDot':'portDot')+'" cx="'+p.x+'" cy="'+p.y+'" r="'+(p.b?2.7:4)+'"/>'+(p.no?'<text x="'+p.x+'" y="'+(p.y+1.45)+'" text-anchor="middle" style="font:bold 4px monospace;fill:#24303b">'+esc(p.no)+'</text>':'')).join('')
  world.insertAdjacentHTML('beforeend','<g id="traceInk" data-export-exclude="true" pointer-events="none" aria-hidden="true"><g class="traceEdge">'+paths.join('')+'</g><g class="traceLine">'+paths.join('')+'</g><g class="traceMissing">'+bridges+'</g>'+marks+'</g>')
  const ink=id('traceInk'), firstLabel=world.querySelector('.pitag')
+ ink.dataset.ref=r
  if(firstLabel?.parentNode===world)world.insertBefore(ink,firstLabel)
  if(fixed){
   const label=describe(refs)
@@ -184,6 +205,10 @@ function view(){
  id('lensBar').hidden=!UI.xray
  id('xrBtn').setAttribute('aria-pressed',!!UI.xray)
  id('lensBus').setAttribute('aria-pressed',UI.xrayBuses)
+ id('lensDim').setAttribute('aria-pressed',!!UI.xrayDim)
+ id('cv').classList.toggle('dimWires',!!(UI.xray&&UI.xrayDim))
+ id('lensEdit').setAttribute('aria-pressed',!probing()&&!UI.guide)
+ id('lensEdit').disabled=!!UI.guide
  id('lensProbe').setAttribute('aria-pressed',probing())
  id('lensProbe').disabled=!!UI.guide
  id('lensBar').dataset.mode=UI.view
@@ -205,7 +230,8 @@ function strength(){
 function toggle(){
  if(GS)return
  UI.xray=!UI.xray
- if(UI.xray){probe=true;window.Workbench?.clearWire(true)}else clear()
+ if(!UI.xray)UI.xrayDim=false
+ if(UI.xray){probe=!window.Workbench?.isTap()}else clear()
  remember('xray',UI.xray?'1':'')
  const h=id('cv').clientHeight
  view()
@@ -226,9 +252,10 @@ function init(){
  id('lensLevel').oninput=strength
  id('lensLevel').onchange=()=>remember('lensAmount',id('lensLevel').value)
  id('lensBus').onclick=()=>{UI.xrayBuses=!UI.xrayBuses;remember('lensBuses',+UI.xrayBuses);render()}
+ id('lensDim').onclick=()=>{UI.xrayDim=!UI.xrayDim;view()}
+ id('lensEdit').onclick=()=>{window.Workbench.clearWire(true);edit(); if(UI.view==='bb')toast('端子からドラッグで配線できます')}
  id('lensProbe').onclick=()=>{
-  if(probing())edit()
-  else {window.Workbench.clearWire(true);probe=true;view()}
+  window.Workbench.clearWire(true);probe=true;view()
  }
  id('locatorBtn').onclick=id('mobileSearch').onclick=locate
  id('lensPick').onclick=focus

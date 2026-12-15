@@ -458,3 +458,37 @@ body:has(#wireNote:not([hidden])) #toast,body:has(#labQuick:not([hidden])) #toas
 #cv .xr-on [data-act]{cursor:pointer}
 .stage:has(#cv[data-view=sch]) .zoom button:hover{background:#376073}
 @media(max-width:860px){#lensRead:not(:has(#lensPick[hidden])){padding-left:0;border:0}}
+
+#focusBoard{display:none}
+@media(max-width:860px) and (min-height:620px) and (orientation:portrait){
+ #focusBoard{display:flex;align-items:center;gap:5px;position:absolute;z-index:3;top:46px;right:12px;line-height:1;background:#132e3be8;color:#dcfffb;border:1px solid #94c6ce55;padding:8px 11px;font-size:12px;border-radius:8px}
+ #focusBoard .ico{color:var(--mint);width:16px;height:16px}
+ .stage:has(#cv.probing,#wireNote:not([hidden])) #focusBoard{top:16px}
+ .stage:has(#cv[data-view=sch],#v3d:not([hidden]),#labScope:not([hidden])) #focusBoard,.stage.hlActive #focusBoard{display:none}
+}
+
+#cv.dimWires .wire:not(.sel){opacity:.16}
+#lensBar #lensProbe{margin-left:6px;border-top-right-radius:0;border-bottom-right-radius:0}
+#lensBar #lensEdit{margin-left:-6px;border-top-left-radius:0;border-bottom-left-radius:0}
+#lensBar[data-mode="3d"] #lensEdit,#lensBar[data-mode="sch"] #lensDim{display:none}
+@media(max-width:1110px){#lensControls button{padding-inline:8px}#lensBar{gap:10px}#lensAlpha{padding-right:4px}}
+@media(max-width:925px) and (min-width:861px){#lensBar .ico{display:none}#lensLevel{width:74px}#lensBar #lensClose{display:none}}
+@media(max-width:860px){#lensBar{gap:4px}#lensBar #lensEdit{margin-left:-6px}}
+@media(max-width:540px){
+ #lensBar #lensProbe{margin-left:2px}
+ #lensBar #lensEdit{margin-left:-5px}
+ #lensProbe span,#lensAlpha span{font-size:0}
+ #lensProbe span:before{content:"追跡";font-size:11px}
+ #lensAlpha span:before{content:"透視";font-size:11px}
+ #lensBar button{padding-inline:6px}
+ #lensBar #lensClose{display:none}
+ #lensAlpha{gap:4px}
+ #lensBar #lensDim{font-size:11px}
+}
+@media(max-width:360px){
+ #lensBar{padding-inline:5px}
+ #lensBar button{padding-inline:5px}
+ #lensAlpha span{display:none}
+ #lensControls{gap:4px}
+ #lensBar #lensEdit{margin-left:-4px}
+}

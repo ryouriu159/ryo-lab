@@ -606,11 +606,18 @@ var View3D = (function(){
   }
   function markNode(ref){
     var root=ref&&NET&&Object.hasOwn(NET.all.p,ref)?netOf(ref):null;
-    if(root===X.trace)return;
+    var dim=!!(UI.xray&&UI.xrayDim);
+    if(root===X.trace && X.dim===dim)return;
+    X.dim=dim;
     X.trace=root;needsDraw=true;
     X.wires.forEach(function(d){
       var selected=!!root&&netOf(d.wire)===root;
       if(!!d.focus!==selected){d.focus=selected;d.last=undefined;}
+      var faint=dim&&!selected;
+      if(d.m.transparent!==faint){
+        d.m.transparent=faint;d.m.depthWrite=!faint;
+        d.m.opacity=faint ? .18 : 1;d.m.needsUpdate=true;
+      }
     });
     if(X.marker)X.marker.visible=false;
     if(!root)return;

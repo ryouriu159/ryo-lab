@@ -7,8 +7,8 @@
 <meta name="description" content="ブレッドボードに部品を配置して回路を組み、PythonでGPIOを操作。実体図、回路図、3D表示を切り替えながら電圧や信号の変化を観察できます。">
 <meta name="theme-color" content="#0b2127">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2379efd0'/%3E%3Cpath fill='none' stroke='%23092b2c' stroke-width='3' d='M5 18h7V9h8m7 5h-7v9h-8'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="haisen/base.css?v=atelier2">
-<link rel="stylesheet" href="haisen/workbench.css?v=atelier2">
+<link rel="stylesheet" href="haisen/base.css?v=inspection-1">
+<link rel="stylesheet" href="haisen/workbench.css?v=inspection-1">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('haisen-lab:theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
 </head>
 <body>
@@ -44,13 +44,13 @@
       <button class="ib" id="rotBtn" title="回転（R）" aria-label="回転"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a6 6 0 1 1-2-4.5"/><path d="M16 3v4h-4"/></svg><span class="lbl">回転</span></button>
       <button class="ib" id="delBtn" title="削除（Delete）" aria-label="削除"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"/></svg><span class="lbl">削除</span></button>
       <span class="sep"></span>
-      <button class="ib txt" id="xrBtn" aria-pressed="false" aria-controls="lensBar" aria-label="透視" title="透視の切り替え（X）"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6z"/><circle cx="10" cy="10" r="2.5"/></svg><span class="lbl">透視</span></button>
+      <button class="ib txt" id="xrBtn" aria-pressed="false" aria-keyshortcuts="X" aria-controls="lensBar" aria-label="透視" title="透視の切り替え（X）"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6z"/><circle cx="10" cy="10" r="2.5"/></svg><span class="lbl">透視</span></button>
       <button class="ib txt" id="sigBtn" aria-label="信号表示" title="電圧で配線を色分け"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 4 11h5l-1 7 7-9h-5z"/></svg><span class="lbl">信号</span></button>
       <button class="ib txt" id="guideBtn" aria-label="組み立て手順" title="配線の手順を1本ずつ表示"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h3M4 10h3M4 16h3"/><path d="M10 4h6M10 10h6M10 16h6"/></svg><span class="lbl">手順</span></button>
       <button class="ib " id="wireLab" aria-label="タップ配線" title="タップ配線"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 6h6v12h4"/></svg><span class="lbl">タップ配線</span></button>
     </div>
     <div class="tools metricTools">
-     <button class="ib" id="locatorBtn" aria-label="回路内を検索" title="配置済みの部品や端子を検索（F）"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.75"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg><span class="lbl">回路内検索</span></button>
+     <button class="ib" id="locatorBtn" aria-keyshortcuts="F" aria-label="回路内を検索" title="配置済みの部品や端子を検索（F）"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.75"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg><span class="lbl">回路内検索</span></button>
      <button class="ib " id="checkBtn" aria-label="診断" title="診断"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6v3H9zM7 5H4v16h16V5h-3m-9 9 3 3 5-6"/></svg><span class="lbl">診断</span></button>
      <button class="ib " id="scopeBtn" aria-label="波形" title="波形"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l2-8 5 16 3-8h5"/></svg><span class="lbl">波形</span></button>
      <button class="ib soloLab" id="expandLab" aria-label="作業面を広げる" title="作業面を広げる"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m16 0V4h-5M4 15v5h5m6 0h5v-5"/></svg><span class="lbl">作業面を広げる</span></button>
@@ -61,7 +61,9 @@
      <div id="lensControls">
       <label id="lensAlpha"><span>透け具合</span><input type="range" id="lensLevel" aria-label="透け具合" min="20" max="95" value="78"><output for="lensLevel" id="lensPercent">78%</output></label>
       <button id="lensBus" aria-label="基板の内部配線" title="ブレッドボード内部でつながる穴を表示" aria-pressed="true">内部配線</button>
-      <button id="lensProbe" title="端子や配線を選んで接続を追う" aria-pressed="true"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg><span>接続を追う</span></button>
+      <button id="lensDim" title="ジャンパー線を半透明にして部品を確認" aria-pressed="false">配線を薄く</button>
+      <button id="lensProbe" aria-label="接続を追う" title="端子や配線を選んで接続を追う" aria-pressed="true"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg><span>接続を追う</span></button>
+      <button id="lensEdit" aria-pressed="false" title="透視したまま部品や配線を編集">編集</button>
       <button id="lensClose" title="透視を閉じる" aria-label="透視を閉じる">×</button>
      </div>
      <div id="lensRead">
@@ -80,6 +82,7 @@
   </aside>
 
   <main class="stage">
+    <button id="focusBoard" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg><span>基板を拡大</span></button>
     <svg id="cv" data-view="bb" xmlns="http://www.w3.org/2000/svg" aria-label="回路の作業面">
       <defs>
         <pattern id="gridBB" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r=".7" fill="var(--dot)"/><circle cx="10" cy="0" r=".7" fill="var(--dot)"/><circle cx="0" cy="10" r=".7" fill="var(--dot)"/><circle cx="10" cy="10" r=".7" fill="var(--dot)"/></pattern>
@@ -145,15 +148,15 @@
 </div>
 <div id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="mhead"><h2 id="modalTitle"></h2><button class="ib" id="modalClose" aria-label="閉じる"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div><div id="modalBody"></div></div></div>
 <div id="toast" role="status"></div>
-<script src="haisen/python.js?v=atelier2"></script>
-<script src="haisen/engine.js?v=atelier2"></script>
-<script src="haisen/illustrations.js?v=atelier2"></script>
-<script src="haisen/view3d.js?v=atelier2"></script>
-<script src="haisen/diagnostics.js?v=atelier2"></script>
-<script src="haisen/scope.js?v=atelier2"></script>
-<script src="haisen/lessons.js?v=atelier2"></script>
-<script src="haisen/lens.js?v=atelier2"></script>
-<script src="haisen/export.js?v=atelier2"></script>
-<script src="haisen/workbench.js?v=atelier2"></script>
+<script src="haisen/python.js?v=inspection-1"></script>
+<script src="haisen/engine.js?v=inspection-1"></script>
+<script src="haisen/illustrations.js?v=inspection-1"></script>
+<script src="haisen/view3d.js?v=inspection-1"></script>
+<script src="haisen/diagnostics.js?v=inspection-1"></script>
+<script src="haisen/scope.js?v=inspection-1"></script>
+<script src="haisen/lessons.js?v=inspection-1"></script>
+<script src="haisen/lens.js?v=inspection-1"></script>
+<script src="haisen/export.js?v=inspection-1"></script>
+<script src="haisen/workbench.js?v=inspection-1"></script>
 </body>
 </html>

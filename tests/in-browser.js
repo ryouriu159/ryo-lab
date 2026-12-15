@@ -122,6 +122,20 @@ async function run(){
    await p.locator('#language').click()
    assert.equal(await p.locator('html').getAttribute('lang'),'en')
    assert.match(await p.locator('.intro a.plain').getAttribute('href'),/lang=en/)
+   for (const lang of ['en','ja']){
+    if(lang==='ja')await p.locator('#language').click()
+    const author=p.locator('#name [lang='+lang+']')
+    assert.equal(await author.innerText(),lang==='ja'?'永山 諒':'Ryo Nagayama')
+    for(const width of [320,375,390,610,760,761,820,900,901,1024,1366]){
+     await p.setViewportSize({width,height:820})
+     const fits=await p.evaluate(()=>{
+       const rect=s=>document.querySelector(s).getBoundingClientRect()
+       const doc=document.documentElement
+       return doc.scrollWidth<=doc.clientWidth+1&&rect('.intro').top>=rect('.nav').bottom&&rect('.intro').bottom<=rect('.roomTools').top
+     })
+     assert.ok(fits,'cover layout '+width+' '+lang)
+    }
+   }
   },1440,900)
   await inspect('phone',async(p,shot)=>{
    await p.goto(root+'index.html')

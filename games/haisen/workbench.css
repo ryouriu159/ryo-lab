@@ -59,7 +59,6 @@ button,a{-webkit-tap-highlight-color:transparent}
 /* Component drawer */
 .lib,.side{min-width:0}
 .partsTitle{padding:10px 14px 7px;font-size:14px;font-weight:700;gap:9px}
-.partsTitle .ico{color:var(--accent)}
 #countLab{font:12px/1.5 var(--font-mono);color:var(--ink-2)}
 #favLab{margin-left:auto;font:22px/1 system-ui;width:30px;height:27px;color:var(--ink-2)}
 #favLab[aria-pressed=true],.favTile[aria-pressed=true]{color:#c08719}
@@ -107,7 +106,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 #quickStatus:not(:empty){padding-right:10px;white-space:nowrap;font:12px var(--font-mono);color:#d8e5e8}
 #quickStatus:not(:empty):before,.readingHead span:before{background:#82959d;margin-right:8px;vertical-align:1px}
 #labQuick.lit #quickStatus:before,.readingHead span.lit:before{background:#ff7466;box-shadow:0 0 8px #ff847b}
-#wireNote{font-size:13px;padding:12px 19px;background:#055a52;cursor:pointer}
+#wireNote{font-size:13px;padding:12px 19px;background:#174e75;cursor:pointer}
 .zoom{bottom:20px;right:18px;border:1px solid #91c4d743;background:#1b1e21f5;box-shadow:0 4px 14px #1421272e;border-radius:3px;overflow:hidden}
 .zoom button{color:#f4ffff;width:42px;height:36px}
 .zoom button:hover{background:#40474e}
@@ -126,10 +125,9 @@ button,a{-webkit-tap-highlight-color:transparent}
 .totals b{color:var(--ink);font:13px var(--font-mono);margin-left:5px}
 .instrument{padding:0;color:var(--ink);margin:21px 0 9px;border-top:2px solid var(--ink)}
 .readingHead{color:var(--ink);font-size:14px;font-weight:500;padding:11px 0}
-.readingHead svg{color:var(--key)}
 .readingHead span{margin-left:auto;font-size:12px;color:var(--ink-2)}
 #ledInfo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:0 0 9px;padding:13px 14px;background:#232525;color:#ffd077;border-radius:2px;border:2px solid #36393a;box-shadow:inset 0 2px 4px #0006}
-.unitlab{color:#ecebe6;font-size:12px}
+.unitlab{color:#ecebe6;font-size:12px;overflow-wrap:anywhere}
 #mainValue{margin-left:auto;font:24px/1.35 var(--font-mono);letter-spacing:-.035em}
 #pinList>button{background:none;color:inherit;width:100%;padding:0 3px;border:0;display:flex;align-items:center;border-bottom:1px solid var(--line-2);font:13px var(--font-mono);gap:12px;min-height:39px}
 #pinList i{font:11px var(--font-mono);color:var(--ink-3)}
@@ -305,8 +303,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 #lensLevel{display:block;accent-color:var(--key);background:none;padding:0;width:clamp(100px,11vw,175px);cursor:pointer;min-height:30px;margin:0;touch-action:pan-y}
 #lensPercent{color:#ffdc91;font:13px var(--font-mono);min-width:3.1ch}
 #lensBar button{min-height:32px;padding:0 12px;border:1px solid #78818a;background:transparent;color:#ecf9fa;border-radius:3px;justify-content:center;font-size:12px;gap:6px}
-#lensBar button:hover{border-color:#aff9e8;background:#204c57}
-#lensBar button[aria-pressed=true]{background:var(--key);border-color:var(--key);color:#083d37}
+#lensBar button:hover{border-color:#ffdc91;background:#454b50}
+#lensBar button[aria-pressed=true]{background:var(--key);border-color:var(--key);color:#222526}
 #lensBar #lensBus:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid currentColor}
 #lensBar #lensBus[aria-pressed=true]:before{background:currentColor}
 #lensBar .ico{width:16px;height:16px;flex:none}

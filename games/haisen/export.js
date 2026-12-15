@@ -23,6 +23,7 @@ window.LabExport=(()=>{
   // Read all styles first, then detach the clone before writing any of them.
   function snapshot(view){
     const svg=document.getElementById('cv').cloneNode(true)
+    svg.classList.remove('hasProbe','probing')
     const world=svg.querySelector('#world')
     svg.querySelectorAll(transient).forEach(el=>el.remove())
     svg.querySelectorAll('.sel').forEach(el=>el.classList.remove('sel'))

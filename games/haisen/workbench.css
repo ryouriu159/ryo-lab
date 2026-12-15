@@ -131,7 +131,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 #ledInfo{display:flex;flex-direction:column;gap:4px;margin:20px 0 15px}
 .unitlab{color:#adced0;font-size:12px}
 #mainValue{color:#7aefd4;font:clamp(25px,2.15vw,35px)/1.3 var(--font-mono);letter-spacing:-.035em}
-#pinList>div{display:flex;align-items:center;border-top:1px solid #ffffff1c;font:12px var(--font-mono);gap:12px;min-height:33px}
+#pinList>button{background:none;color:inherit;width:100%;padding:0 2px;border:0;display:flex;align-items:center;border-top:1px solid #ffffff1c;font:12px var(--font-mono);gap:12px;min-height:33px}
 #pinList i{font:10px var(--font-mono);color:#96b1b9}
 #pinList b{font-weight:400;margin-left:auto}
 #scopeLink{color:#8beed5;border-top:1px solid #ffffff28;display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 0;font-size:12px}
@@ -417,3 +417,36 @@ button,a{-webkit-tap-highlight-color:transparent}
 #sigInfo .lg span:first-child:before{background:#ff8a1f}
 #sigInfo .lg span+span:before{background:#8993a2}
 #cv .w-sig.unknown{display:none}
+
+#pinList>button svg{width:14px;height:14px;color:#93cabc;flex:none}
+#pinList>button:hover,#pinList>button:focus-visible{background:#ffffff14}
+#pinList .highPin b{color:#79f3d9}
+#pinList .trackedPin :is(span,svg){color:#ffda8b}
+#pinList>button.trackedPin{background:#ffd7740d}
+#partFinder{display:flex;flex-direction:column;min-height:0}
+#locateQ{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px;background:var(--panel-2);font-size:16px;color:var(--ink)}
+.findMeta{display:flex;justify-content:space-between;align-items:center;color:var(--ink-2);font-size:12px;margin:8px 0}
+#locateFit{border:none;background:transparent;color:var(--accent);padding:7px 2px;font-weight:600}
+#locations{max-height:min(48dvh,454px);overflow:auto;overscroll-behavior:contain}
+#locations button{display:flex;width:100%;text-align:left;gap:14px;align-items:center;min-width:0;padding:10px 6px;background:transparent;color:var(--ink);border:0;border-top:1px solid var(--line-2)}
+#locations button:hover,#locations button:focus-visible{background:var(--accent-2)}
+.findText{display:grid;gap:4px;font-size:14px;overflow-wrap:anywhere;flex:1}
+.findText small{font-size:12px;color:var(--ink-2)}
+.findType{background:var(--panel-2);min-width:3.5em;font-size:11px;font-weight:600;padding:4px;color:var(--accent);border-radius:4px;text-align:center}
+#locations button>span:last-child{font:12px var(--font-mono);color:var(--ink-2)}
+#partFinder p{font-size:12px;color:var(--ink-2);line-height:1.75;margin-bottom:0}
+.traceMissing path{stroke:#af6500;stroke-dasharray:4 3;stroke-width:1.8}
+[data-theme=dark] .traceMissing path{stroke:#ffd984}
+#mobileSearch{display:none}
+#mobileSearch svg{width:17px;height:17px;color:#96f6de}
+body:has(#wireNote:not([hidden])) #toast,body:has(#labQuick:not([hidden])) #toast{bottom:105px}
+@media(max-width:1170px){.metricTools #locatorBtn .lbl{display:none}}
+@media(max-width:860px){
+ .metricTools #locatorBtn{display:none}
+ #mobileSearch{display:grid;place-items:center}
+ body:has(#wireNote:not([hidden])) #toast,body:has(#labQuick:not([hidden])) #toast{bottom:calc(134px + env(safe-area-inset-bottom,0px))}
+ .hlActive #mobileSearch{display:none}
+ #locations button{gap:9px}
+ #locateQ{padding-inline:8px}
+}
+@media(max-height:570px){#mobileSearch{display:none}.zoom{bottom:8px}}

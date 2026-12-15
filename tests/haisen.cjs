@@ -18,7 +18,7 @@ const create = compileFunction(source + `
 render = refreshInspector = scheduleSave = updateToolbar = toast = consoleLine = function(){}
 return {
   SAMPLES, TYPES, UI, SIM, HW, ENV, hwIface, netOf, netVolt, partWorldPins,
-  snapshot, begin, commit, undo, redo, changed, simulate, guideSteps,
+  snapshot, begin, commit, undo, redo, changed, simulate, guideSteps, rotateSel,
   routeRats, ratsnest, adcRead, i2cDevices, i2cRead, i2cWrite, lcdState,
   envStep, envSetHand, dhtRead,
   get doc(){return DOC},
@@ -304,5 +304,29 @@ test('Haisen · DIP inputs switch the seven-segment display through 0–9, A and
       const on = [...'abcdefg'].filter(seg => a.current('seg7a', seg) > .001).join('')
       assert.equal(on, expected[n], id + ' state ' + n)
     }
+  }
+})
+
+test('Haisen · rotating an assembled board keeps its components and wire bends attached', () => {
+  for(const id of ['led','ex4','kadai1']){
+    const a=lab(id)
+    const tactile=a.part('tact')
+    if(tactile)a.UI.pressed[tactile.id]=true
+    a.simulate(.01)
+    const before=a.snapshot(), current=id==='led'?a.current('led','D'):0
+    const groups=()=>Object.values(a.net.nets).map(m=>[...m].sort().join('/')).sort()
+    const nets=groups()
+    a.UI.sel=a.part('breadboard').id
+    a.rotateSel()
+    a.simulate(.01)
+    assert.deepEqual(groups(),nets,id+' changed connections after a turn')
+    if(id==='led'){assert.ok(current>.003);near(a.current('led','D'),current,1e-7)}
+    a.undo()
+    assert.equal(a.snapshot(),before)
+    a.redo()
+    assert.deepEqual(groups(),nets)
+    a.UI.sel=a.part('breadboard').id
+    for(let i=0;i<3;i++)a.rotateSel()
+    assert.equal(a.snapshot(),before)
   }
 })

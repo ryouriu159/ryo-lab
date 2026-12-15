@@ -261,12 +261,18 @@ function inspect(part,wire){
  area.innerHTML='<div class="overviewTitle"><span>回路の概要</span><button id="editDoc" title="名前を変更">編集</button></div>'+
  '<h2>'+esc(DOC.name)+'</h2><div class="totals"><span>部品 <b>'+DOC.parts.length+'</b></span><span>配線 <b>'+DOC.wires.length+'</b></span></div>'+
  '<section class="instrument"><div class="readingHead">'+icon('wave')+'<b>モニター</b><span id="ledState"></span></div>'+
- '<div id="ledInfo"><span class="unitlab">'+(led?esc(led.label)+' の電流':'接続されたネット')+'</span><strong id="mainValue">—</strong></div>'+
+ '<div id="ledInfo"><span class="unitlab">'+(led?esc(led.label)+' の電流':'部品どうしをつなぐ接点')+'</span><strong id="mainValue">—</strong></div>'+
  '<div id="pinList"></div><button id="scopeLink">波形を表示 '+icon('arrow')+'</button></section>'+
  (hasButton?'<div class="tryLab"><button id="simulateLab"></button><p id="demoNote"></p></div>':'')+
  '<div class="panelCommands"><button id="openPractice">'+icon('study')+' 実習メニュー</button><button id="netLab">'+icon('check')+' 接続一覧</button></div>'
  id('editDoc').onclick=rename
  id('scopeLink').onclick=scope
+ id('pinList').onclick=e=>{
+  const btn=e.target.closest('[data-track]')
+  if(!btn)return
+  closeSheets()
+  LabLens.jump(btn.dataset.track,true)
+ }
  if(hasButton)id('simulateLab').onclick=demo
  id('openPractice').onclick=lessons
  id('netLab').onclick=()=>{closeSheets();LabCheck.open('nets')}
@@ -289,7 +295,7 @@ function tick(){
  const current=led?(SIM.I?.[led.id+'|D']||0)*1000:0
  const lit=!!(SIM.on&&led&&current>.3)
  const call=pressed?'スイッチを離す':pi&&!run?'実行してスイッチを押す':'スイッチを押す'
- const state=!SIM.on?'停止中':led?(lit?'点灯':'消灯'):'計算中'
+ const state=!SIM.on?'停止中':led?(lit?'点灯':'消灯'):'動作中'
  const meter=id('pocketMeter')
  if(mobile()&&led&&SIM.on&&!tap){
   if(!meter.firstChild)meter.innerHTML='LED 電流 <b></b>'
@@ -308,7 +314,7 @@ function tick(){
  }
  const quick=id('labQuick')
  const scopeOpen=!!id('labScope')&&!id('labScope').hidden
- const enableQuick=!!button&&!UI.guide&&!UI.sig&&!tap&&(mobile()||(!scopeOpen&&UI.view!=='3d'))&&!document.querySelector('#hlLesson:not([hidden]),#warnings .warn,#envwin:not([hidden])')
+ const enableQuick=!!button&&!UI.guide&&!UI.sig&&!tap&&(mobile()||(!scopeOpen&&UI.view==='bb'))&&!(UI.view==='sch'&&LabLens.ref())&&!document.querySelector('#hlLesson:not([hidden]),#warnings .warn,#envwin:not([hidden])')
  quick.classList.toggle('monitorSwitch',scopeOpen)
  quick.hidden=!enableQuick
  if(enableQuick){
@@ -331,10 +337,20 @@ function tick(){
     const wires=NET.nets[netOf(pi.id+':'+BCM_TO_PHYS[n])]||[]
     return wires.some(r=>NET.info[r]?.part?.id!==pi.id)
   }).slice(0,5)
-  pins=active.map(n=>['GPIO '+n,HW.gpio[n]?.mode?.toUpperCase()||'',netVolt(pi.id+':'+BCM_TO_PHYS[n])])
- }else if(led)pins=[['アノード','A',netVolt(led.id+':a')],['カソード','K',netVolt(led.id+':k')]]
- const rows=pins.map(([pin,kind,v])=>'<div><span>'+esc(pin)+'</span><i>'+esc(kind)+'</i><b>'+voltage(v)+'</b></div>').join('')
- if(rows!==id('pinList')._rows){id('pinList')._rows=rows;id('pinList').innerHTML=rows}
+  pins=active.map(n=>['GPIO '+n,HW.gpio[n]?.mode?.toUpperCase()||'',pi.id+':'+BCM_TO_PHYS[n]])
+ }else if(led)pins=[['アノード','A',led.id+':a'],['カソード','K',led.id+':k']]
+ const list=id('pinList'), labels=pins.map(p=>p[2]).join(',')
+ if(labels!==list._rows){
+  list._rows=labels
+  list.innerHTML=pins.map(([pin,kind,r])=>'<button title="接続を追う" data-track="'+esc(r)+'"><span>'+esc(pin)+'</span><i></i><b></b>'+icon('arrow')+'</button>').join('')
+ }
+ pins.forEach(([,kind,r],i)=>{
+  const row=list.children[i], v=netVolt(r)
+  content(row.querySelector('i'),kind)
+  content(row.querySelector('b'),voltage(v))
+  row.classList.toggle('highPin',SIM.on&&v>2.5)
+  row.classList.toggle('trackedPin',!!LabLens.ref()&&netOf(LabLens.ref())===netOf(r))
+ })
  if(id('simulateLab')){
   id('simulateLab').setAttribute('aria-pressed',pressed)
   content(id('simulateLab'),call)
@@ -407,7 +423,7 @@ function clearWire(exit=false){
  if(exit)tap=false
  id('wireLab').setAttribute('aria-pressed',tap)
  id('wireNote').hidden=!tap
- id('wireNote').textContent='始点の穴を選択　×'
+ id('wireNote').textContent='始点を選択　×'
 }
 function tapWire(){
  if(UI.view==='3d')setView('bb')
@@ -447,13 +463,13 @@ function theme(){
  store('haisen-lab:theme',document.documentElement.dataset.theme)
 }
 function help(){
- modal('配線ラボの使い方','<div class="howLab"><h3>最初の30秒</h3><p>「実習」からLEDの点灯に挑戦できます。実習を終了すると、編集中の回路に戻ります。</p><button class="btn primary" id="startLab">最初の実習へ</button><h3>回路を作る</h3><p>部品をタップして追加し、ドラッグで配置します。端子から端子までドラッグするか、「タップ配線」で始点と終点を順に選択します。背景をドラッグして移動、ピンチやホイールで拡大できます。</p><h3>透視して接続を追う</h3><p>「透視」で部品の下の穴や基板内部のつながりが見えます。配線や端子を選ぶと同じ接続が黄色で表示されます。上の端子名を押すと接続全体を拡大できます。透視したまま編集するときは「接続を追う」をオフにします。</p><h3>動かして調べる</h3><p>回路の計算は自動です。Pythonが必要な例題は「Python 実行」で開始します。スイッチは盤上で長押し、または画面のボタンで切り替えます。「診断」では配線の状態を、「波形」では2点の電圧を比較できます。</p><p><kbd>1</kbd> 実体図　<kbd>2</kbd> 回路図　<kbd>3</kbd> 3D　<kbd>R</kbd> 回転　<kbd>X</kbd> 透視　<kbd>W</kbd> タップ配線　<kbd>Ctrl Z</kbd> 元に戻す　<kbd>Ctrl S</kbd> 保存</p><h3>シミュレーションの範囲</h3><p>数値は学習用の簡略モデルによる計算値です。Pythonはブラウザ内で動き、実機への接続は行いません。対応する機能はgpiozeroなどの一部です。外部から入手したコードは実行前に確認してください。</p><a href="../index.html#works/haisen-lab">制作ノート ↗</a></div>',()=>{
+ modal('配線ラボの使い方','<div class="howLab"><h3>最初の30秒</h3><p>「実習」からLEDの点灯に挑戦できます。実習を終了すると、編集中の回路に戻ります。</p><button class="btn primary" id="startLab">最初の実習へ</button><h3>回路を作る</h3><p>部品をタップして追加し、ドラッグで配置します。端子から端子までドラッグするか、「タップ配線」で始点と終点を順に選択します。背景をドラッグして移動、ピンチやホイールで拡大できます。</p><h3>配置した部品を探す</h3><p>「回路内検索」にGPIO25、R1、a14などを入力すると、該当する端子や穴へ移動できます。モニターの電圧を選ぶと、その接続を強調します。</p><h3>透視して接続を追う</h3><p>「透視」で部品の下の穴や基板内部のつながりが見えます。配線や端子を選ぶと同じ接続が黄色で表示されます。上の端子名を押すと接続全体を拡大できます。透視したまま編集するときは「接続を追う」をオフにします。</p><h3>動かして調べる</h3><p>回路の計算は自動です。Pythonが必要な例題は「Python 実行」で開始します。スイッチは盤上で長押し、または画面のボタンで切り替えます。「診断」では配線の状態を、「波形」では2点の電圧を比較できます。</p><p><kbd>1</kbd> 実体図　<kbd>2</kbd> 回路図　<kbd>3</kbd> 3D　<kbd>R</kbd> 回転　<kbd>F</kbd> 回路内を検索　<kbd>X</kbd> 透視　<kbd>W</kbd> タップ配線　<kbd>Ctrl Z</kbd> 元に戻す　<kbd>Ctrl S</kbd> 保存</p><h3>シミュレーションの範囲</h3><p>数値は学習用の簡略モデルによる計算値です。Pythonはブラウザ内で動き、実機への接続は行いません。対応する機能はgpiozeroなどの一部です。外部から入手したコードは実行前に確認してください。</p><a href="../index.html#works/haisen-lab">制作ノート ↗</a></div>',()=>{
   id('startLab').onclick=()=>{closeModal();closeSheets();LabScope.close();LabLessons.open(0)}
  })
 }
 function more(){
  closeSheets()
- const buttons=['lessonBtn','sampleBtn','fileBtn','checkBtn','scopeBtn','wireLab','undoBtn','redoBtn','rotBtn','delBtn','xrBtn','sigBtn','guideBtn','themeLab','helpLab']
+ const buttons=['lessonBtn','sampleBtn','fileBtn','locatorBtn','checkBtn','scopeBtn','wireLab','undoBtn','redoBtn','rotBtn','delBtn','xrBtn','sigBtn','guideBtn','themeLab','helpLab']
  modal('操作一覧','<div class="moreGrid">'+buttons.map(k=>{
    const b=id(k)
    return '<button data-more="'+k+'" class="btn" '+(b.disabled?'disabled':'')+'>'+b.querySelector('svg').outerHTML+esc(({sampleBtn:'サンプル',fileBtn:'ファイル',xrBtn:'透視',themeLab:'配色を変更',guideBtn:'配線手順',sigBtn:'信号表示'})[k]||b.getAttribute('aria-label')||b.title)+'</button>'
@@ -506,7 +522,7 @@ function start(){
  let debounce
  window.addEventListener('resize',()=>{
   shade();clearTimeout(debounce)
-  debounce=setTimeout(()=>{if(!GS)fitView()},120)
+  debounce=setTimeout(()=>{if(!GS&&UI.view!=='3d'&&!document.activeElement.matches('input,textarea'))fitView()},120)
  })
  id('stopBtn').addEventListener('click',stopDemo)
  id('mainRun').addEventListener('click',()=>{if(PyEngine.isRunning())stopDemo()},true)

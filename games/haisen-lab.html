@@ -7,8 +7,8 @@
 <meta name="description" content="ブレッドボードに部品を配置して回路を組み、PythonでGPIOを操作。実体図、回路図、3D表示を切り替えながら電圧や信号の変化を観察できます。">
 <meta name="theme-color" content="#0b2127">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2379efd0'/%3E%3Cpath fill='none' stroke='%23092b2c' stroke-width='3' d='M5 18h7V9h8m7 5h-7v9h-8'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="haisen/base.css">
-<link rel="stylesheet" href="haisen/workbench.css">
+<link rel="stylesheet" href="haisen/base.css?v=atelier2">
+<link rel="stylesheet" href="haisen/workbench.css?v=atelier2">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('haisen-lab:theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
 </head>
 <body>
@@ -50,6 +50,7 @@
       <button class="ib " id="wireLab" aria-label="タップ配線" title="タップ配線"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 6h6v12h4"/></svg><span class="lbl">タップ配線</span></button>
     </div>
     <div class="tools metricTools">
+     <button class="ib" id="locatorBtn" aria-label="回路内を検索" title="配置済みの部品や端子を検索（F）"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.75"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg><span class="lbl">回路内検索</span></button>
      <button class="ib " id="checkBtn" aria-label="診断" title="診断"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6v3H9zM7 5H4v16h16V5h-3m-9 9 3 3 5-6"/></svg><span class="lbl">診断</span></button>
      <button class="ib " id="scopeBtn" aria-label="波形" title="波形"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l2-8 5 16 3-8h5"/></svg><span class="lbl">波形</span></button>
      <button class="ib soloLab" id="expandLab" aria-label="作業面を広げる" title="作業面を広げる"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m16 0V4h-5M4 15v5h5m6 0h5v-5"/></svg><span class="lbl">作業面を広げる</span></button>
@@ -74,7 +75,7 @@
 
   <aside class="lib" aria-label="部品">
     <div class="partsTitle"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></svg> 部品 <span id="countLab">29</span><button id="favLab" title="お気に入りのみ" aria-pressed="false">☆</button></div>
-    <div class="lib-head"><span class="searchG"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M16.5 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M15 15l6 6"/></svg></span><input id="libSearch" placeholder="部品を検索" aria-label="部品をさがす"><button class="ib" id="libClose" aria-label="閉じる"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>
+    <div class="lib-head"><span class="searchG"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M16.5 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M15 15l6 6"/></svg></span><input id="libSearch" placeholder="追加する部品を検索" aria-label="部品をさがす"><button class="ib" id="libClose" aria-label="閉じる"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>
     <div id="catLab"></div><div id="libList"></div><div id="libHint">ドラッグで配置 ・ ☆ で登録</div>
   </aside>
 
@@ -97,13 +98,13 @@
     </svg>
     <div id="labCanvasTop"><span class="modeLab"><i></i><span id="simState">計算中</span></span><button id="docMobile"></button></div>
     <div id="labQuick" hidden></div>
-    <div id="wireNote" role="status" hidden></div>
+    <button id="wireNote" title="タップ配線を終了" aria-live="polite" hidden></button>
     <div id="guide" hidden></div>
     <div id="sigInfo" hidden></div>
     <div id="v3d" hidden><div id="v3dmsg" hidden></div></div>
     <div class="chips"><span class="chip" id="ratsInfo"></span><button class="chip btnc" id="routeBtn" hidden>点線を配線にする</button></div>
     <div id="warnings" aria-live="polite"></div>
-    <div class="zoom"><button id="zin" aria-label="拡大"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button><button id="scaleLab" title="拡大率を戻す">100%</button><button id="zout" aria-label="縮小"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 8h10"/></svg></button><button id="zfit" aria-label="全体を表示"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg></button></div>
+    <div class="zoom"><button id="mobileSearch" aria-label="回路内を検索" title="回路内を検索"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.75"/><path d="M15 15l6 6M7 10h6m-3-3v6"/></svg></button><button id="zin" aria-label="拡大"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg></button><button id="scaleLab" title="拡大率を戻す">100%</button><button id="zout" aria-label="縮小"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 8h10"/></svg></button><button id="zfit" aria-label="全体を表示"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg></button></div>
     <div id="tip" hidden></div>
     <div id="figwin" class="figwin" hidden><div class="fighead"><span id="figtitle">Figure 1</span><button id="figclose" aria-label="グラフを閉じる">×</button></div><canvas id="figcv"></canvas></div>
     <div id="envwin" class="envwin" hidden><div class="envhead">環境・I2C</div><label class="envrow"><span>室温</span><input id="envRoom" type="number" step="0.5" min="5" max="40" value="22.0"><span>℃</span></label><button id="envHand" class="btn envhand" aria-pressed="false">指・手で温める</button><button id="envI2c" class="btn envhand" title="I2Cにつながっている機器のアドレスを出力欄に表示">i2cdetect -y 1</button><div id="envTime" class="envtime">プログラム停止中</div></div>
@@ -144,15 +145,15 @@
 </div>
 <div id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="mhead"><h2 id="modalTitle"></h2><button class="ib" id="modalClose" aria-label="閉じる"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div><div id="modalBody"></div></div></div>
 <div id="toast" role="status"></div>
-<script src="haisen/python.js"></script>
-<script src="haisen/engine.js"></script>
-<script src="haisen/illustrations.js"></script>
-<script src="haisen/view3d.js"></script>
-<script src="haisen/diagnostics.js"></script>
-<script src="haisen/scope.js"></script>
-<script src="haisen/lessons.js"></script>
-<script src="haisen/lens.js"></script>
-<script src="haisen/export.js"></script>
-<script src="haisen/workbench.js"></script>
+<script src="haisen/python.js?v=atelier2"></script>
+<script src="haisen/engine.js?v=atelier2"></script>
+<script src="haisen/illustrations.js?v=atelier2"></script>
+<script src="haisen/view3d.js?v=atelier2"></script>
+<script src="haisen/diagnostics.js?v=atelier2"></script>
+<script src="haisen/scope.js?v=atelier2"></script>
+<script src="haisen/lessons.js?v=atelier2"></script>
+<script src="haisen/lens.js?v=atelier2"></script>
+<script src="haisen/export.js?v=atelier2"></script>
+<script src="haisen/workbench.js?v=atelier2"></script>
 </body>
 </html>

@@ -1805,8 +1805,10 @@ function rotateSel(){
   begin();
   if (TYPES[p.type].isBoard){
     // Rotate mounted components, internal jumpers and attached ends together.
-    var group=attachedGroup(p,"bb"), b=worldBox(p,"bb");
-    var x=snap(b[0]+b[2]/2), y=snap(b[1]+b[3]/2);
+    var group=attachedGroup(p,"bb"), b=boxOf(p);
+    // Snap in local coordinates so even half-pitch centers do not creep.
+    var pivot=rotPt(snap(b[0]+b[2]/2),snap(b[1]+b[3]/2),p.r||0);
+    var x=p.x+pivot[0], y=p.y+pivot[1];
     var turn=function(pt){return [x-(pt[1]-y),y+(pt[0]-x)];};
     group.parts.forEach(function(q){
       var pos=turn([q.x,q.y]); q.x=pos[0];q.y=pos[1];q.r=((q.r||0)+1)%4;

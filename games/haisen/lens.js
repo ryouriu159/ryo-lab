@@ -8,6 +8,82 @@ const remember=(k,v)=>{try{localStorage.setItem('haisen-lab:'+k,String(v))}catch
 const valid=r=>!!(r&&NET&&Object.hasOwn(NET.all.p,r))
 const ref=()=>UI.xray&&valid(fixed)?fixed:null
 const probing=()=>UI.xray&&probe&&!UI.guide&&!window.Workbench?.isTap()
+function locate(){
+ if(GS)return
+ const candidates=[]
+ for(const p of DOC.parts){
+  const type=TYPES[p.type]
+  const pins=partWorldPins(p,'bb')
+  const value=type.isBoard?pins.length+' 穴':p.type==='resistor'?fmtVal(p.props.r,'Ω'):pins.length+' 端子'
+  candidates.push({p,title:p.label,sub:type.name,detail:value})
+ }
+ for(const r of Object.keys(NET.info)){
+  const i=NET.info[r],p=i.part
+  const title=i.board?(holeName(i.x,i.y)||i.pin):i.name||i.pin
+  const v=SIM.on&&!SIM.dirty?netVolt(r):null
+  candidates.push({r,p,title,sub:p.label+' ・ '+(i.board?'ブレッドボード':TYPES[p.type].name+' #'+i.pin),
+   detail:Number.isFinite(v)?v.toFixed(2)+' V':'端子',board:i.board})
+ }
+ const clean=s=>String(s).normalize('NFKC').replace(/[\s・#-]/g,'').toLowerCase()
+ modal('回路内を検索','<div id="partFinder"><input type="search" id="locateQ" placeholder="部品名・端子・穴番号　例 GPIO25、R1、a14" aria-label="回路内の部品や端子" autocomplete="off">'+
+ '<div class="findMeta"><span id="locateCount" role="status"></span><button id="locateFit">全体を表示</button></div><div id="locations"></div>'+
+ '<p>部品を選ぶとその位置に移動します。端子を選ぶと、透視でつながりを確認できます。</p></div>',()=>{
+  const field=id('locateQ'),out=id('locations')
+  function fill(){
+    const q=clean(field.value)
+    const list=[]
+    candidates.forEach((it,k)=>{
+     if(!q&&it.board)return
+     const name=clean(it.title),text=clean(it.sub+' '+it.detail)
+     const rank=!q?(it.r?2:1):name===q?0:name.startsWith(q)?1:name.includes(q)?2:text.includes(q)?3:-1
+     if(rank!==-1)list.push({it,k,rank})
+    })
+    list.sort((a,b)=>a.rank-b.rank)
+    id('locateCount').textContent=!q?DOC.parts.length+' 部品　/　'+DOC.wires.length+' 配線':list.length+' 件'+(list.length>80?'（先頭80件）':'')
+    out.innerHTML=list.slice(0,80).map(({it,k})=>'<button data-locate="'+k+'"><span class="findType">'+(it.board?'穴':it.r?'端子':'部品')+'</span><span class="findText"><b>'+esc(String(it.title))+'</b><small>'+esc(it.sub)+'</small></span><span>'+esc(it.detail)+'</span></button>').join('')||'<p>一致する部品や端子がありません。</p>'
+    out.scrollTop=0
+  }
+  field.oninput=fill
+  field.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'){e.preventDefault();out.querySelector('button')?.click()}}
+  id('locateFit').onclick=()=>{closeModal();clear();fitView()}
+  out.onclick=e=>{
+   const n=e.target.closest('[data-locate]');if(!n)return
+   const {p,r}=candidates[+n.dataset.locate]
+   closeModal()
+   if(UI.guide)guideGo('close')
+   if(UI.view==='3d'||UI.view==='sch'&&(!TYPES[p.type].sch||r&&NET.info[r]?.sx==null))setView('bb')
+   if(r)jump(r)
+   else center(p)
+  }
+  fill()
+ })
+}
+function position(x,y,width,height,limit){
+ const cv=id('cv'),cam=UI.cam[UI.view]
+ const cx=cv.clientWidth, cy=cv.clientHeight
+ cam.s=clamp(Math.min((cx-44)/Math.max(width,40),(cy-112)/Math.max(height,40)),.3,limit)
+ cam.x=cx/2-x*cam.s;cam.y=cy/2-y*cam.s
+ render()
+}
+function center(p){
+ clear()
+ const b=worldBox(p,UI.view)
+ UI.sel=p.id;UI.hover=null
+ position(b[0]+b[2]/2,b[1]+b[3]/2,b[2],b[3],4)
+ refreshInspector()
+}
+function jump(r,whole=false){
+ if(!valid(r)||GS)return
+ if(!UI.xray)toggle()
+ window.Workbench.clearWire(true);probe=true
+ if(UI.guide)guideGo('close')
+ clear();pin(r)
+ if(UI.view!=='3d'){
+  const i=NET.info[r],sch=UI.view==='sch'
+  if(!whole&&i&&(sch?i.sx!=null:true))position(sch?i.sx:i.x,sch?i.sy:i.y,112,80,4)
+  else focus()
+ }
+}
 function focus(){
  if(!fixed||!box.length||UI.view==='3d'||GS)return
  const canvas=id('cv'), cam=UI.cam[UI.view]
@@ -68,8 +144,9 @@ function highlight(hover){
   box.push(...w.pts)
   paths.push('<path d="M'+w.pts.map(p=>p.join(' ')).join('L')+'"/>')
  }
+ const bridges=ratsnest(UI.view).filter(t=>t.net===root).map(t=>'<path d="M'+t.x1+' '+t.y1+' L'+t.x2+' '+t.y2+'"/>').join('')
  const marks=[...rings.values()].map(p=>'<circle class="'+(p.b?'busDot':'portDot')+'" cx="'+p.x+'" cy="'+p.y+'" r="'+(p.b?2.7:4)+'"/>').join('')
- world.insertAdjacentHTML('beforeend','<g id="traceInk" data-export-exclude="true" pointer-events="none" aria-hidden="true"><g class="traceEdge">'+paths.join('')+'</g><g class="traceLine">'+paths.join('')+'</g>'+marks+'</g>')
+ world.insertAdjacentHTML('beforeend','<g id="traceInk" data-export-exclude="true" pointer-events="none" aria-hidden="true"><g class="traceEdge">'+paths.join('')+'</g><g class="traceLine">'+paths.join('')+'</g><g class="traceMissing">'+bridges+'</g>'+marks+'</g>')
  if(fixed){
   const label=describe(refs)
   display(id('lensName'),label)
@@ -151,6 +228,7 @@ function init(){
   if(probing())edit()
   else {window.Workbench.clearWire(true);probe=true;view()}
  }
+ id('locatorBtn').onclick=id('mobileSearch').onclick=locate
  id('lensPick').onclick=focus
  id('lensClose').onclick=toggle
  id('lensClear').onclick=clear
@@ -158,9 +236,10 @@ function init(){
  window.addEventListener('keydown',e=>{
   if(e.defaultPrevented||GS||e.repeat||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||
     e.target.closest('input,textarea,select,dialog,[role="dialog"]')||!id('modal').hidden||document.querySelector('dialog[open]'))return
-  if(e.key.toLowerCase()==='x'){e.preventDefault();toggle()}
+  if(e.key.toLowerCase()==='f'){e.preventDefault();locate()}
+  else if(e.key.toLowerCase()==='x'){e.preventDefault();toggle()}
   else if(e.key==='Escape'&&fixed){e.preventDefault();clear()}
  },true)
 }
-return {init,view,toggle,highlight,pin,ref,probing,edit,clear,target,readout}
+return {init,view,toggle,locate,jump,highlight,pin,ref,probing,edit,clear,target,readout}
 })()

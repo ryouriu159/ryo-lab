@@ -492,3 +492,13 @@ body:has(#wireNote:not([hidden])) #toast,body:has(#labQuick:not([hidden])) #toas
  #lensControls{gap:4px}
  #lensBar #lensEdit{margin-left:-4px}
 }
+
+@media(min-width:541px) and (max-width:650px){
+ #lensControls #lensClose,#lensControls #lensProbe .ico{display:none}
+ #lensControls #lensLevel{width:clamp(74px,15vw,98px)}
+ #lensControls #lensAlpha{padding-right:2px}
+}
+@media(max-height:500px) and (max-width:860px){
+ #lensBar:has(#lensPick:not([hidden])){flex-direction:column;align-items:stretch;gap:0}
+ #lensRead{justify-content:center}
+}

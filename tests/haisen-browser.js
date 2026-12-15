@@ -22,11 +22,6 @@ async function main(){
   p.on('requestfailed',r=>console.log('ERROR request',r.url().slice(0,130),r.failure().errorText))
   p.setDefaultTimeout(11000)
   async function shot(n,quality=70){
-   if(process.env.GITHUB_REF_NAME==='studio/haisen-workbench'&&(["check320","check861","newphone","zoomPhone","promo","xr3focus"].includes(n)||n.startsWith('fail'))){
-    const s=(await p.screenshot({type:'jpeg',quality,timeout:20000})).toString('base64')
-    for(let i=0;i<s.length;i+=4000)console.log('SHOT_'+n+' '+s.slice(i,i+4000)+' END')
-    return
-   }
    if(!process.env.PREVIEW_DIR)return
    fs.mkdirSync(process.env.PREVIEW_DIR,{recursive:true})
    await p.screenshot({path:path.join(process.env.PREVIEW_DIR,n+'.jpg'),type:'jpeg',quality,timeout:20000})
@@ -77,6 +72,14 @@ async function main(){
    await p.locator('#traceInk').waitFor()
    assert.match(await p.locator('#lensName').innerText(),/GPIO/)
    await p.waitForTimeout(320);await shot('xrpin',84)
+   for (const [width,height] of [[667,375],[844,390],[541,360],[1366,824]]) {
+     await p.setViewportSize({width,height})
+     const fits=await p.evaluate(()=>['lensBar','lensControls','lensRead'].every(id=>{
+       const el=document.getElementById(id)
+       return el.scrollWidth<=el.clientWidth+2
+     }))
+     assert.ok(fits,'pinned view width '+width)
+   }
    await p.locator('[data-view=sch]').first().click()
    await p.locator('.portDot').first().waitFor()
    await shot('sch',76)

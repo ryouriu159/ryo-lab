@@ -1,0 +1,30 @@
+name: Wiring lab checks
+on:
+  push:
+    branches: [main, studio/haisen-workbench]
+    paths: ['games/haisen-lab.html','games/haisen/**','tests/haisen*','.github/workflows/check-haisen.yml','media/haisen-workbench.jpg']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wiring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run circuit and portfolio tests
+        run: node --test tests/*.cjs
+      - name: Simulate a circuit in Chrome
+        if: always()
+        env:
+          PREVIEW: ${{ github.ref_name == 'studio/haisen-workbench' && 'yes' || 'no' }}
+        run: |
+          mkdir -p "$HOME/.local/share/fonts"
+          (cd "$RUNNER_TEMP" && apt-get download fonts-noto-cjk && dpkg-deb -x fonts-noto-cjk*.deb cjk && cp cjk/usr/share/fonts/opentype/noto/NotoSansCJK-*.ttc "$HOME/.local/share/fonts/" && fc-cache -f) || echo "Use default fonts"
+          npm install --prefix "$RUNNER_TEMP/lab" --ignore-scripts --no-package-lock --no-audit --no-fund playwright@1.57.0
+          NODE_PATH="$RUNNER_TEMP/lab/node_modules" node tests/haisen-browser.cjs-run

@@ -1,0 +1,51 @@
+'use strict'
+const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict'),{chromium}=require('playwright')
+const mime={'.js':'application/javascript','.mjs':'application/javascript','.html':'text/html','.woff2':'font/woff2','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.css':'text/css','.json':'application/json'}
+const server=http.createServer((req,res)=>{
+ const url=new URL(req.url,'http://localhost'),p=decodeURIComponent(url.pathname)
+ if(p==='/favicon.ico')return res.writeHead(204).end()
+ if(!p.startsWith('/ryo-lab/')||p.includes('..'))return res.writeHead(404).end()
+ const f=path.resolve(p.slice(9)+(p.endsWith('/')?'index.html':''))
+ if(!f.startsWith(process.cwd()+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return res.writeHead(404).end()
+ res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(res)
+})
+async function main(){
+ await new Promise(r=>server.listen(0,'127.0.0.1',r))
+ const url='http://127.0.0.1:'+server.address().port+'/ryo-lab/games/haisen-lab.html'
+ const b=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+ const errors=[]
+ async function check(name,w,h,fn,params=''){
+  const p=await b.newPage({viewport:{width:w,height:h},locale:'ja-JP',hasTouch:w<800})
+  p.on('pageerror',e=>{errors.push(e.message);console.log('ERROR page',e.stack?.slice(0,340))})
+  p.on('console',e=>{if(e.type()==='error')console.log('ERROR console',e.text().slice(0,230))})
+  p.on('requestfailed',r=>console.log('ERROR request',r.url().slice(0,130),r.failure().errorText))
+  p.setDefaultTimeout(11000)
+  async function shot(n,quality=70){
+   if(process.env.PREVIEW!=='yes')return
+   const s=(await p.screenshot({type:'jpeg',quality,timeout:20000})).toString('base64')
+   for(let i=0;i<s.length;i+=4000)console.log('SHOT_'+n+' '+s.slice(i,i+4000)+' END')
+  }
+  try{
+   await p.goto(url+params,{waitUntil:'domcontentloaded',timeout:30000})
+   await p.waitForFunction(()=>window.DOC?.parts.length&&window.NET)
+   await p.waitForTimeout(510)
+   await fn(p,shot)
+   console.log('CHECK OK',name,w)
+  }catch(e){console.log('CHECK FAIL',name,e.stack.slice(0,780));errors.push(name);await shot('fail'+name).catch(()=>{})}
+  finally{await p.close()}
+ }
+ try{
+ await check('editor',1440,900,async(p,shot)=>{
+   await shot('before')
+   console.log('APP',await p.evaluate(()=>[DOC.name,typeof Sk,typeof Sk!=='undefined'&&typeof Sk.builtinFiles,Object.keys(TYPES).length]))
+   await p.locator('#tabPy').click()
+   await p.locator('#runBtn').click()
+   await p.waitForTimeout(900)
+   console.log('CHECK console',await p.locator('#console').innerText())
+   await p.locator('#stopBtn').click()
+ })
+ await check('phone',390,844,async(p,shot)=>{await shot('oldmobile')})
+ }finally{await b.close()}
+ assert.deepEqual(errors,[])
+}
+main().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close())

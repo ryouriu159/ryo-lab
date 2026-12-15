@@ -1159,7 +1159,11 @@ function applyHistory(from,to,label){
     $("#code").value = prior.code || ""; codeChanged(); clearErrLine();
   } else prior.code = current.code; // native textarea history stays independent
   to.push(JSON.stringify(current));
-  DOC=prior; UI.sel=null; UI.pressed={}; SIM.state={}; _before=null;
+  DOC=prior; UI.sel=null; SIM.state={}; _before=null;
+  // A wire edit must not release a latched switch. Drop only removed switches.
+  for (var key of Object.keys(UI.pressed)){
+    if (!DOC.parts.some(p=>String(p.id)===key && p.type==='tact')) delete UI.pressed[key];
+  }
   changed(); toast(label);
 }
 function undo(){ applyHistory(UNDO,REDO,"元に戻しました"); }

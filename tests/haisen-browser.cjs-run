@@ -37,11 +37,11 @@ async function main(){
  try{
  await check('editor',1440,900,async(p,shot)=>{
    await p.locator('#mainRun:not(:disabled)').waitFor()
-   await shot('desk',80)
+   await p.waitForTimeout(650);await shot('desk',80)
    console.log('APP',await p.evaluate(()=>[DOC.name,typeof Sk,Object.keys(TYPES).length,Object.keys(SAMPLES).length]))
    await p.locator('#quickBtn').click()
    await p.waitForFunction(()=>SIM.I[DOC.parts.find(q=>q.type==='led').id+'|D']>.0003)
-   await p.waitForTimeout(250);await shot('live')
+   await p.waitForTimeout(250);await shot('live',84)
    await p.locator('#scopeBtn').click()
    await p.locator('#labScope').waitFor()
    await p.locator('#simulateLab').click()
@@ -54,7 +54,7 @@ async function main(){
    await p.locator('#mainRun').click()
    await p.waitForFunction(()=>!PyEngine.isRunning())
    await p.locator('#checkBtn').click()
-   await p.locator('#labCheck [data-lc-tab=nets]').click()
+   await p.locator('#labCheck [data-lc-tab=nets][aria-pressed]').click()
    await p.locator('#labCheck [data-lc-jump]').first().click()
    await p.locator('#lcMarker').waitFor()
    await p.locator('[data-view=sch]').first().click()
@@ -82,7 +82,7 @@ async function main(){
  })
  await check('lesson',1280,800,async(p,shot)=>{
    await p.locator('[data-hl=press]').first().waitFor()
-   await shot('lesson')
+   await p.waitForTimeout(750);await shot('lesson')
    const doStep=async sel=>p.locator('#hlLesson [data-hl='+sel+']').click()
    const next=async()=>{await p.locator('#hlSuccess').waitFor();await doStep('next');await p.waitForTimeout(410)}
    await doStep('press');await p.waitForTimeout(650);await doStep('press');await next()

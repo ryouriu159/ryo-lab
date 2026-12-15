@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>配線ラボ ｜ 電子回路シミュレータ · RYO LAB</title>
 <meta name="description" content="ブレッドボードに部品を配置して回路を組み、PythonでGPIOを操作。実体図、回路図、3D表示を切り替えながら電圧や信号の変化を観察できます。">
-<meta name="theme-color" content="#0b2127">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2379efd0'/%3E%3Cpath fill='none' stroke='%23092b2c' stroke-width='3' d='M5 18h7V9h8m7 5h-7v9h-8'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="haisen/base.css?v=inspection-1">
-<link rel="stylesheet" href="haisen/workbench.css?v=inspection-1">
+<meta name="theme-color" content="#222526">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23ffc44e'/%3E%3Cpath fill='none' stroke='%23171b20' stroke-width='3' d='M5 18h7V9h8m7 5h-7v9h-8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="haisen/base.css?v=panel-2">
+<link rel="stylesheet" href="haisen/workbench.css?v=panel-2">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('haisen-lab:theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
 </head>
 <body>
@@ -18,7 +18,7 @@
    <div class="mast">
     <a href="../index.html#works" class="labHome" title="RYO LABに戻る" aria-label="RYO LABに戻る"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></svg></a>
     <button class="labMark" id="labInfo" aria-label="配線ラボの使い方">
-     <svg width="31" height="31" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#79efd0"/><path d="M7 18h5V9h8m5 5h-5v9h-8" stroke="#092b2c" stroke-width="2.1" stroke-linejoin="round"/><g fill="#092b2c"><circle cx="7" cy="18" r="2.4"/><circle cx="25" cy="14" r="2.4"/><circle cx="20" cy="9" r="2.4"/><circle cx="12" cy="23" r="2.4"/></g></svg>
+     <svg width="31" height="31" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="3" fill="#ffc44e"/><path d="M7 18h5V9h8m5 5h-5v9h-8" stroke="#171b20" stroke-width="2.1" stroke-linejoin="round"/><g fill="#171b20"><circle cx="7" cy="18" r="2.4"/><circle cx="25" cy="14" r="2.4"/><circle cx="20" cy="9" r="2.4"/><circle cx="12" cy="23" r="2.4"/></g></svg>
      <span>配線ラボ</span>
     </button>
     <div class="docTitle"><button id="renameLab" title="回路名を変更"></button><span id="savedLab"></span></div>
@@ -76,9 +76,9 @@
   </header>
 
   <aside class="lib" aria-label="部品">
-    <div class="partsTitle"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></svg> 部品 <span id="countLab">29</span><button id="favLab" title="お気に入りのみ" aria-pressed="false">☆</button></div>
-    <div class="lib-head"><span class="searchG"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M16.5 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M15 15l6 6"/></svg></span><input id="libSearch" placeholder="追加する部品を検索" aria-label="部品をさがす"><button class="ib" id="libClose" aria-label="閉じる"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>
-    <div id="catLab"></div><div id="libList"></div><div id="libHint">ドラッグで配置 ・ ☆ で登録</div>
+    <div class="partsTitle">部品表 <span id="countLab">29</span><button id="favLab" title="お気に入りのみ" aria-pressed="false">☆</button></div>
+    <div class="lib-head"><span class="searchG"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M16.5 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M15 15l6 6"/></svg></span><input id="libSearch" placeholder="部品を検索" aria-label="部品をさがす"><button class="ib" id="libClose" aria-label="閉じる"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>
+    <div id="catLab"></div><div id="libList"></div><div id="libHint">ドラッグで配置　☆ で登録</div>
   </aside>
 
   <main class="stage">
@@ -148,15 +148,15 @@
 </div>
 <div id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="mhead"><h2 id="modalTitle"></h2><button class="ib" id="modalClose" aria-label="閉じる"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div><div id="modalBody"></div></div></div>
 <div id="toast" role="status"></div>
-<script src="haisen/python.js?v=inspection-1"></script>
-<script src="haisen/engine.js?v=inspection-1"></script>
-<script src="haisen/illustrations.js?v=inspection-1"></script>
-<script src="haisen/view3d.js?v=inspection-1"></script>
-<script src="haisen/diagnostics.js?v=inspection-1"></script>
-<script src="haisen/scope.js?v=inspection-1"></script>
-<script src="haisen/lessons.js?v=inspection-1"></script>
-<script src="haisen/lens.js?v=inspection-1"></script>
-<script src="haisen/export.js?v=inspection-1"></script>
-<script src="haisen/workbench.js?v=inspection-1"></script>
+<script src="haisen/python.js?v=panel-2"></script>
+<script src="haisen/engine.js?v=panel-2"></script>
+<script src="haisen/illustrations.js?v=panel-2"></script>
+<script src="haisen/view3d.js?v=panel-2"></script>
+<script src="haisen/diagnostics.js?v=panel-2"></script>
+<script src="haisen/scope.js?v=panel-2"></script>
+<script src="haisen/lessons.js?v=panel-2"></script>
+<script src="haisen/lens.js?v=panel-2"></script>
+<script src="haisen/export.js?v=panel-2"></script>
+<script src="haisen/workbench.js?v=panel-2"></script>
 </body>
 </html>

@@ -267,12 +267,12 @@ function inspect(part,wire){
   id('inspector').prepend(ret);return
  }
  const led=DOC.parts.find(p=>p.type==='led'),pi=DOC.parts.find(p=>p.type==='rpi'),hasButton=DOC.parts.some(p=>p.type==='tact')
- area.innerHTML='<div class="overviewTitle"><span>回路の概要</span><button id="editDoc" title="名前を変更">編集</button></div>'+
+ area.innerHTML='<div class="overviewTitle"><span>回路の概要</span><button id="editDoc" title="名前を変更">名前を変更</button></div>'+
  '<h2>'+esc(DOC.name)+'</h2><div class="totals"><span>部品 <b>'+DOC.parts.length+'</b></span><span>配線 <b>'+DOC.wires.length+'</b></span></div>'+
- '<section class="instrument"><div class="readingHead">'+icon('wave')+'<b>モニター</b><span id="ledState"></span></div>'+
- '<div id="ledInfo"><span class="unitlab">'+(led?esc(led.label)+' の電流':'部品どうしをつなぐ接点')+'</span><strong id="mainValue">—</strong></div>'+
+ '<section class="instrument"><div class="readingHead"><b>測定値</b><span id="ledState"></span></div>'+
+ '<div id="ledInfo"><span class="unitlab">'+(led?esc(led.label)+' の電流':'部品どうしをつなぐ接点')+'</span><strong id="mainValue">—</strong><span id="meterDigits" aria-hidden="true" hidden></span></div>'+
  '<div id="pinList"></div><button id="scopeLink">波形を表示 '+icon('arrow')+'</button></section>'+
- (hasButton?'<div class="tryLab"><button id="simulateLab"></button><p id="demoNote"></p></div>':'')+
+ '<div class="tryLab">'+(hasButton?'<button id="simulateLab"></button>':'')+'<p id="demoNote"></p></div>'+
  '<div class="panelCommands"><button id="openPractice">'+icon('study')+' 実習メニュー</button><button id="netLab">'+icon('check')+' 接続一覧</button></div>'
  id('editDoc').onclick=rename
  id('scopeLink').onclick=scope
@@ -296,6 +296,30 @@ function inspect(part,wire){
 }
 const content=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v}
 const voltage=val=>Number.isFinite(val)&&SIM.on?(Math.abs(val)<.005?0:val).toFixed(2)+' V':'—'
+// Render the same value as the text readout, without downloading a display font.
+const numeral=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgecd','abc','abcdefg','abcdfg']
+const segments={
+ a:'M2 1h18l-3 3H5Z', b:'M21 2v16l-2 2-2-2V6Z', c:'M21 39V23l-2-2-2 2v12Z',
+ d:'M2 40h18l-3-3H5Z', e:'M1 39V23l2-2 2 2v12Z', f:'M1 2v16l2 2 2-2V6Z',
+ g:'M4 20.5 6 19h10l2 1.5-2 1.5H6Z'
+}
+function readMeter(value,isCurrent){
+ const el=id('mainValue'), lcd=id('meterDigits')
+ if(el.textContent===value&&lcd.dataset.value===value)return
+ content(el,value)
+ lcd.dataset.value=value
+ const digits=value.split(' ')[0]
+ const usable=isCurrent&&/^\d{1,3}\.\d\d$/.test(digits)
+ lcd.hidden=!usable;el.classList.toggle('meterText',usable)
+ if(!usable){lcd.replaceChildren();return}
+ let pos=0, marks=''
+ for(const char of digits){
+  if(char==='.'){marks+='<circle cx="'+(pos+1)+'" cy="38" r="2.2"/>';pos+=7;continue}
+  marks+='<g transform="translate('+pos+',0)">'+Object.entries(segments).map(([s,d])=>'<path d="'+d+'" opacity="'+(numeral[+char].includes(s)?1:.065)+'"/>').join('')+'</g>'
+  pos+=26
+ }
+ lcd.innerHTML='<svg viewBox="0 0 '+(pos+5)+' 42" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><g transform="translate(4 0) skewX(-5)">'+marks+'</g></svg><span>mA</span>'
+}
 function tick(){
  if(!DOC||!id('pocketMeter'))return
  window.LabLens?.readout()
@@ -328,16 +352,17 @@ function tick(){
  quick.hidden=!enableQuick
  if(enableQuick){
   if(!id('quickBtn')){
-   quick.innerHTML='<button id="quickBtn"></button><span id="quickStatus"></span>'
+   quick.innerHTML='<button id="quickBtn"><b id="switchTag"></b><span id="switchAct"></span></button><span id="quickStatus"></span>'
    id('quickBtn').onclick=demo
   }
   id('quickBtn').setAttribute('aria-pressed',pressed)
-  content(id('quickBtn'),call)
+  content(id('switchTag'),button.label)
+  content(id('switchAct'),call)
   content(id('quickStatus'),led?'LED '+state:'')
   quick.classList.toggle('lit',lit)
  }
  if(!id('mainValue')||id('boardLab').hidden)return
- content(id('mainValue'),!SIM.on?'—':led?Math.max(0,current).toFixed(2)+' mA':String(Object.values(NET.nets).filter(a=>a.filter(ref=>!NET.info[ref]?.board&&NET.info[ref]?.part).length>1).length))
+ readMeter(!SIM.on?'—':led?Math.max(0,current).toFixed(2)+' mA':String(Object.values(NET.nets).filter(a=>a.filter(ref=>!NET.info[ref]?.board&&NET.info[ref]?.part).length>1).length),!!led)
  content(id('ledState'),led?'LED '+state:state)
  id('ledState').classList.toggle('lit',lit)
  let pins=[]
@@ -361,10 +386,12 @@ function tick(){
   row.classList.toggle('trackedPin',!!LabLens.ref()&&netOf(LabLens.ref())===netOf(r))
  })
  if(id('simulateLab')){
+  // Keep the control in the inspector when the scope or view hides the canvas switch.
+  id('simulateLab').hidden=enableQuick&&!mobile()&&innerHeight>570
   id('simulateLab').setAttribute('aria-pressed',pressed)
   content(id('simulateLab'),call)
-  content(id('demoNote'),pi&&!run?'Pythonを実行し、入力と出力の変化を確認します。':'もう一度押すとスイッチが切り替わります。')
  }
+ content(id('demoNote'),pi&&pins.length?'GPIOの行を選ぶと、つながっている端子と配線を追えます。':led?'端子の行を選ぶと、接続先を確認できます。':button?'スイッチをもう一度押すと元に戻ります。':'')
 }
 function stopDemo(){
  if(DOC)for(const p of DOC.parts)if(p.type==='tact')delete UI.pressed[p.id]
@@ -472,7 +499,7 @@ function theme(){
  store('haisen-lab:theme',document.documentElement.dataset.theme)
 }
 function help(){
- modal('配線ラボの使い方','<div class="howLab"><h3>最初の30秒</h3><p>「実習」からLEDの点灯に挑戦できます。実習を終了すると、編集中の回路に戻ります。</p><button class="btn primary" id="startLab">最初の実習へ</button><h3>回路を作る</h3><p>部品をタップして追加し、ドラッグで配置します。端子から端子までドラッグするか、「タップ配線」で始点と終点を順に選択します。背景をドラッグして移動、ピンチやホイールで拡大できます。</p><h3>配置した部品を探す</h3><p>「回路内検索」にGPIO25、R1、a14などを入力すると、該当する端子や穴へ移動できます。モニターの電圧を選ぶと、その接続を強調します。</p><h3>透視して接続を追う</h3><p>「透視」で部品の下の穴や基板内部のつながりが見えます。配線や端子を選ぶと同じ接続が黄色で表示されます。上の端子名を押すと接続全体を拡大できます。線が重なるときは「配線を薄く」、部品を動かすときは「編集」を選びます。</p><h3>動かして調べる</h3><p>回路の計算は自動です。Pythonが必要な例題は「Python 実行」で開始します。スイッチは盤上で長押し、または画面のボタンで切り替えます。「診断」では配線の状態を、「波形」では2点の電圧を比較できます。</p><p><kbd>1</kbd> 実体図　<kbd>2</kbd> 回路図　<kbd>3</kbd> 3D　<kbd>R</kbd> 回転　<kbd>F</kbd> 回路内を検索　<kbd>X</kbd> 透視　<kbd>W</kbd> タップ配線　<kbd>Ctrl Z</kbd> 元に戻す　<kbd>Ctrl S</kbd> 保存</p><h3>シミュレーションの範囲</h3><p>数値は学習用の簡略モデルによる計算値です。Pythonはブラウザ内で動き、実機への接続は行いません。対応する機能はgpiozeroなどの一部です。外部から入手したコードは実行前に確認してください。</p><a href="../index.html#works/haisen-lab">制作ノート ↗</a></div>',()=>{
+ modal('配線ラボの使い方','<div class="howLab"><h3>最初の30秒</h3><p>「実習」からLEDの点灯に挑戦できます。実習を終了すると、編集中の回路に戻ります。</p><button class="btn primary" id="startLab">最初の実習へ</button><h3>回路を作る</h3><p>部品をタップして追加し、ドラッグで配置します。端子から端子までドラッグするか、「タップ配線」で始点と終点を順に選択します。背景をドラッグして移動、ピンチやホイールで拡大できます。</p><h3>配置した部品を探す</h3><p>「回路内検索」にGPIO25、R1、a14などを入力すると、該当する端子や穴へ移動できます。測定値の電圧を選ぶと、その接続を強調します。</p><h3>透視して接続を追う</h3><p>「透視」で部品の下の穴や基板内部のつながりが見えます。配線や端子を選ぶと同じ接続が黄色で表示されます。上の端子名を押すと接続全体を拡大できます。線が重なるときは「配線を薄く」、部品を動かすときは「編集」を選びます。</p><h3>動かして調べる</h3><p>回路の計算は自動です。Pythonが必要な例題は「Python 実行」で開始します。スイッチは盤上で長押し、または画面のボタンで切り替えます。「診断」では配線の状態を、「波形」では2点の電圧を比較できます。</p><p><kbd>1</kbd> 実体図　<kbd>2</kbd> 回路図　<kbd>3</kbd> 3D　<kbd>R</kbd> 回転　<kbd>F</kbd> 回路内を検索　<kbd>X</kbd> 透視　<kbd>W</kbd> タップ配線　<kbd>Ctrl Z</kbd> 元に戻す　<kbd>Ctrl S</kbd> 保存</p><h3>シミュレーションの範囲</h3><p>数値は学習用の簡略モデルによる計算値です。Pythonはブラウザ内で動き、実機への接続は行いません。対応する機能はgpiozeroなどの一部です。外部から入手したコードは実行前に確認してください。</p><a href="../index.html#works/haisen-lab">制作ノート ↗</a></div>',()=>{
   id('startLab').onclick=()=>{closeModal();closeSheets();LabScope.close();LabLessons.open(0)}
  })
 }

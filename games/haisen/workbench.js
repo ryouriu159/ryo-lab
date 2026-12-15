@@ -273,7 +273,8 @@ function inspect(part,wire){
  '<div id="ledInfo"><span class="unitlab">'+(led?esc(led.label)+' の電流':'部品どうしをつなぐ接点')+'</span><strong id="mainValue">—</strong><span id="meterDigits" aria-hidden="true" hidden></span></div>'+
  '<div id="pinList"></div><button id="scopeLink">波形を表示 '+icon('arrow')+'</button></section>'+
  '<div class="tryLab">'+(hasButton?'<button id="simulateLab"></button>':'')+'<p id="demoNote"></p></div>'+
- '<div class="panelCommands"><button id="openPractice">'+icon('study')+' 実習メニュー</button><button id="netLab">'+icon('check')+' 接続一覧</button></div>'
+ '<div class="panelCommands"><button id="netLab">'+icon('check')+' 接続一覧</button><button id="openPractice">'+icon('study')+' 実習書の目次</button></div>'+
+ '<button id="firstLesson"><span>電子回路実習</span><span>第1章　スイッチと電流　→</span>'+LabCourse.figure(0)+'</button>'
  id('editDoc').onclick=rename
  id('scopeLink').onclick=scope
  id('pinList').onclick=e=>{
@@ -283,6 +284,7 @@ function inspect(part,wire){
   LabLens.jump(btn.dataset.track,true)
  }
  if(hasButton)id('simulateLab').onclick=demo
+ id('firstLesson').onclick=()=>{closeSheets();LabScope.close();clearWire(true);LabLessons.open(0)}
  id('openPractice').onclick=lessons
  id('netLab').onclick=()=>{closeSheets();LabCheck.open('nets')}
  const opts=document.querySelector('#inspector .opts')
@@ -391,7 +393,7 @@ function tick(){
   id('simulateLab').setAttribute('aria-pressed',pressed)
   content(id('simulateLab'),call)
  }
- content(id('demoNote'),pi&&pins.length?'GPIOの行を選ぶと、つながっている端子と配線を追えます。':led?'端子の行を選ぶと、接続先を確認できます。':button?'スイッチをもう一度押すと元に戻ります。':'')
+ content(id('demoNote'),pi&&pins.length?'GPIOを選ぶと、接続先を表示します。':led?'端子の行を選ぶと、接続先を確認できます。':button?'スイッチをもう一度押すと元に戻ります。':'')
 }
 function stopDemo(){
  if(DOC)for(const p of DOC.parts)if(p.type==='tact')delete UI.pressed[p.id]
@@ -499,7 +501,7 @@ function theme(){
  store('haisen-lab:theme',document.documentElement.dataset.theme)
 }
 function help(){
- modal('配線ラボの使い方','<div class="howLab"><h3>最初の30秒</h3><p>「実習」からLEDの点灯に挑戦できます。実習を終了すると、編集中の回路に戻ります。</p><button class="btn primary" id="startLab">最初の実習へ</button><h3>回路を作る</h3><p>部品をタップして追加し、ドラッグで配置します。端子から端子までドラッグするか、「タップ配線」で始点と終点を順に選択します。背景をドラッグして移動、ピンチやホイールで拡大できます。</p><h3>配置した部品を探す</h3><p>「回路内検索」にGPIO25、R1、a14などを入力すると、該当する端子や穴へ移動できます。測定値の電圧を選ぶと、その接続を強調します。</p><h3>透視して接続を追う</h3><p>「透視」で部品の下の穴や基板内部のつながりが見えます。配線や端子を選ぶと同じ接続が黄色で表示されます。上の端子名を押すと接続全体を拡大できます。線が重なるときは「配線を薄く」、部品を動かすときは「編集」を選びます。</p><h3>動かして調べる</h3><p>回路の計算は自動です。Pythonが必要な例題は「Python 実行」で開始します。スイッチは盤上で長押し、または画面のボタンで切り替えます。「診断」では配線の状態を、「波形」では2点の電圧を比較できます。</p><p><kbd>1</kbd> 実体図　<kbd>2</kbd> 回路図　<kbd>3</kbd> 3D　<kbd>R</kbd> 回転　<kbd>F</kbd> 回路内を検索　<kbd>X</kbd> 透視　<kbd>W</kbd> タップ配線　<kbd>Ctrl Z</kbd> 元に戻す　<kbd>Ctrl S</kbd> 保存</p><h3>シミュレーションの範囲</h3><p>数値は学習用の簡略モデルによる計算値です。Pythonはブラウザ内で動き、実機への接続は行いません。対応する機能はgpiozeroなどの一部です。外部から入手したコードは実行前に確認してください。</p><a href="../index.html#works/haisen-lab">制作ノート ↗</a></div>',()=>{
+ modal('配線ラボの使い方','<div class="howLab"><h3>最初の30秒</h3><p>「実習書」から各章を開けます。予想と手順を読み、回路を操作した後に「記録と考察」で測定値を確認できます。終了すると、編集中の回路に戻ります。</p><button class="btn primary" id="startLab">最初の実習へ</button><h3>回路を作る</h3><p>部品をタップして追加し、ドラッグで配置します。端子から端子までドラッグするか、「タップ配線」で始点と終点を順に選択します。背景をドラッグして移動、ピンチやホイールで拡大できます。</p><h3>配置した部品を探す</h3><p>「回路内検索」にGPIO25、R1、a14などを入力すると、該当する端子や穴へ移動できます。測定値の電圧を選ぶと、その接続を強調します。</p><h3>透視して接続を追う</h3><p>「透視」で部品の下の穴や基板内部のつながりが見えます。配線や端子を選ぶと同じ接続が黄色で表示されます。上の端子名を押すと接続全体を拡大できます。線が重なるときは「配線を薄く」、部品を動かすときは「編集」を選びます。</p><h3>動かして調べる</h3><p>回路の計算は自動です。Pythonが必要な例題は「Python 実行」で開始します。スイッチは盤上で長押し、または画面のボタンで切り替えます。「診断」では配線の状態を、「波形」では2点の電圧を比較できます。</p><p><kbd>1</kbd> 実体図　<kbd>2</kbd> 回路図　<kbd>3</kbd> 3D　<kbd>R</kbd> 回転　<kbd>F</kbd> 回路内を検索　<kbd>X</kbd> 透視　<kbd>W</kbd> タップ配線　<kbd>Ctrl Z</kbd> 元に戻す　<kbd>Ctrl S</kbd> 保存</p><h3>シミュレーションの範囲</h3><p>数値は学習用の簡略モデルによる計算値です。Pythonはブラウザ内で動き、実機への接続は行いません。対応する機能はgpiozeroなどの一部です。外部から入手したコードは実行前に確認してください。</p><a href="../index.html#works/haisen-lab">制作ノート ↗</a></div>',()=>{
   id('startLab').onclick=()=>{closeModal();closeSheets();LabScope.close();LabLessons.open(0)}
  })
 }
@@ -530,7 +532,7 @@ function start(){
  document.querySelector('[data-m=extra]').onclick=more
  document.querySelector('.mobnav [data-m=lib]').title='部品'
  const act=e=>{
-  if(e.defaultPrevented||e.isComposing||document.querySelector('dialog[open]')||GS)return
+  if(e.defaultPrevented||e.isComposing||document.querySelector('dialog[open]:not(#labBook),#labBook:modal')||GS)return
   if(!id('modal').hidden){
    if(e.key==='Escape'){e.preventDefault();closeModal()}
    if(e.key==='Tab'){
@@ -570,7 +572,8 @@ function start(){
   UI.xray=true
   LabLens.view();render()
  }
- if(/^[1-5]$/.test(lesson||''))setTimeout(()=>LabLessons.open(Number(lesson)-1),160)
+ if(/^[1-7]$/.test(lesson||''))setTimeout(()=>LabLessons.open(Number(lesson)-1),160)
+ else if(params.get('course')==='1')setTimeout(lessons,140)
 }
 return {start,filter,saved,validate,recover,beforeLoad,afterLoad,python,running,inspect,files,samples,tick,pick,clearWire,wireMarker,archive,isTap:()=>tap}
 })()

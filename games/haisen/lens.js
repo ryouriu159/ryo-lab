@@ -264,7 +264,7 @@ function init(){
  strength();view()
  window.addEventListener('keydown',e=>{
   if(e.defaultPrevented||GS||e.repeat||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||
-    e.target.closest('input,textarea,select,dialog,[role="dialog"]')||!id('modal').hidden||document.querySelector('dialog[open]'))return
+    e.target.closest('input,textarea,select,dialog,[role="dialog"]')||!id('modal').hidden||document.querySelector('dialog[open]:not(#labBook),#labBook:modal'))return
   if(e.key.toLowerCase()==='f'){e.preventDefault();locate()}
   else if(e.key.toLowerCase()==='x'){e.preventDefault();toggle()}
   else if(e.key==='Escape'&&fixed){e.preventDefault();clear()}

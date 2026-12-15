@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>配線ラボ ｜ 電子回路シミュレータ · RYO LAB</title>
 <meta name="description" content="ブレッドボードに部品を配置して回路を組み、PythonでGPIOを操作。実体図、回路図、3D表示を切り替えながら電圧や信号の変化を観察できます。">
-<meta name="theme-color" content="#222526">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23ffc44e'/%3E%3Cpath fill='none' stroke='%23171b20' stroke-width='3' d='M5 18h7V9h8m7 5h-7v9h-8'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="haisen/base.css?v=panel-2">
-<link rel="stylesheet" href="haisen/workbench.css?v=panel-2">
+<meta name="theme-color" content="#18334d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' fill='%2318334d'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.6' d='M2 21h9l3-11 6 22 5-22 6 22 3-11h6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="haisen/base.css?v=classroom-1">
+<link rel="stylesheet" href="haisen/workbench.css?v=classroom-1">
+<link rel="stylesheet" href="haisen/classroom.css?v=classroom-1">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('haisen-lab:theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script>
 </head>
 <body>
@@ -18,12 +19,12 @@
    <div class="mast">
     <a href="../index.html#works" class="labHome" title="RYO LABに戻る" aria-label="RYO LABに戻る"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7"/></svg></a>
     <button class="labMark" id="labInfo" aria-label="配線ラボの使い方">
-     <svg width="31" height="31" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="3" fill="#ffc44e"/><path d="M7 18h5V9h8m5 5h-5v9h-8" stroke="#171b20" stroke-width="2.1" stroke-linejoin="round"/><g fill="#171b20"><circle cx="7" cy="18" r="2.4"/><circle cx="25" cy="14" r="2.4"/><circle cx="20" cy="9" r="2.4"/><circle cx="12" cy="23" r="2.4"/></g></svg>
+     <svg width="36" height="29" viewBox="0 0 42 32" fill="none" aria-hidden="true"><path d="M2 16h9l3-11 6 22 5-22 6 22 3-11h6" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><circle cx="2" cy="16" r="2" fill="currentColor"/><circle cx="40" cy="16" r="2" fill="currentColor"/></svg>
      <span>配線ラボ</span>
     </button>
     <div class="docTitle"><button id="renameLab" title="回路名を変更"></button><span id="savedLab"></span></div>
     <div class="actionsLab">
-     <button class="ib accentBtn" id="lessonBtn" aria-label="実習" title="実習"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5L2 8m4 3v6q6 5 12 0v-6m4-2v7"/></svg><span class="lbl">実習</span></button>
+     <button class="ib accentBtn" id="lessonBtn" aria-label="実習書を開く" title="電子回路実習の目次"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span class="lbl">実習書</span></button>
            <button class="ib txt" id="sampleBtn" title="サンプル回路"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h9l3 3v11H4z"/><path d="M7 9h6M7 12h6M7 15h3"/></svg><span class="lbl">サンプル</span></button>
       <button class="ib txt" id="fileBtn" title="保存・読み込み"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a2 2 0 0 1 2-2h3l2 2h5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">ファイル</span></button>
      <button class="ib soloLab" id="themeLab" aria-label="配色を切り替え" title="配色を切り替え"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span class="lbl">配色を切り替え</span></button>
@@ -76,7 +77,7 @@
   </header>
 
   <aside class="lib" aria-label="部品">
-    <div class="partsTitle">部品表 <span id="countLab">29</span><button id="favLab" title="お気に入りのみ" aria-pressed="false">☆</button></div>
+    <div class="partsTitle">部品 <span id="countLab">29</span><button id="favLab" title="お気に入りのみ" aria-pressed="false">☆</button></div>
     <div class="lib-head"><span class="searchG"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M16.5 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0M15 15l6 6"/></svg></span><input id="libSearch" placeholder="部品を検索" aria-label="部品をさがす"><button class="ib" id="libClose" aria-label="閉じる"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div>
     <div id="catLab"></div><div id="libList"></div><div id="libHint">ドラッグで配置　☆ で登録</div>
   </aside>
@@ -148,15 +149,17 @@
 </div>
 <div id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="mhead"><h2 id="modalTitle"></h2><button class="ib" id="modalClose" aria-label="閉じる"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div><div id="modalBody"></div></div></div>
 <div id="toast" role="status"></div>
-<script src="haisen/python.js?v=panel-2"></script>
-<script src="haisen/engine.js?v=panel-2"></script>
-<script src="haisen/illustrations.js?v=panel-2"></script>
-<script src="haisen/view3d.js?v=panel-2"></script>
-<script src="haisen/diagnostics.js?v=panel-2"></script>
-<script src="haisen/scope.js?v=panel-2"></script>
-<script src="haisen/lessons.js?v=panel-2"></script>
-<script src="haisen/lens.js?v=panel-2"></script>
-<script src="haisen/export.js?v=panel-2"></script>
-<script src="haisen/workbench.js?v=panel-2"></script>
+<script src="haisen/python.js?v=classroom-1"></script>
+<script src="haisen/engine.js?v=classroom-1"></script>
+<script src="haisen/illustrations.js?v=classroom-1"></script>
+<script src="haisen/view3d.js?v=classroom-1"></script>
+<script src="haisen/diagnostics.js?v=classroom-1"></script>
+<script src="haisen/scope.js?v=classroom-1"></script>
+<script src="haisen/course.js?v=classroom-1"></script>
+<script src="haisen/notebook.js?v=classroom-1"></script>
+<script src="haisen/lessons.js?v=classroom-1"></script>
+<script src="haisen/lens.js?v=classroom-1"></script>
+<script src="haisen/export.js?v=classroom-1"></script>
+<script src="haisen/workbench.js?v=classroom-1"></script>
 </body>
 </html>

@@ -1170,14 +1170,30 @@ function undo(){ applyHistory(UNDO,REDO,"元に戻しました"); }
 function redo(){ applyHistory(REDO,UNDO,"やり直しました"); }
 function changed(){ window.Workbench?.clearWire(); buildNetlist(DOC); prepareCircuit(); render(); refreshInspector(); scheduleSave(); updateToolbar(); }
 
-var _saveT = 0;
+var _saveT = 0, lastLocal=null, seenAuto=null;
 function saveNow(){
-  clearTimeout(_saveT);
+  clearTimeout(_saveT);_saveT=0;
   if(!DOC)return;
-  try { localStorage.setItem(STORE_KEY, snapshot()); window.Workbench?.saved(true); }
-  catch(e){window.Workbench?.saved(false);}
+  try{
+    var raw=snapshot(), main=STORE_KEY==="haisen-lab:autosave";
+    if(main&&raw===lastLocal){window.Workbench?.saved(true);return;}
+    if(main){
+      var previous=localStorage.getItem(STORE_KEY);
+      if(previous && previous!==raw && previous!==seenAuto){
+        // Preserve the other tab's work before updating the shared autosave.
+        if(!window.Workbench.archive(previous,true))throw Error("No space for the other tab's version");
+      }
+    }
+    localStorage.setItem(STORE_KEY,raw);
+    if(main){seenAuto=lastLocal=raw;}
+    window.Workbench?.saved(true);
+  }catch(e){window.Workbench?.saved(false);}
 }
-function scheduleSave(){ clearTimeout(_saveT); window.Workbench?.saved(null); _saveT = setTimeout(saveNow, 400); }
+function scheduleSave(){
+  clearTimeout(_saveT);
+  window.Workbench?.saved(null);
+  _saveT=setTimeout(function(){if(GS)scheduleSave();else saveNow();},400);
+}
 function loadSaves(){ try { return JSON.parse(localStorage.getItem(SAVES_KEY) || "{}") || {}; } catch (e) { return {}; } }
 function writeSaves(o){ try { localStorage.setItem(SAVES_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
 
@@ -1199,6 +1215,8 @@ function schFreeSpot(type, near){
 }
 function addPart(type, at){
   var t = TYPES[type];
+  window.LabLens?.edit();
+  if (!t.sch && UI.view === "sch"){ setView("bb"); at = null; }
   if (t.single && DOC.parts.some(function(p){ return p.type === type; })){ toast(t.name + " は1台までだよ"); return null; }
   begin();
   var p = { id: nid("p"), type: type, label: nextLabel(type), x: 0, y: 0, r: 0, sx: 0, sy: 0, sr: 0, props: clone(t.props || {}) };
@@ -1235,7 +1253,7 @@ function connAt(w, view){
 function partSvg(p, view){
   var t = TYPES[p.type], pressed = !!UI.pressed[p.id], sel = UI.sel === p.id;
   if (view === "bb"){ var xr = UI.xray && XRAY[p.type] ? XRAY[p.type](p) : "";
-    return '<g class="part' + (sel ? " sel" : "") + (t.isBoard ? " board" : "") + (xr ? " xr-on" : "") + '" data-pid="' + p.id + '" transform="translate(' + p.x + " " + p.y + ") rotate(" + ((p.r || 0) * 90) + ')">' + t.bb(p, pressed) + (xr ? '<g class="xr">' + xr + '</g>' : "") + '</g>'; }
+    return '<g class="part' + (sel ? " sel" : "") + (t.isBoard ? " board" : "") + (UI.xray && !t.isBoard ? " xr-on" : "") + '" data-pid="' + p.id + '" transform="translate(' + p.x + " " + p.y + ") rotate(" + ((p.r || 0) * 90) + ')">' + t.bb(p, pressed) + (xr ? '<g class="xr">' + xr + '</g>' : "") + '</g>'; }
   if (!t.sch) return "";
   var body = t.sch.draw(p, pressed), sr = p.sr || 0;
   if (sr) body = body.replace(/<g data-lbl="([-\d.]+),([-\d.]+)">/g, function(m, x, y){
@@ -1272,18 +1290,27 @@ function shade(hex, f){
   return "rgb(" + t(r) + "," + t(g) + "," + t(b) + ")";
 }
 
+function paintCamera(){
+  if(UI.view==="3d")return;
+  var cam=UI.cam[UI.view], t="translate("+cam.x+" "+cam.y+") scale("+cam.s+")";
+  $("#world").setAttribute("transform",t);
+  $("#gridBB").setAttribute("patternTransform",t);
+  $("#gridSCH").setAttribute("patternTransform",t);
+  $("#scaleLab").textContent=Math.round(cam.s*100)+"%";
+  if(UI.hover){ UI.hover=null; drawHover(); }
+}
 function render(){
   var view = UI.view, s = [];
   if (view === "3d"){
     $("#cv").style.visibility = "hidden"; $("#v3d").hidden = false;
     $("#emptyHint").hidden = !!DOC.parts.length; $("#routeBtn").hidden = true;
     $("#ratsInfo").textContent = "ドラッグで回転・ピンチ（ホイール）で拡大・2本指（Shift+ドラッグ）で移動。スイッチはタップで切り替え";
+    $("#tip").hidden = true;
+    window.LabLens?.view();
     View3D.show(); return;
   }
   $("#cv").style.visibility = ""; $("#v3d").hidden = true;
-  var cam = UI.cam[view];
-  $("#world").setAttribute("transform", "translate(" + cam.x + " " + cam.y + ") scale(" + cam.s + ")");
-  ["gridBB", "gridSCH"].forEach(function(id){ $("#" + id).setAttribute("patternTransform", "translate(" + cam.x + " " + cam.y + ") scale(" + cam.s + ")"); });
+  paintCamera();
   $("#bgrect").setAttribute("fill", view === "bb" ? "url(#gridBB)" : "url(#gridSCH)");
   $("#cv").setAttribute("data-view", view);
   if (view === "bb"){
@@ -1304,9 +1331,11 @@ function render(){
   }
   if (!(view === "bb" && guideState())) s.push('<g class="rats">' + ratsnest(view).map(function(l){ return '<line x1="' + l.x1 + '" y1="' + l.y1 + '" x2="' + l.x2 + '" y2="' + l.y2 + '"/>'; }).join("") + '</g>');
   if (view === "sch" && UI.showVolt) s.push('<g id="vlabels">' + voltLabelsSvg() + '</g>');
-  if (UI.sel && partById(UI.sel)){ var b = worldBox(partById(UI.sel), view); s.push('<rect class="selbox" x="' + (b[0] - 4) + '" y="' + (b[1] - 4) + '" width="' + (b[2] + 8) + '" height="' + (b[3] + 8) + '" rx="3"/>'); }
+  if (UI.sel && partById(UI.sel) && (view==="bb" || TYPES[partById(UI.sel).type].sch)){ var b = worldBox(partById(UI.sel), view); s.push('<rect class="selbox" x="' + (b[0] - 4) + '" y="' + (b[1] - 4) + '" width="' + (b[2] + 8) + '" height="' + (b[3] + 8) + '" rx="3"/>'); }
   s.push('<g id="hoverlay"></g><g id="templayer"></g>');
   $("#world").innerHTML = s.join("");
+  window.LabLens?.view();
+  window.Workbench?.wireMarker();
   drawHover();
   updateDynamic(0);
   var empty = !DOC.parts.length;
@@ -1437,7 +1466,7 @@ var XRAY = {
     return s;
   }
 };
-function toggleXray(){ UI.xray = !UI.xray; try { localStorage.setItem("haisen-lab:xray", UI.xray ? "1" : ""); } catch (e) {} $("#xrBtn").style.color = UI.xray ? "var(--accent)" : ""; render(); updateSig(); if (UI.xray) toast("透視：ICの中のNANDや、集合抵抗・スイッチの中身が見えるよ（⚡信号と一緒に使うと1/0の色もつく）"); }
+function toggleXray(){ window.LabLens.toggle(); }
 
 function updateSig(){
   document.querySelectorAll(".xr [data-pr]").forEach(function(el){
@@ -1447,7 +1476,7 @@ function updateSig(){
   if (!UI.sig) return;
   document.querySelectorAll(".w-sig").forEach(function(el){
     var v = SIM.on ? netVolt(el.getAttribute("data-wr")) : null, hi = v !== null && v > 2.5;
-    el.setAttribute("class", "w-sig " + (v === null ? "lo" : hi ? "hi" : "lo"));
+    el.setAttribute("class","w-sig "+(v==null?"unknown":hi?"hi":"lo"));
   });
 }
 var SIG_EXPL = {
@@ -1459,14 +1488,17 @@ var SIG_EXPL = {
 };
 function renderSigInfo(){
   var box = $("#sigInfo"); $("#sigBtn").style.color = UI.sig ? "var(--accent)" : "";
-  if (!UI.sig){ box.hidden = true; return; }
-  box.hidden = false;
-  var ex = SIG_EXPL[DOC.name], h = '<div class="lg"><span style="color:#ff8a1f">1（5V）</span><span style="color:#8c939a">0（0V）</span></div>';
-  h += SIM.on ? "スイッチのつまみをクリックすると、線の色と7セグがすぐ変わるよ。ICをタップすると各ゲートの入力・出力が右に出る。" : "シミュレーションがOFFだと色が出ないよ（右のパネルでONにしてね）。";
-  if (ex) h += '<details open><summary>' + esc(ex[0]) + '</summary>' + ex[1].map(function(t){ return "<p>・" + esc(t) + "</p>"; }).join("") + '</details>';
-  box.innerHTML = h;
+  if(!UI.sig||UI.view==="3d"){box.hidden=true;return;}
+  box.hidden=false;
+  var ex=SIG_EXPL[DOC.name];
+  var h='<div class="lg"><span style="color:var(--high-logic)">2.5 V 超</span><span>2.5 V 以下</span><button id="sigOff" aria-label="信号表示を終了">×</button></div>';
+  if(!SIM.on)h+='<p>計算を停止中です。</p>';
+  if(ex)h+='<details><summary>'+esc(ex[0])+' の解説</summary>'+ex[1].map(function(t){return "<p>"+esc(t)+"</p>"}).join("")+'</details>';
+  box.innerHTML=h;
+  $("#sigOff").onclick=toggleSig;
 }
 function toggleSig(){
+  if(UI.view==="3d"){setView("bb");UI.sig=false;}
   UI.sig = !UI.sig; try { localStorage.setItem("haisen-lab:sig", UI.sig ? "1" : ""); } catch (e) {}
   render(); renderSigInfo(); updateSig();
 }
@@ -1525,6 +1557,7 @@ function sound(on){
 function drawHover(){
   var g = $("#hoverlay"); if (!g) return;
   var h = UI.hover, tip = $("#tip");
+  window.LabLens?.highlight(h?.c.ref);
   if (!h || !NET){ g.innerHTML = ""; tip.hidden = true; return; }
   var root = netOf(h.c.ref), s = [];
   var refs = NET.nets[root] || [h.c.ref];
@@ -1536,10 +1569,12 @@ function drawHover(){
   g.innerHTML = s.join("");
   var name = connName(h.c), v = SIM.on ? netVolt(h.c.ref) : null;
   var others = refs.filter(function(r){ var i = NET.info[r]; return i && !i.board && r !== h.c.ref; }).map(function(r){ var i = NET.info[r]; return i.part.label + " " + shortPin(i); });
-  tip.innerHTML = '<b>' + esc(name) + '</b>' + (v != null ? '<span class="tv">' + v.toFixed(2) + ' V</span>' : "") + (others.length ? '<div class="tc">つながり: ' + esc(others.slice(0, 6).join("、")) + (others.length > 6 ? " ほか" : "") + '</div>' : '<div class="tc">どこにもつながってない</div>');
+  tip.innerHTML = '<b>' + esc(name) + '</b>' + (v != null ? '<span class="tv">' + v.toFixed(2) + ' V</span>' : "") + (others.length ? '<div class="tc">つながり: ' + esc(others.slice(0, 6).join("、")) + (others.length > 6 ? " ほか" : "") + '</div>' : '<div class="tc">ほかの部品への接続なし</div>');
   var r = $("#cv").getBoundingClientRect(), c = UI.cam[view];
-  tip.style.left = Math.min(r.width - 230, h.x * c.s + c.x + 14) + "px"; tip.style.top = (h.y * c.s + c.y + 14) + "px";
   tip.hidden = false;
+  var px=h.x*c.s+c.x, py=h.y*c.s+c.y, tw=tip.offsetWidth, th=tip.offsetHeight;
+  tip.style.left= Math.max(6,px+tw+22>r.width ? px-tw-13 : px+13)+"px";
+  tip.style.top= Math.max(6,py+th+22>r.height ? py-th-13 : py+13)+"px";
 }
 function shortPin(i){ var n = i.name || i.pin; return n.replace(/（.*?）/g, ""); }
 function connName(c){
@@ -1559,8 +1594,8 @@ function carriedEnds(points, view, excludeWire){
   DOC.wires.forEach(function(w){ if (w.view !== view || w.id === excludeWire) return; [0, w.pts.length - 1].forEach(function(i){ if (keys[key(w.pts[i][0], w.pts[i][1])]) ends.push({ w: w, i: i, x: w.pts[i][0], y: w.pts[i][1] }); }); });
   return ends;
 }
-function startMove(p, w){
-  var view = UI.view, parts = [p], pins = partWorldPins(p, view).map(function(q){ return [q.x, q.y]; });
+function attachedGroup(p, view){
+  var parts = [p], pins = partWorldPins(p, view).map(function(q){ return [q.x, q.y]; });
   if (view === "bb" && TYPES[p.type].isBoard){
     var holeKeys = {}; pins.forEach(function(q){ holeKeys[key(q[0], q[1])] = true; });
     DOC.parts.forEach(function(o){ if (o === p || TYPES[o.type].isBoard) return; var wp = partWorldPins(o, "bb"); if (wp.some(function(q){ return q.kind === "lead" && holeKeys[key(q.x, q.y)]; })){ parts.push(o); wp.forEach(function(q){ pins.push([q.x, q.y]); }); } });
@@ -1570,20 +1605,33 @@ function startMove(p, w){
   var whole = [];
   Object.keys(byWire).forEach(function(id){ if (byWire[id].length >= 2){ var wr = wireById(id); whole.push({ w: wr, pts: clone(wr.pts) }); } });
   var wholeIds = {}; whole.forEach(function(x){ wholeIds[x.w.id] = true; });
-  GS = { type: "move", start: w, parts: parts.map(function(q){ return { p: q, x: view === "bb" ? q.x : q.sx, y: view === "bb" ? q.y : q.sy }; }), ends: ends.filter(function(e){ return !wholeIds[e.w.id]; }), whole: whole, moved: false };
+  return {parts:parts, whole:whole, ends:ends.filter(function(e){return !wholeIds[e.w.id];})};
+}
+function startMove(p, w){
+  var view=UI.view, group=attachedGroup(p,view);
+  GS = { type: "move", start: w, parts: group.parts.map(function(q){ return { p: q, x: view === "bb" ? q.x : q.sx, y: view === "bb" ? q.y : q.sy }; }), ends: group.ends, whole: group.whole, moved: false };
 }
 function onDown(e){
   if (e.pointerType === "mouse" && e.button !== 0 && e.button !== 1) return;
-  if (e.defaultPrevented || window.Workbench?.pick(e)) return;
+  if (e.defaultPrevented) return;
+  if(e.pointerType==="touch")UI.hover=null;
+  if(Object.keys(_pointers).length>=2)return;
+  $("#cv").setPointerCapture(e.pointerId);
   _pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
   var ids = Object.keys(_pointers);
   if (ids.length === 2){ if(_before){DOC=JSON.parse(_before);_before=null;buildNetlist(DOC);prepareCircuit();render();}
     if(GS?.type==="press"){delete UI.pressed[GS.p.id]; SIM.dirty=true;}
-    GS = { type: "pinch", d0: dist2(), s0: UI.cam[UI.view].s, cam0: clone(UI.cam[UI.view]), mid0: mid2() }; return; }
-  $("#cv").setPointerCapture(e.pointerId);
+    GS = { type: "pinch", d0: Math.max(1,dist2()), s0: UI.cam[UI.view].s, cam0: clone(UI.cam[UI.view]), mid0: mid2() }; return; }
   closeMenus();
   var w = toWorld(e), view = UI.view;
   if (e.button === 1 || e.altKey){ GS = { type: "pan", sx: e.clientX, sy: e.clientY, cam0: clone(UI.cam[view]) }; return; }
+  // Commit taps on release, so a second finger can still start a pinch.
+  var tapMode=window.Workbench?.isTap();
+  var probe=!tapMode&&window.LabLens?.target(e,w);
+  if(tapMode||probe){
+    GS={type:"pick", probe:probe, sx:e.clientX, sy:e.clientY, cam0:clone(UI.cam[view])};
+    return;
+  }
   var t = e.target.closest ? e.target.closest("[data-wend],[data-bend],[data-act],[data-wid],[data-pid]") : null;
   var wg = t && t.closest("[data-wid]"), pg = t && t.closest("[data-pid]");
   if (t && t.hasAttribute("data-wend")){ var wr = wireById(wg.getAttribute("data-wid")); begin(); GS = { type: "wend", w: wr, i: +t.getAttribute("data-wend") ? wr.pts.length - 1 : 0 }; return; }
@@ -1635,6 +1683,7 @@ function mid2(){ var a = Object.keys(_pointers).map(function(k){ return _pointer
 function onMove(e){
   if (_pointers[e.pointerId]){ _pointers[e.pointerId] = { x: e.clientX, y: e.clientY }; }
   if (!GS){
+    if(e.pointerType==="touch"||UI.view==="3d")return;
     if (e.target.closest && e.target.closest("#cv")){
       var w0 = toWorld(e), cn = connAt(w0, UI.view);
       var nh = cn ? { x: cn.x, y: cn.y, c: cn.c } : null;
@@ -1643,13 +1692,17 @@ function onMove(e){
     return;
   }
   var w = toWorld(e), view = UI.view, cam = UI.cam[view];
+  if (GS.type==="pick"){
+    if (Math.hypot(e.clientX-GS.sx,e.clientY-GS.sy)<8)return;
+    GS.type="pan"; GS.click=false;
+  }
   switch (GS.type){
     case "pinch": {
       var d = dist2(), m = mid2(), r = $("#cv").getBoundingClientRect(), s = clamp(GS.s0 * d / GS.d0, 0.3, 6);
       var wx = (GS.mid0.x - r.left - GS.cam0.x) / GS.cam0.s, wy = (GS.mid0.y - r.top - GS.cam0.y) / GS.cam0.s;
-      cam.s = s; cam.x = m.x - r.left - wx * s; cam.y = m.y - r.top - wy * s; rafRender(); break;
+      cam.s = s; cam.x = m.x - r.left - wx * s; cam.y = m.y - r.top - wy * s; paintCamera(); break;
     }
-    case "pan": cam.x = GS.cam0.x + e.clientX - GS.sx; cam.y = GS.cam0.y + e.clientY - GS.sy; if (Math.abs(e.clientX - GS.sx) + Math.abs(e.clientY - GS.sy) > 3) GS.click = false; render(); break;
+    case "pan": cam.x = GS.cam0.x + e.clientX - GS.sx; cam.y = GS.cam0.y + e.clientY - GS.sy; if (Math.abs(e.clientX - GS.sx) + Math.abs(e.clientY - GS.sy) > 3) GS.click = false; paintCamera(); break;
     case "move": {
       var dx = snap(w[0] - GS.start[0]), dy = snap(w[1] - GS.start[1]);
       if (!dx && !dy && !GS.moved) break;
@@ -1679,6 +1732,13 @@ function onUp(e){
   if(e.type==="pointercancel" && _before){DOC=JSON.parse(_before);_before=null;GS=null;UI.sel=null;changed();return;}
   var g = GS; GS = null;
   switch (g.type){
+    case "pick":
+      UI.hover=null;
+      if(e.type!=="pointercancel"&&Math.hypot(e.clientX-g.sx,e.clientY-g.sy)<8){
+        if(g.probe)window.LabLens.pin(g.probe);
+        else window.Workbench.pick({clientX:g.sx,clientY:g.sy,button:0,preventDefault:function(){}});
+      }
+      break;
     case "pinch": GS = null; break;
     case "press": delete UI.pressed[g.p.id]; SIM.dirty = true; if (UI.sel !== g.p.id){ UI.sel = g.p.id; refreshInspector(); } rafRender(); break;
     case "newwire": {
@@ -1715,15 +1775,16 @@ function onWheel(e){
     var mx = e.clientX - r.left, my = e.clientY - r.top, wx = (mx - cam.x) / cam.s, wy = (my - cam.y) / cam.s;
     cam.s = s; cam.x = mx - wx * s; cam.y = my - wy * s;
   } else { cam.x -= e.deltaX; cam.y -= e.deltaY; }
-  UI.hover = null; render();
+  paintCamera();
 }
 function onDbl(e){
+  if (window.Workbench?.isTap() || (UI.xray && window.LabLens?.probing())) return;
   var t = e.target.closest && e.target.closest("[data-bend]");
   if (t){ var w = wireById(t.closest("[data-wid]").getAttribute("data-wid")); begin(); w.pts.splice(+t.getAttribute("data-bend"), 1); commit(); return; }
   var pg = e.target.closest && e.target.closest("[data-pid]");
-  if (pg){ UI.sel = pg.getAttribute("data-pid"); setTab("prop"); refreshInspector(); }
+  if (pg){ UI.sel = pg.getAttribute("data-pid"); setTab("prop"); refreshInspector(); updateToolbar(); }
 }
-function zoomBy(f){ if (UI.view === "3d"){ View3D.zoom(f); return; } var cam = UI.cam[UI.view], r = $("#cv").getBoundingClientRect(), mx = r.width / 2, my = r.height / 2, wx = (mx - cam.x) / cam.s, wy = (my - cam.y) / cam.s; cam.s = clamp(cam.s * f, 0.3, 6); cam.x = mx - wx * cam.s; cam.y = my - wy * cam.s; render(); }
+function zoomBy(f){ if (UI.view === "3d"){ View3D.zoom(f); return; } var cam = UI.cam[UI.view], r = $("#cv").getBoundingClientRect(), mx = r.width / 2, my = r.height / 2, wx = (mx - cam.x) / cam.s, wy = (my - cam.y) / cam.s; cam.s = clamp(cam.s * f, 0.3, 6); cam.x = mx - wx * cam.s; cam.y = my - wy * cam.s; paintCamera(); }
 function fitView(view){
   view = view || UI.view;
   if (view === "3d"){ View3D.fit(); return; }
@@ -1740,8 +1801,20 @@ function fitView(view){
 
 /* ---------- 編集コマンド ---------- */
 function rotateSel(){
-  var p = partById(UI.sel); if (!p) return;
+  var p = partById(UI.sel); if (!p || GS || (UI.view==="sch"&&!TYPES[p.type].sch)) return;
   begin();
+  if (TYPES[p.type].isBoard){
+    // Rotate mounted components, internal jumpers and attached ends together.
+    var group=attachedGroup(p,"bb"), b=worldBox(p,"bb");
+    var x=snap(b[0]+b[2]/2), y=snap(b[1]+b[3]/2);
+    var turn=function(pt){return [x-(pt[1]-y),y+(pt[0]-x)];};
+    group.parts.forEach(function(q){
+      var pos=turn([q.x,q.y]); q.x=pos[0];q.y=pos[1];q.r=((q.r||0)+1)%4;
+    });
+    group.whole.forEach(function(a){a.w.pts=a.pts.map(turn);});
+    group.ends.forEach(function(a){a.w.pts[a.i]=turn([a.x,a.y]);});
+    commit();return;
+  }
   var view = UI.view === "3d" ? "bb" : UI.view, before = partWorldPins(p, view);
   if (view === "bb") p.r = ((p.r || 0) + 1) % 4; else p.sr = ((p.sr || 0) + 1) % 4;
   var after = partWorldPins(p, view), map = {};
@@ -2197,8 +2270,9 @@ var SAMPLES = {
     return d; } }
 };
 function loadDoc(d, msg){
-  window.Workbench?.beforeLoad();
   window.LabLessons?.reset();
+  window.Workbench?.beforeLoad(d);
+  window.LabLens?.clear();
   window.LabCheck?.reset();
   clearTimeout(_saveT); clearTimeout(_codeT);
   HW.gpio = {}; HW.manual = {}; SIM.t = 0; SIM.V = {}; SIM.I = {}; SIM.last = null; SIM.warnings = [];
@@ -2222,6 +2296,7 @@ function loadDoc(d, msg){
 
 /* ---------- インスペクタ ---------- */
 function refreshInspector(){
+  updateToolbar();
   var box = $("#inspector"), s = [];
   var p = partById(UI.sel), w = p ? null : wireById(UI.sel);
   if (p){
@@ -2774,7 +2849,21 @@ function codeDirty(){ DOC.code = $("#code").value; scheduleSave(); }
 /* ---------- 画面まわり ---------- */
 function $(s, r){ return (r || document).querySelector(s); }
 function toast(t){ var el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove("show"); }, 2400); }
-function setView(v){ window.Workbench?.clearWire(); UI.view = v; UI.hover = null; document.querySelectorAll(".viewtabs button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-view") === v); b.setAttribute("aria-selected", b.getAttribute("data-view") === v); }); render(); }
+function setView(v){
+  if(GS)return;
+  window.Workbench?.clearWire(v==="3d");
+  $("#tip").hidden=true;
+  if(v!=="bb" && UI.guide){ UI.guide=null;renderGuide(); }
+  UI.view = v; UI.hover = null;
+  var p=partById(UI.sel), w=wireById(UI.sel);
+  if((w&&w.view!==(v==="3d"?"bb":v))||(v==="sch"&&p&&!TYPES[p.type].sch)){
+    UI.sel=null;refreshInspector();
+  }
+  document.querySelectorAll(".viewtabs button").forEach(function(b){
+    b.classList.toggle("on", b.dataset.view===v);b.setAttribute("aria-selected",b.dataset.view===v);
+  });
+  render();renderSigInfo();window.Workbench?.tick();
+}
 function setTab(t){ UI.tab = t; document.querySelectorAll(".sidetabs button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab") === t); }); $("#paneProp").hidden = t !== "prop"; $("#panePy").hidden = t !== "py"; if (t === "py") setTimeout(codeChanged, 0); }
 function updateToolbar(){ $("#undoBtn").disabled = !UNDO.length; $("#redoBtn").disabled = !REDO.length; var has = !!UI.sel; $("#rotBtn").disabled = !partById(UI.sel); $("#delBtn").disabled = !has; }
 function syncChatter(){ var a = $("#o_chat"), b = $("#o_chat2"); if (a) a.checked = UI.chatter; if (b) b.checked = UI.chatter; }
@@ -2896,7 +2985,8 @@ function toggleGuide(){
   if (UI.guide){ guideGo("close"); return; }
   var i = 0; try { i = +(localStorage.getItem("haisen-lab:guide") || 0) || 0; } catch (e) {}
   UI.guide = { i: i }; UI.sel = null; refreshInspector();
-  if (UI.view === "sch") setView("bb");
+  if (UI.view !== "bb") setView("bb");
+  window.LabLens?.clear();
   render(); renderGuide(); renderWarnings();
   toast("手順モード：「進む」「戻る」で1つずつ表示するよ（キーボードの ← → でもOK）");
 }
@@ -2919,7 +3009,13 @@ function frame(ts){
 }
 
 function onKey(e){
-  if (e.defaultPrevented || !$("#modal").hidden || e.target.closest('[role="dialog"],dialog') || e.isComposing || e.altKey) return;
+  if(GS && e.key==="Escape"){
+    e.preventDefault();
+    if (_before) { DOC=JSON.parse(_before); _before=null; }
+    if (GS.type==="press"){delete UI.pressed[GS.p.id];SIM.dirty=true;}
+    GS=null; _pointers={};UI.sel=UI.hover=null;changed();return;
+  }
+  if (GS || e.defaultPrevented || !$("#modal").hidden || e.target.closest('[role="dialog"],dialog') || e.isComposing || e.altKey) return;
   var tag = (e.target.tagName || "").toLowerCase();
   if (tag === "input" || tag === "textarea" || tag === "select") return;
   var mod = e.ctrlKey || e.metaKey;
@@ -2936,12 +3032,14 @@ function onKey(e){
 
 function init(){
   var saved = null;
-  try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) {}
+  try { seenAuto=localStorage.getItem(STORE_KEY);saved=JSON.parse(seenAuto||"null"); }
+  catch(e){if(seenAuto)window.Workbench.recover();}
   if (saved)try{ DOC=window.Workbench.validate(saved); }catch(e){ window.Workbench.recover(); }
   if(!DOC){
     DOC=SAMPLES.ex4.make();
     DOC.code=DOC.code.replace("sleep(1)","sleep(0.03)");
   }
+  if(saved&&DOC)lastLocal=snapshot();
   buildLibrary();
   $("#code").value = DOC.code || "";
   var cv = $("#cv");
@@ -2999,6 +3097,8 @@ function init(){
   $("#sheetClose").addEventListener("click", function(){ document.body.classList.remove("m-side"); });
   $("#libClose").addEventListener("click", function(){ document.body.classList.remove("m-lib"); });
   window.addEventListener("resize", function(){ render(); if (UI.view === "3d") View3D.resize(); });
+  window.LabLens.init();
+  renderSigInfo();
   window.Workbench.python();
   changed(); codeChanged(); updateRunUI(); setTab("prop");
   setTimeout(function(){ fitView("bb"); fitView("sch"); render(); }, 50);

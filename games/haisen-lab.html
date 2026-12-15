@@ -44,9 +44,9 @@
       <button class="ib" id="rotBtn" title="回転（R）" aria-label="回転"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a6 6 0 1 1-2-4.5"/><path d="M16 3v4h-4"/></svg><span class="lbl">回転</span></button>
       <button class="ib" id="delBtn" title="削除（Delete）" aria-label="削除"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"/></svg><span class="lbl">削除</span></button>
       <span class="sep"></span>
-      <button class="ib txt" id="xrBtn" title="ICや部品の中身を透かして表示"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6z"/><circle cx="10" cy="10" r="2.5"/></svg><span class="lbl">透視</span></button>
-      <button class="ib txt" id="sigBtn" title="線の1/0（電気の流れ）を色で表示"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 4 11h5l-1 7 7-9h-5z"/></svg><span class="lbl">信号</span></button>
-      <button class="ib txt" id="guideBtn" title="配線の手順を1本ずつ表示"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h3M4 10h3M4 16h3"/><path d="M10 4h6M10 10h6M10 16h6"/></svg><span class="lbl">手順</span></button>
+      <button class="ib txt" id="xrBtn" aria-pressed="false" aria-controls="lensBar" aria-label="透視" title="透視の切り替え（X）"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6z"/><circle cx="10" cy="10" r="2.5"/></svg><span class="lbl">透視</span></button>
+      <button class="ib txt" id="sigBtn" aria-label="信号表示" title="電圧で配線を色分け"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 4 11h5l-1 7 7-9h-5z"/></svg><span class="lbl">信号</span></button>
+      <button class="ib txt" id="guideBtn" aria-label="組み立て手順" title="配線の手順を1本ずつ表示"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h3M4 10h3M4 16h3"/><path d="M10 4h6M10 10h6M10 16h6"/></svg><span class="lbl">手順</span></button>
       <button class="ib " id="wireLab" aria-label="タップ配線" title="タップ配線"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 6h6v12h4"/></svg><span class="lbl">タップ配線</span></button>
     </div>
     <div class="tools metricTools">
@@ -56,6 +56,20 @@
      <button class="ib soloLab" id="moreLab" aria-label="操作一覧" title="操作一覧"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg><span class="lbl">操作一覧</span></button>
     </div>
    </div>
+   <section id="lensBar" aria-label="透視と接続の設定" hidden>
+     <div id="lensControls">
+      <label id="lensAlpha"><span>透け具合</span><input type="range" id="lensLevel" aria-label="透け具合" min="20" max="95" value="78"><output for="lensLevel" id="lensPercent">78%</output></label>
+      <button id="lensBus" aria-label="基板の内部配線" title="ブレッドボード内部でつながる穴を表示" aria-pressed="true">内部配線</button>
+      <button id="lensProbe" title="端子や配線を選んで接続を追う" aria-pressed="true"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></svg><span>接続を追う</span></button>
+      <button id="lensClose" title="透視を閉じる" aria-label="透視を閉じる">×</button>
+     </div>
+     <div id="lensRead">
+       <span id="lensHint">端子か配線を選んで接続先を確認</span>
+       <button id="lensPick" aria-label="選んだ接続を拡大" title="接続全体を画面に収める" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M10 7v6m-3-3h6"/></svg><span id="lensName"></span></button>
+       <output id="lensVolt" hidden></output>
+       <button id="lensClear" hidden>解除</button>
+     </div>
+   </section>
   </header>
 
   <aside class="lib" aria-label="部品">
@@ -137,6 +151,8 @@
 <script src="haisen/diagnostics.js"></script>
 <script src="haisen/scope.js"></script>
 <script src="haisen/lessons.js"></script>
+<script src="haisen/lens.js"></script>
+<script src="haisen/export.js"></script>
 <script src="haisen/workbench.js"></script>
 </body>
 </html>

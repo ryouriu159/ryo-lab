@@ -48,7 +48,7 @@ function validate(d){
  })
  const wires=d.wires.map(w=>{
   if(!w||!['sch','bb'].includes(w.view)||!Array.isArray(w.pts)||w.pts.length<2||w.pts.length>2048)bad()
-  return {id:identifier(w.id,'w'),view:w.view,color:/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(w.color)?w.color:'#2e6fd6',
+  return {...(typeof w.note==='string'?{note:w.note.slice(0,500)}:{}),id:identifier(w.id,'w'),view:w.view,color:/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(w.color)?w.color:'#2e6fd6',
    pts:w.pts.map(q=>{if(!Array.isArray(q)||q.length!==2)bad();return q.map(coord)})}
  })
  const next=Number.isSafeInteger(d.next)&&d.next<1e10?Math.max(counter,d.next):counter
@@ -58,10 +58,29 @@ function recover(){
  try{const raw=localStorage.getItem(mainKey); if(raw&&!store(mainKey+':recovery',raw))STORE_KEY=mainKey+':new'}catch{}
  setTimeout(()=>toast('前回のデータを開けませんでした。ファイルから元データを取得できます。'),800)
 }
-function beforeLoad(){
+const historyKey='haisen-lab:versions'
+function versions(){
+ try{const a=JSON.parse(read(historyKey,'[]'));return Array.isArray(a)?a.filter(x=>x&&typeof x.raw==='string'&&typeof x.name==='string').slice(0,6):[]}catch{return []}
+}
+function archive(raw,other=false){
+ try{
+  const d=JSON.parse(raw), entry={name:String(d.name||'無題の回路'),t:Date.now(),raw,other}
+  const arr=[entry,...versions().filter(v=>v.raw!==raw)].slice(0,6)
+  while(arr.length){
+   if(store(historyKey,JSON.stringify(arr)))return true
+   arr.pop()
+  }
+ }catch{}
+ return false
+}
+function beforeLoad(next){
  clearWire(true)
  window.LabScope?.close()
- if(STORE_KEY===mainKey&&DOC)store(restoreKey,snapshot())
+ if(STORE_KEY===mainKey&&DOC&&DOC!==next){
+  const raw=snapshot()
+  if(!store(restoreKey,raw))toast('直前の回路を保存できませんでした。端末の容量を確認してください。')
+  archive(raw)
+ }
 }
 function afterLoad(){
  title();tick()
@@ -86,11 +105,12 @@ function openProject(d,message){
 function files(){
  const saves=loadSaves()
  const rows=Object.keys(saves).filter(k=>saves[k]?.doc).sort((a,b)=>saves[b].t-saves[a].t)
- const restore=read(restoreKey)
+ const restore=read(restoreKey), backups=versions()
+ const timeline=backups.length?'<details class="historyLab"><summary>最近の回路を復元（'+backups.length+'件）</summary>'+backups.map((r,i)=>'<button data-history="'+i+'"><b>'+esc((r.other?'別タブ ・ ':'')+r.name)+'</b><time>'+new Date(r.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</time></button>').join('')+'</details>':''
  modal('ファイル',
   '<div class="fileLab"><label for="saveName">このブラウザに名前をつけて保存</label><div class="row"><input id="saveName" maxlength="40" value="'+esc(DOC.name)+'"><button class="btn primary" id="saveDo">保存</button></div>'+
   (rows.length?'<div class="savelist">'+rows.map((name,i)=>'<div class="saverow"><button class="linkish" data-open="'+i+'"><b>'+esc(name)+'</b><span>'+new Date(saves[name].t).toLocaleString('ja-JP')+'</span></button><button class="btn ghost danger sm" data-remove="'+i+'">削除</button></div>').join('')+'</div>':'')+
-  '<h3>ファイルで持ち運ぶ</h3><div class="fileBtns"><button class="btn" id="jsonLab">回路を保存 (.json)</button><button class="btn" id="readLab">回路を開く (.json)</button><button class="btn" id="pyLab">Pythonを保存 (.py)</button><button class="btn" id="pasteLab">文字列で入出力</button></div>'+
+  timeline+'<h3>ファイルで持ち運ぶ</h3><div class="fileBtns"><button class="btn" id="jsonLab">回路を保存 (.json)</button><button class="btn" id="readLab">回路を開く (.json)</button><button class="btn" id="pyLab">Pythonを保存 (.py)</button><button class="btn" id="pasteLab">文字列で入出力</button><button class="btn" id="pngLab">'+(UI.view==='sch'?'回路図':UI.view==='3d'?'実体図に切り替えて回路':'実体図')+'を画像で保存（PNG）</button></div>'+
   '<input type="file" accept="application/json,.json,.txt" id="loadLab" hidden><p id="ioError" role="alert"></p>'+
   '<div class="row">'+(restore?'<button class="btn" id="restoreLab">直前の回路に戻る</button>':'')+
   (read(mainKey+':recovery')?'<button class="btn" id="rescueLab">元データを取得</button>':'')+
@@ -111,6 +131,10 @@ function files(){
    b.onclick=e=>{
     const target=e.target.closest('button')
     if(!target)return
+    if(target.dataset.history!=null){
+     try{open(JSON.parse(backups[+target.dataset.history].raw))}catch{err()}
+     return
+    }
     if(target.dataset.open!=null)open(saves[rows[+target.dataset.open]].doc)
     if(target.dataset.remove!=null){
      if(target.textContent!=='削除する'){target.textContent='削除する';return}
@@ -124,6 +148,11 @@ function files(){
    }
    if(id('restoreLab'))id('restoreLab').onclick=()=>{try{open(JSON.parse(restore))}catch{err()}}
    if(id('rescueLab'))id('rescueLab').onclick=()=>saveFile('recovery.json',read(mainKey+':recovery'),'application/json')
+   id('pngLab').onclick=async()=>{
+    closeModal()
+    if(UI.view==='3d')setView('bb')
+    await LabExport.png(UI.view)
+   }
    id('jsonLab').onclick=()=>saveFile(DOC.name+'.json',JSON.stringify(DOC,null,2),'application/json')
    id('pyLab').onclick=()=>saveFile(DOC.name+'.py',id('code').value,'text/plain;charset=utf-8')
    id('readLab').onclick=()=>id('loadLab').click()
@@ -254,6 +283,7 @@ const content=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v}
 const voltage=val=>Number.isFinite(val)&&SIM.on?(Math.abs(val)<.005?0:val).toFixed(2)+' V':'—'
 function tick(){
  if(!DOC||!id('pocketMeter'))return
+ window.LabLens?.readout()
  const pi=DOC.parts.find(p=>p.type==='rpi'),led=DOC.parts.find(p=>p.type==='led'),button=DOC.parts.find(p=>p.type==='tact')
  const pressed=!!(button&&UI.pressed[button.id]),run=PyEngine.isRunning()
  const current=led?(SIM.I?.[led.id+'|D']||0)*1000:0
@@ -269,10 +299,10 @@ function tick(){
  content(id('simState'),label)
  id('simState').parentNode.classList.toggle('mutedLab',!SIM.on)
  const selectedView=UI.view==='3d'?'3D':UI.view==='bb'?'実体図':'回路図'
- id('labCanvasTop').hidden=UI.view==='3d'||!!UI.guide||UI.sig
+ id('labCanvasTop').hidden=UI.view==='3d'||!!UI.guide||UI.sig||UI.xray||tap
  content(id('viewLab'),selectedView+'　'+label)
  content(id('scaleLab'),UI.view==='3d'?'3D':Math.round(UI.cam[UI.view].s*100)+'%')
- content(id('hintLab'),UI.view==='3d'?'ドラッグで回転　·　ホイールでズーム':tap?'配線の始点と終点を順に選択':'ピンをドラッグして配線　·　ホイールでズーム')
+ content(id('hintLab'),UI.view==='3d'?'ドラッグで回転　·　ホイールでズーム':tap?'配線の始点と終点を順に選択':LabLens.probing()?'接続を追う　·　配線を編集するには「接続を追う」をオフ':'端子をドラッグして配線　·　X で透視')
  for(const [name,on] of [['xrBtn',UI.xray],['sigBtn',UI.sig],['guideBtn',UI.guide],['wireLab',tap]]){
   const el=id(name);if(el.getAttribute('aria-pressed')!==String(!!on))el.setAttribute('aria-pressed',!!on)
  }
@@ -381,23 +411,33 @@ function clearWire(exit=false){
 }
 function tapWire(){
  if(UI.view==='3d')setView('bb')
- tap=!tap;clearWire();tick()
+ tap=!tap;clearWire()
+ if(tap)LabLens.edit()
+ LabLens.view();tick()
+}
+function wireMarker(){
+ if(!pending||!tap||id('wireMarker'))return
+ id('world').insertAdjacentHTML('beforeend','<g id="wireMarker" pointer-events="none"><circle fill="#07d7b733" stroke="#073e40" stroke-width="3.1" cx="'+pending.x+'" cy="'+pending.y+'" r="6"/><circle fill="none" stroke="#55ffde" stroke-width="1.8" cx="'+pending.x+'" cy="'+pending.y+'" r="6"/></g>')
 }
 function pick(e){
  if(!tap||UI.view==='3d'||e.altKey||e.button!==0)return false
  const hit=connAt(toWorld(e),UI.view)
- if(!hit)return false
+ if(!hit){toast('穴か端子の中心をタップしてください。ピンチで拡大できます。');return true}
  e.preventDefault()
  if(pending){
   const a=pending;clearWire()
   if(a.x===hit.x&&a.y===hit.y)return true
+  const eq=(pt,q)=>pt[0]===q.x&&pt[1]===q.y
+  if(DOC.wires.some(w=>w.view===UI.view&&((eq(w.pts[0],a)&&eq(w.pts.at(-1),hit))||(eq(w.pts[0],hit)&&eq(w.pts.at(-1),a))))){
+   toast('すでに同じ端子間に配線があります');return true
+  }
   begin()
   const wire={id:nid('w'),view:UI.view,pts:[[a.x,a.y],[hit.x,hit.y]],color:autoColor(a)}
   DOC.wires.push(wire);UI.sel=wire.id;commit();toast('配線しました')
  }else{
   pending=hit
   id('wireNote').textContent=connName(hit.c)+' → 終点を選択　×'
-  id('world').insertAdjacentHTML('beforeend','<circle id="wireMarker" fill="#07d7b755" stroke="#04f1ce" stroke-width="2" cx="'+hit.x+'" cy="'+hit.y+'" r="6" pointer-events="none"/>')
+  wireMarker()
  }
  return true
 }
@@ -407,7 +447,7 @@ function theme(){
  store('haisen-lab:theme',document.documentElement.dataset.theme)
 }
 function help(){
- modal('配線ラボの使い方','<div class="howLab"><h3>最初の30秒</h3><p>「実習」からLEDの点灯に挑戦できます。実習を終了すると、編集中の回路に戻ります。</p><button class="btn primary" id="startLab">最初の実習へ</button><h3>回路を作る</h3><p>部品をタップして追加し、ドラッグで配置します。端子から端子までドラッグするか、「タップ配線」で始点と終点を順に選択します。背景をドラッグして移動、ピンチやホイールで拡大できます。</p><h3>動かして調べる</h3><p>回路の計算は自動です。Pythonが必要な例題は「Python 実行」で開始します。スイッチは盤上で長押し、または画面のボタンで切り替えます。「診断」では配線の状態を、「波形」では2点の電圧を比較できます。</p><p><kbd>1</kbd> 実体図　<kbd>2</kbd> 回路図　<kbd>3</kbd> 3D　<kbd>R</kbd> 回転　<kbd>W</kbd> タップ配線　<kbd>Ctrl Z</kbd> 元に戻す　<kbd>Ctrl S</kbd> 保存</p><h3>シミュレーションの範囲</h3><p>数値は学習用の簡略モデルによる計算値です。Pythonはブラウザ内で動き、実機への接続は行いません。対応する機能はgpiozeroなどの一部です。外部から入手したコードは実行前に確認してください。</p><a href="../index.html#works/haisen-lab">制作ノート ↗</a></div>',()=>{
+ modal('配線ラボの使い方','<div class="howLab"><h3>最初の30秒</h3><p>「実習」からLEDの点灯に挑戦できます。実習を終了すると、編集中の回路に戻ります。</p><button class="btn primary" id="startLab">最初の実習へ</button><h3>回路を作る</h3><p>部品をタップして追加し、ドラッグで配置します。端子から端子までドラッグするか、「タップ配線」で始点と終点を順に選択します。背景をドラッグして移動、ピンチやホイールで拡大できます。</p><h3>透視して接続を追う</h3><p>「透視」で部品の下の穴や基板内部のつながりが見えます。配線や端子を選ぶと同じ接続が黄色で表示されます。上の端子名を押すと接続全体を拡大できます。透視したまま編集するときは「接続を追う」をオフにします。</p><h3>動かして調べる</h3><p>回路の計算は自動です。Pythonが必要な例題は「Python 実行」で開始します。スイッチは盤上で長押し、または画面のボタンで切り替えます。「診断」では配線の状態を、「波形」では2点の電圧を比較できます。</p><p><kbd>1</kbd> 実体図　<kbd>2</kbd> 回路図　<kbd>3</kbd> 3D　<kbd>R</kbd> 回転　<kbd>X</kbd> 透視　<kbd>W</kbd> タップ配線　<kbd>Ctrl Z</kbd> 元に戻す　<kbd>Ctrl S</kbd> 保存</p><h3>シミュレーションの範囲</h3><p>数値は学習用の簡略モデルによる計算値です。Pythonはブラウザ内で動き、実機への接続は行いません。対応する機能はgpiozeroなどの一部です。外部から入手したコードは実行前に確認してください。</p><a href="../index.html#works/haisen-lab">制作ノート ↗</a></div>',()=>{
   id('startLab').onclick=()=>{closeModal();closeSheets();LabScope.close();LabLessons.open(0)}
  })
 }
@@ -416,7 +456,7 @@ function more(){
  const buttons=['lessonBtn','sampleBtn','fileBtn','checkBtn','scopeBtn','wireLab','undoBtn','redoBtn','rotBtn','delBtn','xrBtn','sigBtn','guideBtn','themeLab','helpLab']
  modal('操作一覧','<div class="moreGrid">'+buttons.map(k=>{
    const b=id(k)
-   return '<button data-more="'+k+'" class="btn" '+(b.disabled?'disabled':'')+'>'+b.querySelector('svg').outerHTML+esc(b.getAttribute('aria-label')||b.title)+'</button>'
+   return '<button data-more="'+k+'" class="btn" '+(b.disabled?'disabled':'')+'>'+b.querySelector('svg').outerHTML+esc(({sampleBtn:'サンプル',fileBtn:'ファイル',xrBtn:'透視',themeLab:'配色を変更',guideBtn:'配線手順',sigBtn:'信号表示'})[k]||b.getAttribute('aria-label')||b.title)+'</button>'
  }).join('')+'</div>',b=>{
   b.onclick=e=>{const cmd=e.target.closest('[data-more]');if(cmd){closeModal();id(cmd.dataset.more).click()}}
  })
@@ -438,7 +478,7 @@ function start(){
  document.querySelector('[data-m=extra]').onclick=more
  document.querySelector('.mobnav [data-m=lib]').title='部品'
  const act=e=>{
-  if(e.defaultPrevented||e.isComposing||document.querySelector('dialog[open]'))return
+  if(e.defaultPrevented||e.isComposing||document.querySelector('dialog[open]')||GS)return
   if(!id('modal').hidden){
    if(e.key==='Escape'){e.preventDefault();closeModal()}
    if(e.key==='Tab'){
@@ -474,5 +514,5 @@ function start(){
  const lesson=new URLSearchParams(location.search).get('lesson')
  if(/^[1-5]$/.test(lesson||''))setTimeout(()=>LabLessons.open(Number(lesson)-1),160)
 }
-return {start,filter,saved,validate,recover,beforeLoad,afterLoad,python,running,inspect,files,samples,tick,pick,clearWire}
+return {start,filter,saved,validate,recover,beforeLoad,afterLoad,python,running,inspect,files,samples,tick,pick,clearWire,wireMarker,archive,isTap:()=>tap}
 })()

@@ -104,8 +104,10 @@ kbd{font-family:var(--font-mono);font-size:10.5px;padding:0 4px;border:1px solid
 #emptyHint b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
 
 /* 透視（ICの中身） */
-.xr-on [data-body]{opacity:.22}
-.xr-on [data-body] text{display:none}
+.xr-on [data-body],.xr-on [data-act]:not([data-body] *){opacity:var(--xr-body,.22)}
+.xr-on [data-body] [data-body]{opacity:1}
+.xr-on:has(.xr) [data-body] text{visibility:hidden}
+.xr,.xr-detail,.xr-buses,.occ,.pinmk{pointer-events:none}
 .xr path,.xr line{fill:none;stroke:#1d5fa8;stroke-width:.9;stroke-linecap:round;stroke-linejoin:round}
 .xr .xg{fill:#fff;stroke:#1d5fa8;stroke-width:.8}
 .xr text{font:600 3.6px var(--font-mono);fill:#1d5fa8}

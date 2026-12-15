@@ -211,7 +211,7 @@
       backup={doc:DOC,undo:UNDO,redo:REDO,key:STORE_KEY,view:UI.view,tab:UI.tab,
         selection:UI.sel,cam:clone(UI.cam),guide:UI.guide,guidePos:read('haisen-lab:guide'),
         sim:SIM.on,manual:HW.gpio,simState:SIM.state};
-      store(STORE_KEY,snapshot());
+      saveNow();
       STORE_KEY=backup.key+':practice';
     }
     document.body.classList.remove('m-lib','m-side');

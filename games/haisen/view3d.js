@@ -22,7 +22,7 @@ var View3D = (function(){
   var light = matchMedia("(pointer:coarse)").matches || (navigator.hardwareConcurrency || 6) < 5;
   var needsDraw = true, moving = null, blocked = false, lastFrame = 0;
   var hover = null, target = null, lastHover = 0, controls, readout, help;
-  var currentDoc, lastXray, lastGuide, lastSelection;
+  var currentDoc, lastGuide, lastSelection;
   var maxRadius = 8000, frameKey = "", preset = "oblique";
   var floor, gridDark = null, selectFrame;
   function init(){
@@ -152,7 +152,7 @@ var View3D = (function(){
     });
     host().appendChild(controls);
     help=document.createElement("div");help.className="viewhelp";help.hidden=true;
-    help.textContent="ドラッグで回転、2本指か Shift ＋ ドラッグで移動。ピンチかホイールで拡大。部品を選んで「寄る」で拡大できます。スイッチは押して操作、可変抵抗はつまみを上下にドラッグ。";
+    help.textContent="ドラッグで回転、2本指か Shift ＋ ドラッグで移動。ピンチかホイールで拡大。部品を選んで「寄る」で拡大できます。スイッチは押して操作、可変抵抗はつまみを上下にドラッグ。透視中は端子やジャンパーを選ぶと同じ接点が黄色に光ります。";
     host().appendChild(help);
     readout=document.createElement("div");readout.className="pinread";readout.hidden=true;host().appendChild(readout);
   }
@@ -255,6 +255,7 @@ var View3D = (function(){
   }
   function clearHover(){
     hover=target=null;if(readout)readout.hidden=true;
+    if(X)X.hover=null;
     if(S.R)S.R.domElement.style.cursor="grab";
   }
   function down(e){
@@ -317,6 +318,12 @@ var View3D = (function(){
     if(g.type!=="rot"||g.moved||e.type!=="pointerup")return;
     var h=g.hit;
     if(h&&h.act){act(h.pid,h.act);return;}
+    var chosen=UI.xray&&hitRef(h);
+    if(chosen&&window.LabLens?.pin){
+      window.LabLens.pin(chosen);needsDraw=true;
+      if(e.pointerType!=="mouse"&&window.LabLens.ref?.())showPin(h,e);
+      return;
+    }
     UI.sel=h&&!h.board?h.pid:null;
     refreshInspector();updateToolbar();
     if(h&&e.pointerType!=="mouse")showPin(h,e);
@@ -325,19 +332,16 @@ var View3D = (function(){
     var p=partById(h.pid),ref=null,a="",b="";
     if(p){
       a=p.label+" · "+TYPES[p.type].name;
-      if(p.type==="breadboard"||p.type==="rpi"||p.type==="arduino"){
-        var local=h.group.worldToLocal(h.point.clone()),dist=36,pin;
-        var pins=p.type==="breadboard"?bbLayout(p.props.size,p.props.lab).holes:pinsOf(p);
-        pins.forEach(function(q){
-          var d=(q.x-local.x)**2+(q.y-local.z)**2;
-          if(d<dist){pin=q;dist=d;}
-        });
-        if(pin){ref=p.id+":"+pin.id;a=pin.name;}
-      }else if(h.act==="press")b="押している間だけ導通";
+      if(UI.xray||p.type==="breadboard"||p.type==="rpi"||p.type==="arduino"){
+        ref=hitRef(h);
+        if(ref&&NET.info[ref])a=NET.info[ref].name||a;
+      }
+      if(h.act==="press")b="押している間だけ導通";
       else if(h.act==="knob")b="上下にドラッグ";
       else if(h.act)b="クリックで切り替え";
       else if(p.type==="led"&&SIM.on)b=fmtI((SIM.I||{})[p.id+"|D"]||0);
     }else if(h.wire){a=h.contact&&h.contact.name||"ジャンパー線";ref=h.pid+":0";}
+    if(X)X.hover=e.pointerType&&e.pointerType!=="mouse"?null:ref;
     if(ref&&SIM.on){var v=netVolt(ref);if(Number.isFinite(v))b=fmtV(v);}
     readout.textContent=a+(b?"  "+b:"");
     readout.hidden=!a;
@@ -379,8 +383,8 @@ var View3D = (function(){
       c.beginPath(); c.arc(H * 0.24, H * 0.78, H * 0.07, 0, 7); c.fill();
       c.fillStyle = ink; c.font = "600 " + Math.round(H * 0.27) + "px " + FONT; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(label, W / 2 + H * 0.08, H / 2);
     });
-    var bx = topBox(g, x0, z0, x1, z1, 1.6, 6.6, col, tex);
-    if (UI.xray){ (Array.isArray(bx.material) ? bx.material : [bx.material]).forEach(function(mm){ mm.transparent = true; mm.opacity = 0.25; mm.depthWrite = false; }); xrayDecal(g, p); }
+    topBox(g, x0, z0, x1, z1, 1.6, 6.6, col, tex);
+
     legs(g, pinsOf(p), z0, z1);
   }
   function tube(g, pts, col, rad, mode){
@@ -438,11 +442,260 @@ var View3D = (function(){
     var P = map;
     Object.keys(SEG).forEach(function(k){ var a = P(SEG[k][0]), b = P(SEG[k][1]), L = Math.hypot(b[0] - a[0], b[1] - a[1]);
       var mat = M("#333436", { roughness: 0.4 }), m = add(g, new (T().BoxGeometry)(L + 2.6, 0.5, 2.6), mat, (a[0] + b[0]) / 2, 9.1, (a[1] + b[1]) / 2);
-      m.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); S.dyn.push({ m: mat, pid: p.id, k: k, glow: col.glow }); });
-    var dm = M("#333436", { roughness: 0.4 }); add(g, new (T().CylinderGeometry)(1.8, 1.8, 0.5, 16), dm, dp[0], 9.1, dp[1]); S.dyn.push({ m: dm, pid: p.id, k: "dp", glow: col.glow });
+      mat.userData.solid=true;m.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); S.dyn.push({ m: mat, pid: p.id, k: k, glow: col.glow }); });
+    var dm = M("#333436", { roughness: 0.4 }); add(g, new (T().CylinderGeometry)(1.8, 1.8, 0.5, 16), dm, dp[0], 9.1, dp[1]); dm.userData.solid=true; S.dyn.push({ m: dm, pid: p.id, k: "dp", glow: col.glow });
     legs(g, pinsOf(p), z0, z1);
   }
   var SK = Math.tan(-8 * Math.PI / 180);
+  /* Inspection mode shares the editor's electrical nodes. Only material state
+     changes when the opacity slider moves; component geometry stays put. */
+  var X;
+  function resetInspection(){
+    X={built:false, surfaces:new Map(), shells:[], overlays:[], links:[], devices:[], masks:[],
+      wires:[], hover:null, trace:null, marker:null, enabled:false, opacity:null, buses:true};
+  }
+  function rememberShell(g,p){
+    X.devices.push({g:g,p:p});
+    var board=p.type==="breadboard"||p.type==="rpi"||p.type==="arduino";
+    g.traverse(function(obj){
+      if(!obj.isMesh||obj.geometry.type==="TubeGeometry"||obj.userData.solid)return;
+      var mats=Array.isArray(obj.material)?obj.material:[obj.material];
+      var skin=false;
+      mats.forEach(function(m){
+        // Leads, animated displays and emitters must remain legible.
+        if(m===METAL||m.isMeshBasicMaterial||m.userData.solid)return;
+        skin=true;
+        if(!X.surfaces.has(m))X.surfaces.set(m,{
+          transparent:m.transparent,opacity:m.opacity,depthWrite:m.depthWrite,alphaTest:m.alphaTest
+        });
+      });
+      if(skin)X.shells.push({obj:obj,cast:obj.castShadow,order:obj.renderOrder,board:board});
+    });
+  }
+  function overlay(mesh,order){
+    mesh.castShadow=false;mesh.receiveShadow=false;
+    mesh.renderOrder=order;
+    mesh.raycast=function(){};
+    X.overlays.push(mesh);
+    return mesh;
+  }
+  function sheet(g,b,height,tex,order){
+    var m=new THREE.MeshBasicMaterial({transparent:true,map:tex,depthWrite:false});
+    var plane=new THREE.Mesh(new THREE.PlaneGeometry(b[2],b[3]),m);
+    plane.position.set(b[0]+b[2]/2,height,b[1]+b[3]/2);
+    plane.rotation.x=-Math.PI/2;
+    g.add(plane);
+    return overlay(plane,order);
+  }
+  function occupied(p,h){
+    var q=NET.info[p.id+":"+h.id];
+    var hits=q&&NET.pts.bb[key(q.x,q.y)];
+    return hits&&hits.some(function(other){
+      return (other.wire||other.part!==p.id&&!other.board)&&
+        (!UI.guide||X.visible.has(other.part||other.wire));
+    });
+  }
+  function breadboardLayer(g,p){
+    var L=bbLayout(p.props.size,p.props.lab),b=L.box;
+    var k=Math.max(1,Math.min(light?3:5,Math.floor(S.R.capabilities.maxTextureSize/b[2])));
+    var buses=new Map(),seats=new Set();
+    L.holes.forEach(function(h){
+      if(!buses.has(h.bus))buses.set(h.bus,{start:h,end:h});
+      var row=buses.get(h.bus);row.end=h;
+      if(occupied(p,h)){row.used=true;seats.add(h.id);}
+    });
+    function tint(bus,used){
+      if(bus==="TP"||bus==="BP")return "#ec9888";
+      if(bus==="TN"||bus==="BN")return "#8db2df";
+      return used?"#8cfade":"#88bdb3";
+    }
+    // One draw for the physical strips, one for all apertures and legends.
+    // The rows come directly from bbLayout, including gaps in the power rails.
+    var tracks=ctex("strips:"+p.id,b[2]*k,b[3]*k,function(c){
+      c.scale(k,k);c.translate(-b[0],-b[1]);c.lineCap="round";
+      buses.forEach(function(row,bus){
+        c.globalAlpha=row.used?1:.55;
+        c.beginPath();c.moveTo(row.start.x,row.start.y);c.lineTo(row.end.x,row.end.y);
+        c.lineWidth=5.2;c.strokeStyle="#142d36";c.stroke();
+        c.lineWidth=3.9;c.strokeStyle=tint(bus,row.used);c.stroke();
+        c.lineWidth=.8;c.strokeStyle="#ffffff66";c.stroke();
+      });
+    });
+    X.links.push(sheet(g,b,.03,tracks,-6));
+    var face=ctex("sockets:"+p.id,b[2]*k,b[3]*k,function(c){
+      c.scale(k,k);c.translate(-b[0],-b[1]);
+      c.strokeStyle="#adddc9";c.lineWidth=1;c.strokeRect(b[0]+.7,b[1]+.7,b[2]-1.4,b[3]-1.4);
+      c.fillStyle="#0d2939c0";c.fillRect(-15,81,L.w+30,8);
+      L.holes.forEach(function(h){
+        var used=seats.has(h.id);
+        c.fillStyle=used?"#ffe199":"#122430";
+        c.fillRect(h.x-2.35,h.y-2.35,4.7,4.7);
+        c.strokeStyle=used?"#fff9dd":tint(h.bus,buses.get(h.bus).used);
+        c.lineWidth=used?1:.55;c.strokeRect(h.x-2.6,h.y-2.6,5.2,5.2);
+        c.fillStyle=used?"#6a411d":"#49636b";c.fillRect(h.x-1.7,h.y+.9,3.4,.7);
+      });
+      c.font="bold 5.6px "+FONT;c.textAlign="center";
+      c.strokeStyle="#0d2530";c.lineWidth=1.25;c.lineJoin="round";
+      function label(str,x,y,color){
+        c.fillStyle=color||"#e3fff6";c.strokeText(str,x,y);c.fillText(str,x,y);
+      }
+      BB_ROWS.forEach(function(r){
+        var rail=r[0].length===2;
+        var name=rail?(r[0][1]==="P"?"+":"−"):p.props.lab==="srh"?SRH_LBL[r[0]]:r[0];
+        var color=rail?tint(r[0]):null;
+        label(name,-11,r[1]+2,color);label(name,L.w+9,r[1]+2,color);
+      });
+      for(var i=0;i<L.cols;i++)if(!i||(i+1)%5===0){
+        label(i+1,i*G,25.5);label(i+1,i*G,149.5);
+      }
+    });
+    sheet(g,b,.06,face,-5);
+  }
+  function headerLayer(g,p){
+    var pi=p.type==="rpi",b=pi?[-111,-7,130,205]:[-10,-8,180,200],k=light?3:5;
+    var tex=ctex("headers:"+p.id,b[2]*k,b[3]*k,function(c){
+      c.scale(k,k);c.translate(-b[0],-b[1]);
+      c.font="bold 6.25px "+FONT;
+      pinsOf(p).forEach(function(h){
+        var active=occupied(p,h);
+        var name=pi?PI_PINS[h.id]:h.name.replace(/^D/,"");
+        var color=/GND/.test(name)?"#acd0ff":/^([35]V|3\.3V)/.test(name)?"#ffba9d":"#85ffe0";
+        c.lineWidth=active?1.4:.6;c.strokeStyle=active?color:"#6f9397";
+        c.strokeRect(h.x-3.85,h.y-3.85,7.7,7.7);
+        if(!active)return;
+        if(pi){
+          var x=h.x?-106:-56;
+          c.fillStyle="#0c2333";c.fillRect(x,h.y-4.6,46,9.2);
+          c.strokeStyle=color;c.lineWidth=.6;c.strokeRect(x,h.y-4.6,46,9.2);
+          c.textAlign="center";c.fillStyle=color;c.fillText(name+" · "+h.id,x+23,h.y+2.2,43);
+        }else{
+          c.save();c.translate(h.x,h.y?171:9);c.rotate(h.y?-Math.PI/2:Math.PI/2);
+          c.fillStyle="#0d2530";c.fillRect(0,-4.5,35,9);
+          c.fillStyle=color;c.fillText(name,2,2.5,31);c.restore();
+        }
+      });
+    });
+    sheet(g,b,pi ? .35 : 1.4,tex,-3);
+  }
+  function switchLayer(g,p){
+    // Fixed pairs and moving contact are separate. The pushbutton state
+    // changes without touching the netlist or rebuilding any geometry.
+    var tone=new THREE.MeshBasicMaterial({color:0x80f3db,transparent:true,depthWrite:false});
+    function strip(x,z,w,h,mat){
+      return overlay(boxAt(g,x,z,x+w,z+h,4.1,4.45,mat),4);
+    }
+    if(p.type==="tact"){
+      strip(-.8,0,1.6,30,tone);strip(19.2,0,1.6,30,tone);
+      var bridge=strip(0,14.2,20,1.6,tone.clone());
+      X.masks.push({pid:p.id,bridge:bridge});
+    }else{
+      [0,10,20].forEach(function(x){strip(x-.8,-11,1.6,11,tone);});
+      strip(p.props.pos?10:0,-11.8,10,1.6,tone);
+    }
+  }
+  function prepareInspection(){
+    X.built=true;
+    X.visible=new Set(S.root.children.map(function(g){return g.userData.pid;}));
+    X.devices.forEach(function(t){
+      var g=t.g,p=t.p;
+      if(p.type==="breadboard")breadboardLayer(g,p);
+      else if(p.type==="rpi"||p.type==="arduino")headerLayer(g,p);
+      else if(p.type==="tact"||p.type==="slide")switchLayer(g,p);
+      else if(["hc00","rarr","dipsw4","sipr"].includes(p.type))xrayDecal(g,p);
+    });
+  }
+  function markNode(ref){
+    var root=ref&&NET&&Object.hasOwn(NET.all.p,ref)?netOf(ref):null;
+    if(root===X.trace)return;
+    X.trace=root;needsDraw=true;
+    X.wires.forEach(function(d){
+      var selected=!!root&&netOf(d.wire)===root;
+      if(!!d.focus!==selected){d.focus=selected;d.last=undefined;}
+    });
+    if(X.marker)X.marker.visible=false;
+    if(!root)return;
+    var points=new Map();
+    (NET.nets[root]||[]).forEach(function(r){
+      var q=NET.info[r];if(!q||!X.visible.has(q.part.id))return;
+      var k=key(q.x,q.y);
+      var h=q.part.type==="rpi"?7.1:q.part.type==="arduino"?1.6:.65;
+      if(!points.has(k)||points.get(k).h<h)points.set(k,{x:q.x,z:q.y,h:h});
+    });
+    if(!points.size)return;
+    if(!X.marker||X.marker.instanceMatrix.count<points.size){
+      if(X.marker){S.scene.remove(X.marker);dispose(X.marker);}
+      var ring=new THREE.RingGeometry(3.3,4.55,20);ring.rotateX(-Math.PI/2);
+      var mat=new THREE.MeshBasicMaterial({color:0xffed67,transparent:true,depthWrite:false});
+      X.marker=new THREE.InstancedMesh(ring,mat,Math.max(64,points.size));
+      X.marker.frustumCulled=false;X.marker.renderOrder=6;
+      S.scene.add(X.marker);
+    }
+    var matrix=new THREE.Matrix4(),i=0;
+    points.forEach(function(q){X.marker.setMatrixAt(i++,matrix.makeTranslation(q.x,q.h,q.z));});
+    X.marker.count=i;X.marker.instanceMatrix.needsUpdate=true;X.marker.visible=true;
+  }
+  function inspection(){
+    if(!X)return;
+    var on=!!UI.xray;
+    if(!on&&!X.enabled)return;
+    if(!X.built)prepareInspection();
+    var opacity=Number.isFinite(UI.xrayOpacity)?clamp(UI.xrayOpacity,.05,.8):.22;
+    var buses=UI.xrayBuses!==false;
+    if(X.enabled!==on||X.opacity!==opacity){
+      var switched=X.enabled!==on;
+      X.surfaces.forEach(function(s,m){
+        m.opacity=on?opacity:s.opacity;
+        if(switched){
+          m.transparent=on||s.transparent;
+          m.depthWrite=on?false:s.depthWrite;
+          m.alphaTest=on?Math.min(s.alphaTest,opacity*.2):s.alphaTest;
+          m.needsUpdate=true;
+        }
+      });
+      if(switched){
+        X.shells.forEach(function(s){
+          s.obj.castShadow=on?false:s.cast;
+          s.obj.renderOrder=on&&s.board?-8:s.order;
+        });
+        X.overlays.forEach(function(m){m.visible=on;});
+        X.links.forEach(function(m){m.visible=on&&buses;});
+        S.R.shadowMap.needsUpdate=true;
+        if(!on){markNode(null);X.hover=null;}
+      }
+      X.enabled=on;X.opacity=opacity;needsDraw=true;
+    }
+    if(!on)return;
+    if(X.buses!==buses){
+      X.links.forEach(function(m){m.visible=buses;});
+      X.buses=buses;needsDraw=true;
+    }
+    X.masks.forEach(function(mask){
+      var down=!!UI.pressed[mask.pid];
+      if(mask.down===down)return;
+      mask.down=down;needsDraw=true;
+      var link=mask.bridge;
+      link.rotation.y=down?0:.34;
+      link.scale.x=down?1:.79;
+      link.position.set(down?10:7.5,4.28,down?15:12.4);
+      link.material.color.set(down?"#80f3db":"#ffcd78");
+    });
+    markNode(window.LabLens?.ref?.()||X.hover);
+  }
+  function hitRef(h){
+    if(!h)return null;
+    if(h.contact)return h.contact.ref;
+    if(h.wire)return h.pid+":0";
+    var p=partById(h.pid);
+    if(!p)return null;
+    var local=h.group.worldToLocal(h.point.clone()),dist=36,pin=null;
+    var pins=p.type==="breadboard"?bbLayout(p.props.size,p.props.lab).holes:pinsOf(p);
+    pins.forEach(function(q){
+      var d=(q.x-local.x)**2+(q.y-local.z)**2;
+      if(d<dist){pin=q;dist=d;}
+    });
+    return pin?p.id+":"+pin.id:null;
+  }
+
   B3.seg7a = function(g, p){ seg(g, p, -7, -38, 47, 6, function(q){ return [20 + (q[1] - 10), -16 - (q[0] + SK * q[1] - 6.5)]; }, [30.5, -24.5]); };
   B3.seg7 = function(g, p){ seg(g, p, -5, -56, 45, -4, function(q){ return [12 + q[0] + SK * q[1], -42 + q[1]]; }, [34, -21]); };
   B3.psu = function(g, p){
@@ -530,7 +783,7 @@ var View3D = (function(){
     repeatBoxes(g,pads,silver);repeatBoxes(g,caps,M("#d1c397"));repeatBoxes(g,chips,black);
     if(pi){
       boxAt(g,-6,-6,16,196,-5,0,black);
-      repeatBoxes(g,pinsOf(p).map(function(q){return [q.x,3.25,q.y,2,7,2];}),gold);
+      repeatBoxes(g,pinsOf(p).map(function(q){return [q.x,3.25,q.y,2,7,2];}),M("#eebf52",{metalness:.24,roughness:.33})).userData.solid=true;
       boxAt(g,-122,40,-58,104,-5,-.5,black);
       boxAt(g,-116,46,-64,98,-.5,1.5,silver);
       boxAt(g,-142,130,-102,160,-5,-1.5,black);
@@ -554,7 +807,7 @@ var View3D = (function(){
       });
     }else{
       [[-5,-6,75,6],[85,-6,165,6],[15,174,85,186],[95,174,155,186]].forEach(function(q){boxAt(g,...q,-5,1,black);});
-      repeatBoxes(g,pinsOf(p).map(function(q){return [q.x,1.1,q.y,4,.3,4];}),M("#05090d"));
+      repeatBoxes(g,pinsOf(p).map(function(q){return [q.x,1.1,q.y,4,.3,4];}),M("#05090d")).userData.solid=true;
       boxAt(g,-82,22,-34,66,-5,18,silver);
       boxAt(g,-83,26,-82,62,-1,15,black);
       boxAt(g,-80,130,-42,170,-5,18,black);
@@ -661,10 +914,24 @@ var View3D = (function(){
   }
   function xrayDecal(g, p){
     if (!XRAY[p.type]) return;
-    var b = TYPES[p.type].box, k = 12, c = document.createElement("canvas"); c.width = b[2] * k; c.height = b[3] * k;
-    var tex = S.tex["xr:"+p.id]=new THREE.CanvasTexture(c), svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + b.join(" ") + '" width="' + c.width + '" height="' + c.height + '"><style>path,line{fill:none;stroke:#1d5fa8;stroke-width:.9;stroke-linecap:round}.xg{fill:#fff;stroke:#1d5fa8;stroke-width:.8}.xres{fill:#f3e3c2;stroke:#8a6d3b;stroke-width:.6}text{font:600 3.6px monospace;fill:#1d5fa8}</style>' + XRAY[p.type](p) + '</svg>';
-    var img = new Image(); img.onload = function(){ c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); tex.encoding = THREE.sRGBEncoding; tex.needsUpdate = true; needsDraw=true;S.R.shadowMap.needsUpdate=true; }; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    var pl = add(g, new (T().PlaneGeometry)(b[2], b[3]), new (T().MeshBasicMaterial)({ map: tex, transparent: true }), b[0] + b[2] / 2, 4, b[1] + b[3] / 2); pl.rotation.x = -Math.PI / 2; pl.castShadow = false;
+    var b=boxOf(p),k=light?8:12,markup=XRAY[p.type](p);
+    var cacheKey="xr:"+p.type+":"+markup;
+    var tex=S.tex[cacheKey];
+    if(!tex){
+      var c=document.createElement("canvas");c.width=b[2]*k;c.height=b[3]*k;
+      tex=S.tex[cacheKey]=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;
+      var style="path,line{fill:none;stroke:#8fffdf;stroke-width:1.2;stroke-linecap:round}.xg{fill:#0c2b38;stroke:#8fffdf;stroke-width:1}.xres{fill:#ffdfa4;stroke:#4d341e;stroke-width:.7}text{font:600 3.6px monospace;fill:white;stroke:#193946;paint-order:stroke;stroke-width:.8}";
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+b.join(" ")+'" width="'+c.width+'" height="'+c.height+'"><style>'+style+'</style>'+markup+'</svg>';
+      var img=new Image();
+      img.onload=function(){
+        if(S.tex[cacheKey]!==tex)return;
+        var ctx=c.getContext("2d");ctx.shadowColor="#021f2a";ctx.shadowBlur=k;
+        ctx.drawImage(img,0,0,c.width,c.height);tex.needsUpdate=true;needsDraw=true;
+      };
+      img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+    }
+    sheet(g,b,p.type==="sipr"?6:4.5,tex,4);
+
   }
   function wireEnd(g,q){
     var entries=NET&&NET.pts.bb[key(q[0],q[1])];
@@ -706,12 +973,14 @@ var View3D = (function(){
   function sync(){
     if(!S.ready)return;
     var GD=guideState();
-    var key=JSON.stringify([DOC.parts,DOC.wires.filter(function(w){return w.view==="bb";}),GD?[GD.i,GD.n]:0,!!UI.xray]);
+    var key=JSON.stringify([DOC.parts,DOC.wires.filter(function(w){return w.view==="bb";}),GD?[GD.i,GD.n]:0]);
     var first=currentDoc!==DOC;
-    currentDoc=DOC;lastXray=!!UI.xray;lastGuide=UI.guide?UI.guide.i:-1;
-    if(key===S.key){if(first)fit();return;}
+    currentDoc=DOC;lastGuide=UI.guide?UI.guide.i:-1;
+    if(key===S.key){if(first)fit();inspection();return;}
     S.key=key;needsDraw=true;clearHover();
     while(S.root.children.length){var c=S.root.children[0];S.root.remove(c);dispose(c);}
+    if(X&&X.marker){S.scene.remove(X.marker);dispose(X.marker);}
+    resetInspection();
     S.dyn=[];
     var kept=new Set([floor.material.map]);
     function attach(g,id){
@@ -729,6 +998,7 @@ var View3D = (function(){
       if(GD&&!TYPES[p.type].isBoard&&!GD.vis[p.id])return;
       var g=new THREE.Group();g.userData.pid=p.id;
       try{(B3[p.type]||decal)(g,p);}catch(err){console.error(err);}
+      rememberShell(g,p);
       g.position.set(p.x,0,p.y);g.rotation.y=-(p.r||0)*Math.PI/2;
       S.root.add(g);attach(g,p.id);
     });
@@ -740,6 +1010,8 @@ var View3D = (function(){
     Object.keys(S.tex).forEach(function(k){
       if(!kept.has(S.tex[k])&&k.indexOf("mat")!==0){S.tex[k].dispose();delete S.tex[k];}
     });
+    X.wires=S.dyn.filter(function(d){return !!d.wire;});
+    inspection();
     lastSelection=null;
     if(selectFrame){S.scene.remove(selectFrame);dispose(selectFrame);selectFrame=null;}
     frameLight();
@@ -768,12 +1040,13 @@ var View3D = (function(){
     var now=performance.now();
     if(now-lastFrame<(light?30:16))return;
     lastFrame=now;
-    if(currentDoc!==DOC||lastXray!==!!UI.xray||lastGuide!==(UI.guide?UI.guide.i:-1))sync();
+    if(currentDoc!==DOC||lastGuide!==(UI.guide?UI.guide.i:-1))sync();
     if(hover&&!moving&&now-lastHover>100){
       lastHover=now;
       if(!target)target=pick(hover);
       if(target)showPin(target,hover);else clearHover();
     }
+    inspection();
     selection();
     if(moving){
       var u=clamp((now-moving.start)/390,0,1),s=u*u*(3-2*u);
@@ -800,6 +1073,7 @@ var View3D = (function(){
       if(d.wire){
         d.m.color.set(v<0?d.base:v?"#ff8a1f":"#78848a");
         d.m.emissive.set(v>0?"#ff710a":"#000000");d.m.emissiveIntensity=v>0? .31:0;
+        if(d.focus){d.m.color.set("#ffec6d");d.m.emissive.set("#ffca32");d.m.emissiveIntensity=.72;}
       }else if(d.pressed){
         d.pressed[0].position.y=14-v*3;
         d.pressed[1].position.y=18-v*3;

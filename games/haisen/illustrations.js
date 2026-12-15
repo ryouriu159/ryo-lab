@@ -162,27 +162,62 @@
   const arduino=uno();
   types.arduino.bb=()=>arduino;
 
-  // Keep standard and SRH legends as well as the original grouped rail breaks.
+  // X-ray is a live workspace layer. Library tiles and the canvases used by
+  // Three.js must always get the unmodified artwork, even during inspection.
+  const inspecting=p=>typeof UI!=='undefined' && UI.view==='bb' && UI.xray &&
+    !!p?.id && !String(p.id).startsWith('lib-');
+
+  // Build the strips from the solver's actual bus IDs. Rail holes have periodic
+  // gaps, yet the rail behind them is continuous. Keep the two banks separate.
+  function busLayer(layout){
+    const groups=new Map();
+    for(const hole of layout.holes){
+      if(!groups.has(hole.bus))groups.set(hole.bus,[]);
+      groups.get(hole.bus).push(hole);
+    }
+    const columns=[],positive=[],negative=[];
+    for(const [bus,holes] of groups){
+      const a=holes[0],b=holes[holes.length-1];
+      const d='M'+a.x+' '+a.y+'L'+b.x+' '+b.y;
+      (a.y!==b.y?columns:bus.endsWith('P')?positive:negative).push(d);
+    }
+    const bar=(parts,base,edge)=>{
+      const d=parts.join('');
+      return line(d,edge,7.9,.78)+line(d,base,6.65)+line(d,'#fff',3,.26);
+    };
+    return '<g class="xr-buses" data-buses="'+groups.size+'" pointer-events="none" stroke-linecap="round">'+
+      bar(columns,'#92cbbf','#417c73')+
+      bar(positive,'#efa494','#bf5946')+
+      bar(negative,'#94b9e8','#466ea7')+'</g>';
+  }
+
+  // Board layers have separate cache entries so switching inspection on and
+  // off (or using a second board) cannot leak into the parts palette.
   const savedBreadboard=types.breadboard.bb, cases=new Map();
   types.breadboard.bb=function(p){
-    const key=p.props.size+'|'+p.props.lab;
+    const xray=inspecting(p),buses=xray && UI.xrayBuses!==false;
+    const key=p.props.size+'|'+p.props.lab+'|'+(buses?'bars':xray?'clear':'case');
     if(cases.has(key))return cases.get(key);
-    const w=bbLayout(p.props.size,p.props.lab).w;
+    const layout=bbLayout(p.props.size,p.props.lab),w=layout.w;
     const block=rect(-16,-16,w+32,203,paint('case'),5,'#9eaaa9')+
       rect(-14.7,-14.7,w+29.4,200.4,'none',4,'#fff',1.3)+
       rect(-15.8,80.8,w+31.6,8.4,paint('slot'),.6)+
       line(many(2,i=>'M-15 '+(19+132*i)+'h'+(w+30)),'#c4c6c2',.9)+
       line(many(2,i=>'M-15 '+(20+132*i)+'h'+(w+30)),'#fcfcfa',.7);
+    const contacts=xray?'fill="#122d35" stroke="#f3fbf8" stroke-width=".7"':'fill="#303538" stroke="#bdc2bf" stroke-width=".65"';
+    const backing=block+(buses?busLayer(layout):'');
     const svg=savedBreadboard(p)
-      .replace(/^<g data-body="1">[\s\S]*?(?=<line )/,'<g data-body="1">'+block)
-      .replace(/fill="#3b3b38"/,'fill="#303538" stroke="#bdc2bf" stroke-width=".65"')
-      .replace(/<text x="([^"]+)" y="([^"]+)" fill="#/g,'<text x="$1" y="$2" style="fill:#');
+      .replace(/^<g data-body="1">[\s\S]*?(?=<line )/,'<g data-body="1">'+backing)
+      .replace(/fill="#3b3b38"/,contacts)
+      .replace(/<text x="([^"]+)" y="([^"]+)" fill="#/g,'<text x="$1" y="$2" style="fill:#')
+      .replace(/<text (?![^>]*style=)/g,xray?'<text style="fill:#1c3e43;font-weight:700;font-size:6.2px" ':'<text ');
     cases.set(key,svg);
     return svg;
   };
   types.resistor.bb=function(p){
     const b=resBands(p.props.r);
-    return L(0,0,40,0)+line('M0 -.45H40','#d9deda',.4)+
+    const leads=inspecting(p)?'':L(0,0,40,0)+line('M0 -.45H40','#d9deda',.4);
+    return leads+
       body(path('M9 0Q9-5 13-5L17-4H23L27-5Q31-5 31 0T27 5L23 4H17L13 5Q9 5 9 0Z',paint('cream'),'#ae8458',.6)+
         rect(12,-4.9,2.3,9.8,b[0])+rect(16.5,-4,2.3,8,b[1])+rect(21,-4,2.3,8,b[2])+rect(26,-4.9,2.3,9.8,gold)+
         line('M10 -2.1H30','#fff',1,.45)+line('M10 2.8H30','#3b2b22',.9,.25));
@@ -192,13 +227,14 @@
     const c=LED_COLORS[color];
     const id=esc(p.id);
     return P('M0 0V-10L3-14V-16','lead')+L(10,0,10,-16)+
-      body('<circle id="glow-'+id+'" cx="5" cy="-22" r="19" fill="url(#gGlow-'+color+')" opacity="0" pointer-events="none"/>'+
+      '<circle id="glow-'+id+'" cx="5" cy="-22" r="'+(inspecting(p)?10:19)+'" fill="url(#gGlow-'+color+')" opacity="0" pointer-events="none"/>'+
+      body(
         path('M-2-16H12V-23A7 7 0 0 0-2-23Z',c.body,'#411c16',.45,.97)+
         path('M-1-16V-24Q-1-29 5-29H6Q1-29 1-24V-17Z','#fff','none',0,.28)+
         path('M1-17V-20L4-22H8V-17M9-26Q11-21 10-17H11V-23Z','#31171d','none',0,.24)+
         line('M1 -24Q1 -27 5 -28','#fff',1.55,.86)+
-        rect(-3,-17,16,2.8,c.body,1,'#332724',.4)+line('M-2 -16.4H12','#fff',.6,.48)+
-        '<circle id="core-'+id+'" cx="5" cy="-22" r="4.7" fill="white" opacity="0"/>');
+        rect(-3,-17,16,2.8,c.body,1,'#332724',.4)+line('M-2 -16.4H12','#fff',.6,.48))+
+      '<circle id="core-'+id+'" cx="5" cy="-22" r="4.7" fill="white" opacity="0" pointer-events="none"/>';
   };
   types.tact.bb=function(p,pressed){
     const cap=pressed?6.7:7.6;
@@ -233,9 +269,9 @@
           line('M-22 3.2H22','#ffffff',.65,.28)+'</g>';
       });
     }
-    return body(s+label(-54,34,v+' V',5,'#fff','middle')+
+    return body(s+label(-54,34,v+' V',5,'#fff','middle'))+
       P('M-22-2C-12-2-10 0-2 0','wired')+P('M-22 12C-12 12-10 10-2 10','wireb')+
-      dot(-22,-2,2.2,'#a71d25')+dot(-22,12,2.2,'#1a1b1e'));
+      dot(-22,-2,2.2,'#a71d25')+dot(-22,12,2.2,'#1a1b1e');
   };
   if(types.psu)types.psu.bb=function(p){
     return body(rect(-100,-34,72,70,nickel,4,'#61717e')+
@@ -245,8 +281,8 @@
       label(-92,1,'DC OUTPUT',4,'#2a4142')+
       dot(-80,18,8,'#303439','#121618')+dot(-57,18,8,'#cb3428','#692123')+
       dot(-80,18,4,silver)+dot(-57,18,4,silver)+
-      label(-80,32,'−',6,'#111','middle')+label(-57,32,'+',6,'#a42222','middle')+
-      P('M-80 18C-50-4-24 0-2 0','wireb')+P('M-57 18C-40 12-20 10-2 10','wired'));
+      label(-80,32,'−',6,'#111','middle')+label(-57,32,'+',6,'#a42222','middle'))+
+      P('M-80 18C-50-4-24 0-2 0','wireb')+P('M-57 18C-40 12-20 10-2 10','wired');
   };
   if(types.pot)types.pot.bb=function(p){
     const angle=(-135+270*Number(p.props.pos)).toFixed(1);
@@ -258,4 +294,76 @@
       dot(10,-17.5,9.6,nickel)+dot(10,-17.5,7.8,'#e9ebe5','#fffffa')+
       rect(8.7,-25.5,2.6,9,'#273238',.7)+dot(10,-17.5,1.7,'#273238')+'</g></g>';
   };
+  // The shells fade in X-ray, but contacts and the live switch topology
+  // must stay readable. These overlays never intercept clicks or touches.
+  function overlay(type,draw){
+    const original=types[type].bb;
+    types[type].bb=function(p,pressed){
+      const art=original(p,pressed);
+      if(!inspecting(p))return art;
+      return art+'<g class="xr-detail" pointer-events="none" stroke-linecap="round" stroke-linejoin="round">'+draw(p,pressed)+'</g>';
+    };
+  }
+  const trace=(d,c='#164f69',w=1.25)=>line(d,'#fff',w+1.2,.94)+line(d,c,w);
+  const contact=(x,y)=>dot(x,y,1.6,'#fff','#164f69',.85);
+  function signal(p,pin,d){
+    return line(d,'#fff',2.55,.95)+'<g class="xr"><path data-pr="'+esc(p.id)+':'+pin+'" d="'+d+'" style="stroke-width:1.35"/></g>';
+  }
+  overlay('tact',(p,down)=>
+    signal(p,1,'M0 1V29M0 15H5')+signal(p,3,'M20 1V29M15 15H20')+
+    (down?signal(p,1,'M5 15H15'):trace('M5 15L14 9'))+
+    contact(5,15)+contact(15,15));
+  overlay('slide',p=>{
+    const side=p.props.pos?20:0;
+    return signal(p,1,'M0 -1V-13')+signal(p,3,'M20 -1V-13')+
+      signal(p,2,'M10 -1V-7L'+side+' -13')+
+      contact(0,-13)+contact(10,-7)+contact(20,-13);
+  });
+  overlay('pot',p=>{
+    // The solver uses R(1,2)=R*pos, so the wiper moves from pin 1 to 3.
+    const x=1+18*Math.max(0,Math.min(1,+p.props.pos));
+    return signal(p,1,'M0 -1V-23')+signal(p,3,'M20 -1V-23')+
+      rect(0,-25.4,20,4.8,'#fff3db',.7,'#714f30',1.1)+
+      signal(p,2,'M10 -1V-11L'+x+' -16V-19')+
+      path('M'+x+' -20.7l-2.4 4h4.8Z','#174c62','#fff',.55);
+  });
+  overlay('resistor',p=>
+    signal(p,1,'M0 0H10')+signal(p,2,'M30 0H40')+
+    trace('M10 0h2l2 -2.6 3 5.2 3 -5.2 3 5.2 3 -5.2 2 2.6h2','#633f21',1.15));
+  overlay('led',p=>
+    trace('M0 -1V-10L3 -14V-16M10 -1V-16')+
+    dot(0,-7.5,3.1,'#a13427','#fff',.75)+line('M-1.55 -7.5H1.55M0 -9.05V-5.95','#fff',.95)+
+    dot(10,-7.5,3.1,'#275988','#fff',.75)+line('M8.45 -7.5H11.55','#fff',.95));
+
+  // Keep the header sockets visible even with the shell nearly invisible.
+  // Numbers here are physical header positions; the existing tags show BCM names.
+  const pinColor=name=>/GND$/.test(name)||name==='−'?'#29394d':
+    /^(3V3|3\.3V|5V|VIN|VDD|VCC|\+Vs|\+)$/.test(name)?'#a33f2e':'#075d59';
+  const gpio=types.rpi.pins.map(pin=>{
+    const x=pin.x,y=pin.y,col=pinColor(pin.name.split('（')[0]);
+    return rect(x-4.4,y-4.4,8.8,8.8,col,1,'#d7f4ee',.46)+
+      label(x,y+1.85,pin.id,5.35,'#fff','middle');
+  }).join('');
+  const headers=types.arduino.pins.map(pin=>{
+    const x=pin.x,y=pin.y,col=pinColor(pin.name);
+    return rect(x-3.5,y-3.5,7,7,col,.8,'#d7f4ee',.7)+dot(x,y,1.75,'#122637','#cbede8',.45)+
+      '<g transform="translate('+x+' '+(y?173:7)+') rotate(-90)">'+
+      label(0,1.7,pin.name,5.25,'#fff',y?'start':'end')+'</g>';
+  }).join('');
+  overlay('rpi',()=>gpio+label(5,-9,'PIN',5.5,'#e7f9fc','middle'));
+  overlay('arduino',()=>headers);
+  // Compact leg labels sit between the socket rows, leaving every hole exposed.
+  // Derive them from the same part data as the connection tooltip.
+  const shortNames={'CS/SHDN':'CS',RESET:'RST','アノード':'A+','信号':'SIG','＋':'+','－':'−'};
+  for(const kind of ['mcp3208','ne555','npn','lm35','dht11','adt7410','lcd0802','seg7','seg7a','ecap','buzzer','servo']){
+    const tags=types[kind].pins.map(pin=>{
+      const raw=pin.name.replace(/^\d+ /,'').split(/[（ ]/)[0];
+      const tag=shortNames[raw]||raw;
+      const r=Math.min(4.3,13/tag.length);
+      const x=pin.x,y=pin.y+(pin.y<0||kind==='lcd0802'?5.25:-5.25);
+      return rect(x-4.55,y-2.4,9.1,4.8,pinColor(tag),.8,'#fff',.4)+
+        label(x,y+.34*r,esc(tag),r,'#fff','middle');
+    }).join('');
+    overlay(kind,()=>tags);
+  }
 })();

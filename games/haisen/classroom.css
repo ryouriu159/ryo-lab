@@ -221,3 +221,5 @@ body:has(.hlActive) #firstLesson{display:none}
  #eduPrint td{height:19pt}
  #labBook:modal::backdrop{background:transparent}
 }
+
+@media print{#labBook:modal,body:has(#eduPrint) dialog{display:none!important}}

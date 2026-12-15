@@ -132,6 +132,7 @@
     focusTimer=setTimeout(()=>{
       if(mission&&UI.view==='bb')locate();
     },75);
+    if(!SIM.dynamic){simulate(.001);tick();}
     const first=dock.querySelector('#hlControls button,#hlControls input');
     if(first)first.focus({preventScroll:true});
   }
@@ -271,13 +272,27 @@
     return [worldBox(part,'bb')];
   }
   function locate(){
-    if(!mission)return;if(UI.view!=='bb')setView('bb');
+    if(!mission||GS)return;if(UI.view!=='bb')setView('bb');
     const boxes=targets();if(!boxes.length)return;
     const rect=$l('cv').getBoundingClientRect();
     const center=boxes[0],cam=UI.cam.bb;
     // Show the active area of the board and its output together on phone screens.
-    if(mission.i>=4||rect.width>670&&mission.i!==1){fitView('bb');return;}
-    const width=[260,215,250,410][mission.i],height=162;
+    if(mission.i>=4||rect.width>650&&mission.i!==1){
+      fitView('bb');
+      if(rect.width>580){cam.s*=.955;cam.x=rect.width*.468+(cam.x-rect.width/2)*.955;cam.y=rect.height/2+(cam.y-rect.height/2)*.955;render();}
+      mark();return;
+    }
+    if(mission.i===0||mission.i===2){
+      const battery=get('battery'),sw=get('tact');
+      if(!battery||!sw)return;
+      const left=battery.x-86,right=sw.x+47;
+      const w=Math.max(160,right-left);
+      cam.s=clamp(Math.min((rect.width-28)/w,(rect.height-25)/168),.35,3);
+      cam.x=rect.width/2-cam.s*(left+right)/2;
+      cam.y=rect.height/2-cam.s*(sw.y-8);
+      render();mark();return;
+    }
+    const width=mission.i===1?215:410,height=162;
     const focusX=center[0]+center[2]/2+[-36,18,28,-60][mission.i];
     const focusY=center[1]+center[3]/2+[0,24,28,28][mission.i];
     cam.s=clamp(Math.min((rect.width-30)/width,(rect.height-24)/height),.4,3.5);
@@ -411,6 +426,7 @@
     }
     put('hlValue',value);
     if(record)LabBook.observe(...record);
+    if(cur.win&&cur.i===2)info='現在の抵抗  '+get('resistor').props.r+' Ω';
     put('hlInfo',info);
     if(ok&&!cur.win){
       if(cur.step+1===l.goals.length)win();

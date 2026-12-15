@@ -7,7 +7,7 @@ const memory=new Map()
 const storageKey=i=>'haisen-lab:notebook:2:'+chapters[i].key
 const screen=matchMedia('(max-width:860px)')
 const num=i=>String(i+1).padStart(2,'0')
-let book,idx=-1,page=0,opened=false,lastButton
+let book,idx=-1,page=0,opened=false,lastButton,observation=''
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 function data(i){
  if(!memory.has(i)){
@@ -33,6 +33,8 @@ function save(i){
 function observe(key,values){
  if(idx<0||!chapters[idx].rows.includes(key))return
  const d=data(idx),row=values.map(String)
+ const next=[key,...values].join('|');if(observation===next)return
+ observation=next
  if(d.rows[key]?.every((v,j)=>v===row[j]))return
  d.rows[key]=row
  save(idx)
@@ -140,7 +142,7 @@ function setup(){
   }
   switch(b.dataset.book){
    case 'close':hide();break
-   case 'index':LabLessons.open();break
+   case 'index':if(screen.matches)hide();LabLessons.open();break
    case 'try':if(screen.matches)hide();LabLessons.locate();break
    case 'print':case 'blank':printSheet(idx,b.dataset.book==='blank');break
    case 'csv':csv();break
@@ -151,7 +153,7 @@ function setup(){
  screen.addEventListener('change',()=>{if(idx>=0){opened=!screen.matches;render();layout()}})
 }
 function start(i){
- setup();idx=i;page=0;opened=!screen.matches;lastButton=null
+ setup();idx=i;page=0;observation='';opened=!screen.matches;lastButton=null
  render();layout()
 }
 function finish(){

@@ -453,7 +453,7 @@ function figure(i){
     '<path d="M219 17 242 29 219 41Z" fill="#fff" stroke="'+blue+'" stroke-width="2"/>'+line('M242 16V42')+
     line('M251 23l10-12m-6 2 6-2-1 6M261 28l10-12m-6 2 6-2-1 6',red,1.4)+
     node(154,120)+node(200,120)+line(i===0?'M154 120l43-20':'M154 120H200')+label(177,140,i===0?'SW1   開':'SW1   閉')+
-    (i===2?label(121,55,'約 0.9 V',red)+label(233,70,'約 2.1 V',red)+arrow(67,86)+label(81,78,'I',red):label(179,84,'押すと閉じる',red)+line('M176 89V103m-4-5 4 5 4-5',red,1.4))
+    (i===2?label(121,55,'約 0.9 V',red)+label(233,70,'約 2.1 V',red)+arrow(61,41)+label(75,55,'I',red):label(179,84,'押すと閉じる',red)+line('M176 89V103m-4-5 4 5 4-5',red,1.4))
  }else if(i===1){
   for(let k=0;k<7;k++){
    const x=58+40*k,hot=k===1||k===5
@@ -472,7 +472,7 @@ function figure(i){
   const seg=['M263 26h44','M312 31v38','M312 79v38','M263 122h44','M258 79v38','M258 31v38','M263 74h44']
   ;[[286,15],[327,54],[327,101],[286,142],[243,101],[243,54],[286,65]].forEach(([x,y],k)=>g+=line(seg[k],k===6?red:blue,6)+label(x,y,'abcdefg'[k]))
  }else if(i===5){
-  g=cell+line('M48 29H313V120H48')+box(102,22,48,14)+box(219,22,48,14)+label(126,15,'R1   1 kΩ')+label(243,15,'R2')+node(184,29)+label(126,58,'V₁',red)+label(243,58,'V₂',red)+arrow(74,86)+label(88,79,'I',red)
+  g=cell+line('M48 29H313V120H48')+box(102,22,48,14)+box(219,22,48,14)+label(126,15,'R1   1 kΩ')+label(243,15,'R2')+node(184,29)+label(126,58,'V₁',red)+label(243,58,'V₂',red)+arrow(63,15)+label(52,19,'I',red)
  }else{
   g=cell+line('M48 29H296V120H48M169 29V120')+box(162,56,14,40)+box(289,56,14,40)+node(169,29)+node(169,120)+
     label(119,75,'R1  1 kΩ')+label(326,75,'R2')+arrow(78,16)+label(117,19,'I',red)+line('M192 47v39l-4-6m4 6 4-6M272 47v39l-4-6m4 6 4-6',red,1.5)+label(207,69,'I₁',red)+label(256,69,'I₂',red)

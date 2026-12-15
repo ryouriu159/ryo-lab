@@ -60,6 +60,7 @@ function recover(){
 }
 function beforeLoad(){
  clearWire(true)
+ window.LabScope?.close()
  if(STORE_KEY===mainKey&&DOC)store(restoreKey,snapshot())
 }
 function afterLoad(){
@@ -160,7 +161,9 @@ function samples(){
 function script(url){
  return new Promise((resolve,reject)=>{
   const s=document.createElement('script');s.src=url
-  s.onload=resolve;s.onerror=()=>{s.remove();reject(Error('unavailable'))}
+  const fail=()=>{clearTimeout(timeout);s.remove();reject(Error('unavailable'))}
+  const timeout=setTimeout(fail,14000)
+  s.onload=()=>{clearTimeout(timeout);resolve()};s.onerror=fail
   document.head.appendChild(s)
  })
 }
@@ -193,7 +196,7 @@ function running(r){
 function play(){
  if(PyEngine.isRunning()){stopCode();return}
  if(pythonState!=='ready'){python();running(false);return}
- if(!DOC.code.trim()||!DOC.code.split('\n').some(l=>l.trim()&&!l.trim().startsWith('#'))){setTab('py');if(mobile())document.body.classList.add('m-side');toast('Pythonコードを入力してください');return}
+ if(!DOC.code?.trim()||!DOC.code.split('\n').some(l=>l.trim()&&!l.trim().startsWith('#'))){setTab('py');if(mobile())document.body.classList.add('m-side');toast('Pythonコードを入力してください');return}
  runCode()
 }
 function onPress(on){
@@ -250,13 +253,18 @@ function inspect(part,wire){
 const content=(el,v)=>{if(el&&el.textContent!==v)el.textContent=v}
 const voltage=val=>Number.isFinite(val)&&SIM.on?(Math.abs(val)<.005?0:val).toFixed(2)+' V':'—'
 function tick(){
- if(!DOC)return
+ if(!DOC||!id('pocketMeter'))return
  const pi=DOC.parts.find(p=>p.type==='rpi'),led=DOC.parts.find(p=>p.type==='led'),button=DOC.parts.find(p=>p.type==='tact')
  const pressed=!!(button&&UI.pressed[button.id]),run=PyEngine.isRunning()
  const current=led?(SIM.I?.[led.id+'|D']||0)*1000:0
  const lit=!!(SIM.on&&led&&current>.3)
  const call=pressed?'スイッチを離す':pi&&!run?'実行してスイッチを押す':'スイッチを押す'
  const state=!SIM.on?'停止中':led?(lit?'点灯':'消灯'):'計算中'
+ const meter=id('pocketMeter')
+ if(mobile()&&led&&SIM.on&&!tap){
+  if(!meter.firstChild)meter.innerHTML='LED 電流 <b></b>'
+  content(meter.lastChild,Math.max(0,current).toFixed(2)+' mA')
+ }else if(meter.firstChild)meter.replaceChildren()
  const label=run?'Python 実行中':SIM.on?'シミュレーション中':'シミュレーション停止'
  content(id('simState'),label)
  id('simState').parentNode.classList.toggle('mutedLab',!SIM.on)
@@ -412,6 +420,8 @@ function more(){
  })
 }
 function start(){
+ const meter=document.createElement('span')
+ meter.id='pocketMeter';id('labCanvasTop').append(meter)
  library();title();tick()
  const events={labInfo:help,helpLab:help,themeLab:theme,moreLab:more,wireLab:tapWire,wireNote:()=>clearWire(true),scopeBtn:scope,checkBtn:()=>{closeSheets();clearWire(true);LabCheck.open()},lessonBtn:lessons,renameLab:rename,docMobile:rename,mainRun:play,sheetShade:closeSheets,scaleLab:()=>fitView(),
  expandLab:()=>{const focus=document.body.classList.toggle('focusLab');id('expandLab').setAttribute('aria-pressed',focus);id('expandLab').title=focus?'パネルを戻す':'作業面を広げる';fitView()}}

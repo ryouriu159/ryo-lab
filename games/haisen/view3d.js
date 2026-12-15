@@ -38,14 +38,14 @@ var View3D = (function(){
     host().insertBefore(c,host().firstChild);
     S.scene=new THREE.Scene();
     S.cam=new THREE.PerspectiveCamera(35,1,1,25000);
-    S.scene.add(new THREE.HemisphereLight(0xf9fcff,0xa0b8af,.79));
-    var sun=S.sun=new THREE.DirectionalLight(0xfff4df,.78);
+    S.scene.add(new THREE.HemisphereLight(0xf9fcff,0x81969b,.46));
+    var sun=S.sun=new THREE.DirectionalLight(0xfff4df,.57);
     sun.castShadow=true;
     sun.shadow.mapSize.setScalar(light?1024:2048);
     sun.shadow.normalBias=.18;
     sun.shadow.bias=-.00024;
     S.scene.add(sun,sun.target);
-    var edge=new THREE.DirectionalLight(0xc6eaff,.53);
+    var edge=new THREE.DirectionalLight(0xb5ddff,.22);
     edge.position.set(7,6,-4);S.scene.add(edge);
     S.root=new THREE.Group();S.scene.add(S.root);
     var mat=new THREE.MeshStandardMaterial({roughness:1});
@@ -95,21 +95,21 @@ var View3D = (function(){
     if(gridDark===dark)return;
     gridDark=dark;
     var map=ctex("mat"+dark,512,512,function(c){
-      c.fillStyle=dark?"#192e32":"#dbe8e6";c.fillRect(0,0,512,512);
+      c.fillStyle=dark?"#0d1c28":"#172d3b";c.fillRect(0,0,512,512);
       for(var i=0;i<10;i++){
         var t=Math.round(51.2*i)+.5;
-        c.strokeStyle=dark?(i%5?"#22393d":"#30484b"):(i%5?"#cbdcda":"#bacfce");
+        c.strokeStyle=dark?(i%5?"#1c3140":"#354d5c"):(i%5?"#274452":"#41616d");
         c.beginPath();c.moveTo(0,t);c.lineTo(512,t);c.moveTo(t,0);c.lineTo(t,512);c.stroke();
       }
       for(var x=0;x<10;x+=5)for(var z=0;z<10;z+=5){
-        c.fillStyle=dark?"#496669":"#8aafaf";
+        c.fillStyle=dark?"#568090":"#638c99";
         c.fillRect(51.2*x-6,51.2*z-1,13,3);c.fillRect(51.2*x-1,51.2*z-6,3,13);
       }
     });
     map.wrapS=map.wrapT=THREE.RepeatWrapping;
-    map.repeat.set(300,300);
+    map.repeat.set(150,150);
     floor.material.map=map;floor.material.needsUpdate=true;
-    S.scene.background=new THREE.Color(dark?0x1b3437:0xdfeae8);
+    S.scene.background=new THREE.Color(dark?0x0d1c28:0x172d3b);
     S.scene.fog=new THREE.Fog(S.scene.background,4500,14000);
     needsDraw=true;
   }
@@ -196,8 +196,8 @@ var View3D = (function(){
     }
     var w=b[2]-b[0],d=b[3]-b[1],portrait=S.cam.aspect<.88;
     var th=(portrait&&w>d||!portrait&&w<d*.85)?Math.PI/2:0;
-    var ph=name==="top"? .0001:name==="side"?1.21:.68;
-    if(name!=="top")th+=name==="side"? .14:.10;
+    var ph=name==="top"? .0001:name==="side"?1.21:.75;
+    if(name!=="top")th+=name==="side"? .14:.18;
     var o={tx:(b[0]+b[2])/2,tz:(b[1]+b[3])/2,ph:ph,th:th,r:78};
     // Bound the actual projected corners, including the height of jumper loops.
     var ty=Math.tan(Math.PI*S.cam.fov/360),tx=ty*S.cam.aspect;
@@ -685,11 +685,11 @@ var View3D = (function(){
     var n = parseInt(String(w.id).replace(/\D/g, ""), 10) || 0, m;
     if (P.length === 2){
       var hh = Math.max(t? t*1.9 : 0,clamp(2.5 + len * .1, 3.2, 20)), mx = (a[0] + z[0]) / 2, my = (a[1] + z[1]) / 2;
-      m = tube(g, [V(a[0], a[1], 0.2), V(a[0], a[1], hh * 0.6), V(mx, my, hh), V(z[0], z[1], hh * 0.6), V(z[0], z[1], 0.2)], w.color, 1.05, "centripetal");
+      m = tube(g, [V(a[0], a[1], 0.2), V(a[0], a[1], hh * 0.6), V(mx, my, hh), V(z[0], z[1], hh * 0.6), V(z[0], z[1], 0.2)], w.color, 1.37, "centripetal");
     } else {
       var h2 = (t ? t+5 : 6) + (n % 4) * 1.8, pts = [V(a[0], a[1], 0.2)];
       P.forEach(function(q){ pts.push(V(q[0], q[1], h2)); }); pts.push(V(z[0], z[1], 0.2));
-      m = tube(g, pts, w.color, 1.05);
+      m = tube(g, pts, w.color, 1.37);
     }
     if (m && m.material) S.dyn.push({ wire: w.id + ":0", m: m.material, base: w.color });
     S.root.add(g);

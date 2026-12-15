@@ -21,7 +21,7 @@ async function main(){
   p.on('requestfailed',r=>console.log('ERROR request',r.url().slice(0,130),r.failure().errorText))
   p.setDefaultTimeout(11000)
   async function shot(n,quality=70){
-   if(process.env.PREVIEW!=='yes')return
+   if(process.env.PREVIEW!=='yes'||['desk','live','lesson','scope'].includes(n))return
    const s=(await p.screenshot({type:'jpeg',quality,timeout:20000})).toString('base64')
    for(let i=0;i<s.length;i+=4000)console.log('SHOT_'+n+' '+s.slice(i,i+4000)+' END')
   }
@@ -63,8 +63,15 @@ async function main(){
    await p.locator('#v3d canvas').waitFor()
    await p.waitForTimeout(1250);await shot('three')
    await p.locator('[data-pose=top]').click()
+   await p.locator('[data-pose=focus]').click()
+   await p.waitForTimeout(960);await shot('focus')
+   await p.locator('[data-view=bb]').first().click()
+   await p.locator('#themeLab').click()
+   await p.locator('#tabPy').click()
+   await shot('coder')
  })
  await check('phone',390,844,async(p,shot)=>{
+   await p.locator('#pocketMeter b').waitFor()
    await shot('phone')
    await p.locator('[data-m=lib]').tap()
    await p.locator('#libSearch').fill('led')
@@ -106,6 +113,53 @@ async function main(){
    assert.equal(await p.evaluate(()=>DOC.name),'cache-test')
    await p.evaluate(()=>Object.values(SAMPLES).forEach(s=>Workbench.validate(s.make())))
  })
+
+ await check('roundtrip',1366,768,async(p,shot)=>{
+   await p.locator('.libitem[data-type=resistor]').first().click()
+   assert.equal(await p.evaluate(()=>DOC.parts.length),6)
+   await p.locator('#tabPy').click()
+   const source='print("テスト")\n'
+   await p.locator('#code').fill(source)
+   await p.locator('#undoBtn').click()
+   assert.deepEqual(await p.evaluate(()=>[DOC.parts.length,DOC.code]),[5,source])
+   await p.locator('#redoBtn').click()
+   assert.equal(await p.evaluate(()=>DOC.parts.length),6)
+   await p.keyboard.press('Control+s')
+   const get=p.waitForEvent('download')
+   await p.locator('#jsonLab').click()
+   const file=await get, bytes=fs.readFileSync(await file.path())
+   assert.equal(JSON.parse(bytes).code,source)
+   const input=p.locator('#loadLab')
+   await input.setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"parts":[{}],"wires":[]}')})
+   await p.locator('#ioError:not(:empty)').waitFor()
+   assert.equal(await p.evaluate(()=>DOC.parts.length),6)
+   await input.setInputFiles({name:'ok.json',mimeType:'application/json',buffer:bytes})
+   await p.locator('#modal').waitFor({state:'hidden'})
+   assert.equal(await p.locator('#code').inputValue(),source)
+   assert.equal(await p.evaluate(()=>PyEngine.isRunning()),false)
+ })
+ await check('widths',1024,768,async(p,shot)=>{
+   const overflow=[]
+   for(const width of [320,360,375,390,540,541,731,768,860,861,980,1021,1050,1191,1280]){
+    await p.setViewportSize({width,height:810})
+    const bounds=await p.evaluate(()=>Array.from(document.querySelectorAll('.top .mast,.top .strip')).map(n=>[n.clientWidth,n.scrollWidth]))
+    if(bounds.some(([w,s])=>s>w+2))overflow.push([width,bounds])
+    if(width===320||width===861)await shot('screen'+width)
+   }
+   console.log('APP toolbar overflow',JSON.stringify(overflow))
+   assert.deepEqual(overflow,[])
+ })
+ await check('phoneLesson',375,812,async(p,shot)=>{
+   const press=p.locator('[data-hl=press]').first()
+   await press.waitFor()
+   await p.waitForTimeout(550);await shot('mini')
+   await press.tap();await p.waitForTimeout(800);await press.tap()
+   await p.locator('#hlSuccess').waitFor()
+   await p.locator('#hlLesson [data-hl=exit]').tap()
+   await p.locator('#scopeBtn').tap()
+   await p.locator('#labScope').waitFor()
+   await shot('miniScope')
+ },'?lesson=1')
  }finally{await b.close()}
  assert.deepEqual(errors,[])
 }

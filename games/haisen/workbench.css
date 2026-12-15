@@ -98,7 +98,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .modeLab i{box-shadow:0 0 9px #43edbfb3}
 .modeLab.mutedLab i{background:#a4acb1;box-shadow:none}
 #docMobile{display:none}
-.stage:has(#cv[data-view=sch]) #labCanvasTop,.stage:has(.chips .chip:not(:empty)) #labCanvasTop{visibility:hidden}
+.stage:has(#cv[data-view=sch]) #labCanvasTop,.stage:has(.chips .chip:not([hidden]):not(:empty)) #labCanvasTop{visibility:hidden}
 #labQuick,#wireNote{position:absolute;bottom:19px;left:50%;transform:translateX(-50%);padding:6px;border-radius:11px;max-width:95%;color:#eeffff;background:#0a1c26eb;border:1px solid #87c0ce54;box-shadow:0 4px 18px #030c1333;gap:12px;font-weight:500;z-index:4}
 #quickBtn{border:1px solid #99bfcb40;border-radius:6px;background:#284351;color:white;padding:9px 15px;font-size:12px;font-weight:600;white-space:nowrap}
 #quickBtn:before{content:'';display:inline-block;vertical-align:-1px;border:1px solid #80e5d2;width:10px;height:10px;background:#24555c;box-shadow:inset 0 0 0 2px #20424f;border-radius:3px;margin-right:8px}
@@ -264,3 +264,25 @@ button,a{-webkit-tap-highlight-color:transparent}
  .mobnav button{min-height:36px;padding-block:4px;flex-direction:row;gap:6px}
  .lib,.side{max-height:96dvh}
 }
+
+/* Phone readings stay in view while the properties sheet is closed. */
+#pocketMeter{display:none}
+@media(max-width:860px) and (min-height:571px){
+ #labCanvasTop{display:grid;grid-template-columns:auto minmax(0,1fr);max-width:calc(100% - 24px)}
+ #labCanvasTop[hidden]{display:none}
+ #pocketMeter:not(:empty){display:flex;align-items:baseline;grid-column:1/-1;gap:9px;color:#b8cbd4;font-size:11px;padding-left:4px}
+ #pocketMeter b{font:500 15px/1.4 var(--font-mono);color:var(--mint)}
+ #docMobile{max-width:none;justify-self:start}
+ .stage:has(#hlLesson:not([hidden])) #labCanvasTop,.stage:has(#labScope:not([hidden])) #labCanvasTop{visibility:hidden}
+}
+@media(max-width:540px){
+ #labCanvasTop{right:12px;top:14px}
+ .metricTools #checkBtn,.metricTools #scopeBtn,#wireLab{display:flex;flex-direction:column;gap:2px;justify-content:center}
+ .metricTools #checkBtn .lbl,.metricTools #scopeBtn .lbl,#wireLab .lbl{display:block;line-height:1.2;font-size:10px}
+ .strip .tools .ib{height:41px}
+ .strip #wireLab .lbl{font-size:0}
+ #wireLab .lbl:after{content:"配線";font-size:10px}
+ .strip #wireLab{min-width:34px}
+}
+@media(max-width:360px){.strip #undoBtn{display:none}}
+@media(min-width:861px){#labCanvasTop{display:none}}

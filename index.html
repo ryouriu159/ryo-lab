@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0c1119" />
+    <meta name="theme-color" content="#10131a" />
     <meta name="description" content="RYO LAB — 永山 諒のポートフォリオ。ゲーム・Webアプリ・AIを使った作品集。" />
     <title>永山 諒 | ゲーム・Web開発 ポートフォリオ — RYO LAB</title>
     <link rel="canonical" href="https://ryouriu159.github.io/ryo-lab/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="RYO LAB" />
     <meta property="og:title" content="RYO LAB — 永山 諒 / Software Engineer &amp; Game Developer" />
-    <meta property="og:description" content="ブラウザで遊べるゲーム9本を含む、ゲーム・Webアプリ・AIの作品集。2028年卒。" />
+    <meta property="og:description" content="ブラウザで試せるゲームやWebアプリの作品集。2028年卒。" />
     <meta property="og:url" content="https://ryouriu159.github.io/ryo-lab/" />
     <meta property="og:image" content="https://ryouriu159.github.io/ryo-lab/media/observatory.jpg" />
     <meta property="og:image:width" content="1280" />
@@ -21,27 +21,24 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230A0A0A'/%3E%3Cpath d='M9 25V7h8a5 5 0 0 1 0 10h-8M16 17l7 8' stroke='%23F2EDE4' stroke-width='2.4' fill='none'/%3E%3Ccircle cx='23' cy='25' r='1.8' fill='%23FF5A1F'/%3E%3C/svg%3E" />
     <link rel="preload" media="(max-width: 609px)" href="media/observatory-mobile.jpg" as="image" fetchpriority="high">
     <link rel="preload" media="(min-width: 610px)" href="media/observatory.jpg" as="image" fetchpriority="high">
-    <link rel="stylesheet" href="hall/site.css">
+    <link rel="stylesheet" href="hall/site.css?v=shonai-2">
     <script type="module" src="hall/site.mjs"></script>
   </head>
   <body id="top">
     <a class="skip" href="#works" data-en="Skip to projects">作品へ移動</a>
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-      <symbol id="armillary" viewBox="0 0 56 56">
-        <circle cx="28" cy="28" r="19.5"/><ellipse cx="28" cy="28" rx="25.8" ry="8.6" transform="rotate(-32 28 28)"/>
-        <ellipse cx="28" cy="28" rx="11" ry="22" transform="rotate(26 28 28)"/><path d="M28 1v54M6 28h44" opacity=".6"/>
-        <path d="M28 14l2.7 11L39 28l-8.3 3L28 42l-2.7-11L17 28l8.3-3Z" fill="currentColor"/>
-        <circle cx="44" cy="16" r="2.6" fill="currentColor"/>
+      <symbol id="signature" viewBox="0 0 75 35">
+        <path d="M3 32V3h19c12 0 12 15 0 15h-9l17 14m9 0V3l32 29V3" stroke-width="4.2" stroke-linejoin="miter" stroke-linecap="square"/>
       </symbol>
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
       <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m17 7-3 7-7 3 3-7Z"/></symbol>
     </svg>
     <header class="mast">
       <div class="wrap nav">
-        <a class="logo" href="#top" aria-label="RYO LAB"><svg><use href="#armillary"/></svg>RYO LAB</a>
+        <a class="logo" href="#top" aria-label="RYO LAB / Ryo Nagayama"><svg aria-hidden="true"><use href="#signature"/></svg></a>
         <nav aria-label="Main">
-          <a href="#works" data-en="Works">作品</a>
-          <a href="#games" class="wide" data-en="Games">ゲーム一覧</a>
+          <a href="#works" data-en="Featured">代表作品</a>
+          <a href="#games" class="wide" data-en="Games &amp; tools">ゲーム・ツール</a>
           <a href="#about" data-en="About">自己紹介</a>
           <a class="wide" href="https://github.com/ryouriu159">GitHub <span>↗</span></a>
         </nav>
@@ -53,16 +50,16 @@
         <div id="scene" aria-hidden="true"></div>
         <div class="wrap cover">
           <div class="intro">
-            <div class="label">Game &amp; Web Developer</div>
-            <h1 id="name">Ryo <em>Nagayama</em></h1>
-            <p class="identity"><span lang="ja">永山 諒</span><i></i><span data-en="Graduating Spring 2028">2028年春 卒業予定</span></p>
+            <h1 id="name"><span lang="ja">永山 諒</span><span lang="en">Ryo Nagayama</span></h1>
+            <p class="lead" data-en="I make games and web apps in Shonai, Japan.">庄内で、ゲームとWebアプリを作っています。</p>
+            <p class="byline"><span data-en="Yamagata Prefectural College of Industrial Technology, Shonai">山形県立産業技術短期大学校 庄内校</span><span data-en="Graduating spring 2028">2028年春 卒業予定</span></p>
             <div class="actions">
               <a class="primary" href="#works"><span data-en="View projects">作品を見る</span><svg class="down"><use href="#arrow"/></svg></a>
               <a class="plain" href="profile/"><span data-en="Résumé">プロフィール</span><span>↗</span></a>
             </div>
           </div>
           <div class="roomTools">
-            <button id="tour" hidden><svg><use href="#compass"/></svg><span data-en="Explore in 3D">研究室を見渡す</span></button>
+            <button id="tour" hidden><svg><use href="#compass"/></svg><span data-en="Explore the room">研究室を見渡す</span></button>
             <button id="pause" hidden aria-label="アニメーションを停止"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg></button>
           </div>
           <div id="guide" hidden>
@@ -79,16 +76,16 @@
         </div>
       </section>
       <section id="works" class="wrap chapter">
-        <div class="sectiontop"><h2>Selected Works</h2><span class="subtitle" data-en="Featured projects">代表作品</span><i></i><a href="profile/" class="smallLink"><span data-en="Printable overview">印刷用プロフィール</span> ↗</a></div>
+        <div class="sectiontop"><h2 data-en="Selected work">代表作品</h2><a href="profile/" class="smallLink"><span data-en="Printable overview">印刷用プロフィール</span> ↗</a></div>
         <div class="cards">
           <article>
             <a class="picture" href="games/chess-ai/" aria-label="Chess AI">
               <img width="960" height="600" src="media/chess-room.jpg" alt="" decoding="async" loading="lazy">
               <span class="go"><svg><use href="#arrow"/></svg></span>
             </a>
-            <p class="medium">Three.js  /  Stockfish</p>
             <h3>Chess AI</h3>
-            <p class="summary" data-en="Pick a piece to see legal moves. Try a mate in one, then play against ten AI levels.">駒を選ぶと、指せる場所が光ります。1手詰から始めて、10段階のAIとの対局へ。</p>
+            <p class="medium">Three.js · Stockfish</p>
+            <p class="summary" data-en="This began as a high school team project. If a piece is hard to reach in 3D, switch to the overhead board without losing a move.">高校のチーム制作から始まったチェスです。盤の奥の駒も選びやすいように、対局中でも真上からの2D表示に切り替えられます。</p>
             <div class="cardlinks">
               <a class="demo" href="games/chess-ai/" data-en="Play AI">AIと対局</a>
               <a href="games/chess-ai/?mode=puzzle&amp;problem=back-rank" data-en="Mate in one">1手詰を試す</a>
@@ -100,23 +97,23 @@
               <img width="960" height="600" src="media/neon-start.jpg" alt="" decoding="async" loading="lazy">
               <span class="go"><svg><use href="#arrow"/></svg></span>
             </a>
-            <p class="medium">JavaScript  /  Web Audio</p>
             <h3>NEON//TYPER</h3>
-            <p class="summary" data-en="Accepts both shi and si for し. Try 30 seconds on desktop, or play with a mobile keyboard.">「し」は shi でも si でも正解。PCなら30秒で試せて、スマホでは使い慣れたフリックで入力できます。</p>
+            <p class="medium">JavaScript · Web Audio</p>
+            <p class="summary" data-en="Type し as shi or si. Revisit just the words you missed in a separate practice round.">「し」は shi でも si でも打てます。ミスした単語だけを集めて、もう一度練習できるようにしました。</p>
             <div class="cardlinks">
               <a class="demo" href="games/neon-typer/" data-en="Start typing">ゲームを開く</a>
-              <a href="games/neon-typer/pocket/" data-en="Mobile">スマホ版</a>
+              <a href="games/neon-typer/pocket/" data-en="Mobile">フリック入力</a>
               <a class="notes" href="#works/neon-typer" data-en="Notes">開発ノート</a>
             </div>
           </article>
           <article>
             <a class="picture" href="games/haisen-lab.html" aria-label="配線ラボ">
-              <img width="1440" height="900" src="media/haisen-workbench.jpg" alt="LED とスイッチの配線と電流モニター" decoding="async" loading="lazy">
+              <img width="1440" height="900" src="media/haisen-workbench.jpg?v=panel2" alt="LED とスイッチの配線と電流モニター" decoding="async" loading="lazy">
               <span class="go"><svg><use href="#arrow"/></svg></span>
             </a>
-            <p class="medium">Python  /  SVG</p>
             <h3 data-en="Wiring Lab">配線ラボ</h3>
-            <p class="summary" data-en="Control an LED with Python, compare two signals and try five guided exercises.">PythonでLEDを制御し、入力と出力の波形を比較できます。配線を学ぶ5つの実習つき。</p>
+            <p class="medium">Python · SVG · Three.js</p>
+            <p class="summary" data-en="A circuit simulator I used in class. Select GPIO25 to trace the connection through the breadboard to the resistor.">授業で使った回路シミュレーターです。GPIO25を選ぶと、基板の中でつながっている穴から抵抗の端子までをたどれます。</p>
             <div class="cardlinks">
               <a class="demo" href="games/haisen-lab.html" data-en="Open simulator">回路を組む</a>
               <a href="games/haisen-lab.html?lesson=1" data-en="Light an LED">LED実習</a>
@@ -131,14 +128,13 @@
       </section>
       <section id="games" class="chapter">
         <div class="wrap">
-          <div class="sectiontop"><h2>Playroom</h2><span class="subtitle" data-en="Browser games &amp; tools">ブラウザで遊べる作品</span><i></i><span class="mono">01 — 09</span></div>
+          <div class="sectiontop"><h2 data-en="Games &amp; tools">ゲーム・ツール一覧</h2></div>
           <div id="catalog"></div>
           <noscript><a href="workshop/">3D工房で作品を見る ↗</a></noscript>
           <div class="workshop">
             <div>
-              <span class="label">3D Workshop</span>
-              <h3 data-en="The workshop">もうひとつの工房</h3>
-              <p data-en="Walk through a timber workshop and open the projects on its desks.">木造の工房を歩き、机に並んだ作品を開けます。</p>
+              <h3 data-en="The workshop">木造の3D工房</h3>
+              <p data-en="Walk through a timber workshop and open the projects on its desks.">机に置いた作品は、工房の中からも遊べます。</p>
               <div class="actions">
                 <a class="primary" href="workshop/"><span data-en="Walk inside">工房を歩く</span><svg><use href="#arrow"/></svg></a>
                 <a class="plain" href="atelier.html"><span data-en="Original entrance">以前の入口</span> ↗</a>
@@ -148,12 +144,12 @@
         </div>
       </section>
       <section id="about" class="wrap chapter">
-        <div class="sectiontop"><h2>About</h2><span class="subtitle" data-en="Profile">自己紹介</span><i></i></div>
+        <div class="sectiontop"><h2 data-en="About me">自己紹介</h2></div>
         <div class="bio">
           <div><h3 data-en="Ryo Nagayama">永山 諒</h3><p data-en="Spring 2028 · Software engineering">2028年春 卒業予定 ｜ エンジニア志望</p></div>
           <div>
             <p data-en="I study information and communication systems at the Shonai campus of Yamagata Prefectural College of Industrial Technology.">山形県立産業技術短期大学校 庄内校で、情報通信システムを学んでいます。</p>
-            <p data-en="I build browser games and web tools. I’m interested in the details of input, from selecting a piece at the far end of a chessboard to accepting different spellings of a Japanese word.">ゲームやWebアプリを作っています。チェス盤の奥の駒まで狙って選べるか。いつもの打ち方で日本語を入力できるか。画面の向こうで人がどう操作するかを考えて、実装を試し直すのが好きです。</p>
+            <p data-en="The hardest part of my typing game was the single Japanese character ん. If the game accepts n too early, typing a next can no longer produce な. I enjoy working through small input problems like that.">タイピングゲームでいちばん悩んだのは、「ん」の一文字でした。n を押した瞬間に「ん」と決めてしまうと、続けて a を打っても「な」になりません。こういう小さな操作の違いを拾って、実装を試し直すのが好きです。</p>
             <p class="credit" data-en="I use generative AI for implementation and testing. The project notes explain the development process and the tools used.">実装とテストには生成AIも活用しています。制作の経緯や使った技術は、各作品の開発ノートにまとめました。</p>
             <div class="cardlinks" id="contact">
               <a class="demo" href="profile/" data-en="Résumé &amp; print">プロフィール・印刷</a>
@@ -164,9 +160,9 @@
         </div>
       </section>
     </main>
-    <footer class="wrap"><span>© Ryo Nagayama</span><a href="#top">Back to top ↑</a></footer>
+    <footer class="wrap"><span>© Ryo Nagayama</span><a href="#top" data-en="Back to top ↑">ページの先頭へ ↑</a></footer>
     <dialog id="notebook" aria-labelledby="noteTitle">
-      <div class="noteHead"><span class="mono">RYO LAB &nbsp; / &nbsp; Project notes</span><button id="dismiss" aria-label="閉じる" autofocus>×</button></div>
+      <div class="noteHead"><span data-en="Project notes">開発ノート</span><button id="dismiss" aria-label="閉じる" autofocus>×</button></div>
       <div id="detail"></div>
     </dialog>
   </body>

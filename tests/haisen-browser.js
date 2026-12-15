@@ -41,27 +41,34 @@ async function main(){
   finally{await ctx.close()}
  }
  try{
- await check('lab',1440,900,async(p,shot)=>{
-   await p.locator('#mainRun:not(:disabled)').waitFor()
-   await shot('labDesk',83)
-   await p.locator('#quickBtn').click()
-   await p.waitForFunction(()=>document.querySelector('#pinList button.highPin'))
-   await p.locator('#pinList button').first().click()
-   await p.locator('#zfit').click()
-   await p.locator('#lensLevel').fill('58')
-   await p.mouse.move(115,41);await p.waitForTimeout(480);await shot('labPromo',87)
-   await p.locator('#themeLab').click()
-   await p.setViewportSize({width:861,height:800});await p.waitForTimeout(650)
-   await shot('labSmall',78)
-   await p.setViewportSize({width:1270,height:798})
-   await p.locator('#sampleBtn').click();await p.waitForTimeout(400)
-   await shot('labSamples')
- })
- await check('labphone',390,844,async(p,shot)=>{
-   await p.locator('#mainRun:not(:disabled)').waitFor()
-   await p.locator('#xrBtn').tap();await p.locator('#quickBtn').tap()
-   await p.waitForTimeout(670);await shot('labPhone',80)
-   await p.locator('[data-m=lib]').tap();await p.waitForTimeout(520);await shot('labPhoneLib')
+ await check('cover',1440,900,async(p,shot)=>{
+  await p.goto(new URL('../',p.url()).href)
+  await p.locator('#tour').waitFor()
+  await p.waitForTimeout(1200)
+  await p.locator('#pause').click()
+  await shot('hall',86)
+  await p.locator('.intro .primary').click()
+  await p.waitForTimeout(800);await shot('works',82)
+  await p.locator('#language').click();await p.waitForTimeout(400)
+  await shot('eng',78)
+  const failures=[]
+  for(const lang of ['en','ja']){
+    if(lang==='ja')await p.locator('#language').click()
+    for(const width of [320,360,375,390,430,540,609,610,680,760,761,820,900,901,1024,1160,1366]){
+     await p.setViewportSize({width,height:820})
+     const invalid=await p.evaluate(()=>{
+       const doc=document.documentElement
+       const el=s=>document.querySelector(s).getBoundingClientRect()
+       return [doc.scrollWidth-doc.clientWidth,el('.intro').bottom-el('.roomTools').top,el('.nav').bottom-el('.intro').top]
+     })
+     if(invalid.some(n=>n>1))failures.push([lang,width,invalid])
+    }
+  }
+  console.log('APP index',JSON.stringify(failures))
+  await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(500)
+  await p.setViewportSize({width:390,height:844});await p.waitForTimeout(950);await shot('hallSmall',80)
+  await p.locator('.intro .primary').click();await p.waitForTimeout(550);await shot('worksSmall',78)
+  await p.setViewportSize({width:820,height:940});await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(800);await shot('tablet',78)
  })
  }finally{await b.close()}
  assert.deepEqual(errors,[])

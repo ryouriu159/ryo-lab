@@ -26,3 +26,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/lab" --ignore-scripts --no-package-lock --no-audit --no-fund playwright@1.57.0
           export NODE_PATH="$RUNNER_TEMP/lab/node_modules"
           node tests/haisen-browser.js
+          if [ "$GITHUB_REF_NAME" = "studio/haisen-workbench" ]; then
+            node src/portfolio/build.cjs --check
+            node tests/in-browser.js
+          fi

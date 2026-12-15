@@ -16,6 +16,7 @@
 #piAtlas header button:last-child{background:var(--page);color:var(--pa);font-weight:600;min-height:34px}
 #piAtlas header button:hover{background:#ffedc7;color:var(--pa)}
 #piRead{grid-area:paper;display:flex;flex-direction:column;min-height:0;background:var(--page);border-right:1px solid #0002}
+#piRead:focus,#piPage:focus{outline:none}
 #piRead h1{font:bold clamp(29px,2.45vw,44px)/1.15 Georgia,serif;letter-spacing:-.04em;margin:clamp(21px,2vw,36px) 7% 21px;color:#112d40}
 #piRead h1 span{display:block;font:normal .82em Georgia,serif}
 #piRead nav{display:flex;border-block:1px solid var(--rule)}

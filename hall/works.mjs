@@ -198,12 +198,12 @@ export const projects = [
       "Skulpt"
     ],
     "one": {
-      "ja": "PythonでLEDを制御し、入力と出力の波形を比較できます。配線を学ぶ5つの実習つき。",
-      "en": "Control an LED with Python, compare two signals and try five guided exercises."
+      "ja": "PythonでLEDを制御し、入力と出力の波形を比較できます。全7章の実習書から、測定結果と考察を印刷できます。",
+      "en": "Control an LED with Python, compare two signals and work through seven experiments with printable worksheets."
     },
     "about": {
-      "ja": "授業の実習で使った、配線とプログラムを一緒に確認できるアプリです。サンプルの「例題4 スイッチとLED」を開くと、画面のスイッチとLEDを結ぶ回路を見ながらPythonを試せます。",
-      "en": "I used this app during electronics labs. Open the switch and LED example to inspect a circuit and try its Python program in the same workspace."
+      "ja": "基板図鑑で端子の位置を調べ、実習回路で配線とプログラムを一緒に確認できます。サンプルの「例題4 スイッチとLED」を開くと、画面のスイッチとLEDを結ぶ回路を見ながらPythonを試せます。",
+      "en": "Find a pin on the 3D board and trace it in the circuit. Open the switch and LED example to inspect a circuit and try its Python program in the same workspace."
     },
     "flow": {
       "ja": [

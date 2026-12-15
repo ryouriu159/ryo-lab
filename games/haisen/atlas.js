@@ -94,7 +94,7 @@ function annotate(project,back,w,h){
  const used=[]
  markers.forEach((b,k)=>{
   b.hidden=true
-  if(!labels||page==='quiz'&&q>=4&&q<quiz.length||(k===8)!==back||pin||part>=0&&k!==part)return
+  if((w<570&&k>=9&&part<0)||!labels||page==='quiz'&&q>=4&&q<quiz.length||(k===8)!==back||pin||part>=0&&k!==part)return
   const [x,y]=project(...parts[k].pos)
   if(x<14||x>w-14||y<15||y>h-12)return
   let dy=-32

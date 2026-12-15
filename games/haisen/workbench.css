@@ -365,7 +365,7 @@ button,a{-webkit-tap-highlight-color:transparent}
  #lensBar #lensClear{padding-inline:8px}
  #toast{bottom:calc(65px + env(safe-area-inset-bottom,0px))}
  #sigInfo{left:auto;right:8px;top:77px;bottom:auto}
- .stage:has(#lensBar:not([hidden])) #sigInfo{top:8px}
+ #app:has(#lensBar:not([hidden])) #sigInfo{top:8px}
  #xrBtn.ib{display:inline-flex;align-items:center;justify-content:center}
  #xrBtn.ib .lbl{display:inline}
 }
@@ -450,3 +450,11 @@ body:has(#wireNote:not([hidden])) #toast,body:has(#labQuick:not([hidden])) #toas
  #locateQ{padding-inline:8px}
 }
 @media(max-height:570px){#mobileSearch{display:none}.zoom{bottom:8px}}
+
+#forgetLab{background:none;color:var(--bad);font-size:12px}
+#lensBar #lensPick{max-width:100%}
+#lensPick span{display:block}
+#lensRead:not(:has(#lensPick[hidden])){border-left:1px solid #53717a;padding-left:10px}
+#cv .xr-on [data-act]{cursor:pointer}
+.stage:has(#cv[data-view=sch]) .zoom button:hover{background:#376073}
+@media(max-width:860px){#lensRead:not(:has(#lensPick[hidden])){padding-left:0;border:0}}

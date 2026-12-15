@@ -90,7 +90,7 @@ function focus(){
  const x=box.map(p=>p[0]),y=box.map(p=>p[1])
  const left=Math.min(...x),top=Math.min(...y),right=Math.max(...x),bottom=Math.max(...y)
  const w=canvas.clientWidth,h=canvas.clientHeight
- cam.s=clamp(Math.min((w-72)/Math.max(70,right-left),(h-116)/Math.max(60,bottom-top)),.30,4)
+ cam.s=clamp(Math.min((w-72)/Math.max(70,right-left+45),(h-116)/Math.max(60,bottom-top+56)),.30,3)
  cam.x=(w-(left+right)*cam.s)/2;cam.y=(h-(top+bottom)*cam.s)/2
  paintCamera()
 }
@@ -137,7 +137,7 @@ function highlight(hover){
   if(x==null||y==null)continue
   box.push([x,y])
   const key=x+','+y
-  if(!i.board||!rings.has(key))rings.set(key,{x,y,b:i.board})
+  if(!i.board||!rings.has(key))rings.set(key,{x,y,b:i.board,no:!sch&&i.part.type==="rpi"?i.pin:null})
  }
  for(const w of DOC.wires){
   if(w.view!==UI.view||netOf(w.id+':0')!==root)continue
@@ -145,8 +145,10 @@ function highlight(hover){
   paths.push('<path d="M'+w.pts.map(p=>p.join(' ')).join('L')+'"/>')
  }
  const bridges=ratsnest(UI.view).filter(t=>t.net===root).map(t=>'<path d="M'+t.x1+' '+t.y1+' L'+t.x2+' '+t.y2+'"/>').join('')
- const marks=[...rings.values()].map(p=>'<circle class="'+(p.b?'busDot':'portDot')+'" cx="'+p.x+'" cy="'+p.y+'" r="'+(p.b?2.7:4)+'"/>').join('')
+ const marks=[...rings.values()].map(p=>'<circle class="'+(p.b?'busDot':'portDot')+'" cx="'+p.x+'" cy="'+p.y+'" r="'+(p.b?2.7:4)+'"/>'+(p.no?'<text x="'+p.x+'" y="'+(p.y+1.45)+'" text-anchor="middle" style="font:bold 4px monospace;fill:#24303b">'+esc(p.no)+'</text>':'')).join('')
  world.insertAdjacentHTML('beforeend','<g id="traceInk" data-export-exclude="true" pointer-events="none" aria-hidden="true"><g class="traceEdge">'+paths.join('')+'</g><g class="traceLine">'+paths.join('')+'</g><g class="traceMissing">'+bridges+'</g>'+marks+'</g>')
+ const ink=id('traceInk'), firstLabel=world.querySelector('.pitag')
+ if(firstLabel?.parentNode===world)world.insertBefore(ink,firstLabel)
  if(fixed){
   const label=describe(refs)
   display(id('lensName'),label)

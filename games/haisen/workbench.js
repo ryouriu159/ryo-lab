@@ -106,7 +106,7 @@ function files(){
  const saves=loadSaves()
  const rows=Object.keys(saves).filter(k=>saves[k]?.doc).sort((a,b)=>saves[b].t-saves[a].t)
  const restore=read(restoreKey), backups=versions()
- const timeline=backups.length?'<details class="historyLab"><summary>最近の回路を復元（'+backups.length+'件）</summary>'+backups.map((r,i)=>'<button data-history="'+i+'"><b>'+esc((r.other?'別タブ ・ ':'')+r.name)+'</b><time>'+new Date(r.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</time></button>').join('')+'</details>':''
+ const timeline=backups.length?'<details class="historyLab"><summary>最近の回路を復元（'+backups.length+'件）</summary>'+backups.map((r,i)=>'<button data-history="'+i+'"><b>'+esc((r.other?'別タブ ・ ':'')+r.name)+'</b><time>'+new Date(r.t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'</time></button>').join('')+'<button id="forgetLab">復元履歴を消去</button></details>':''
  modal('ファイル',
   '<div class="fileLab"><label for="saveName">このブラウザに名前をつけて保存</label><div class="row"><input id="saveName" maxlength="40" value="'+esc(DOC.name)+'"><button class="btn primary" id="saveDo">保存</button></div>'+
   (rows.length?'<div class="savelist">'+rows.map((name,i)=>'<div class="saverow"><button class="linkish" data-open="'+i+'"><b>'+esc(name)+'</b><span>'+new Date(saves[name].t).toLocaleString('ja-JP')+'</span></button><button class="btn ghost danger sm" data-remove="'+i+'">削除</button></div>').join('')+'</div>':'')+
@@ -145,6 +145,15 @@ function files(){
    id('newDo').onclick=e=>{
     if(e.target.textContent!=='空の回路を開く'){e.target.textContent='空の回路を開く';return}
     open({...newDoc(),code:CODE_SAMPLES.empty.code})
+   }
+   if(id('forgetLab'))id('forgetLab').onclick=e=>{
+    const confirmText='履歴と直前の回路を消去する'
+    if(e.currentTarget.textContent!==confirmText){e.currentTarget.textContent=confirmText;return}
+    try{
+     localStorage.removeItem(historyKey)
+     localStorage.removeItem(restoreKey)
+     files();toast('復元履歴を消去しました。編集中の回路と名前を付けた保存は残ります。')
+    }catch{err()}
    }
    if(id('restoreLab'))id('restoreLab').onclick=()=>{try{open(JSON.parse(restore))}catch{err()}}
    if(id('rescueLab'))id('rescueLab').onclick=()=>saveFile('recovery.json',read(mainKey+':recovery'),'application/json')
@@ -527,7 +536,13 @@ function start(){
  id('stopBtn').addEventListener('click',stopDemo)
  id('mainRun').addEventListener('click',()=>{if(PyEngine.isRunning())stopDemo()},true)
  id('paneProp').addEventListener('change',()=>setTimeout(tick,10))
- const lesson=new URLSearchParams(location.search).get('lesson')
+ const params=new URLSearchParams(location.search)
+ const lesson=params.get('lesson')
+ // Share an inspection view without replacing the visitor's saved circuit.
+ if(!lesson&&params.get('inspect')==='1'&&!UI.xray){
+  UI.xray=true
+  LabLens.view();render()
+ }
  if(/^[1-5]$/.test(lesson||''))setTimeout(()=>LabLessons.open(Number(lesson)-1),160)
 }
 return {start,filter,saved,validate,recover,beforeLoad,afterLoad,python,running,inspect,files,samples,tick,pick,clearWire,wireMarker,archive,isTap:()=>tap}

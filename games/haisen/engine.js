@@ -3005,8 +3005,12 @@ function frame(ts){
   envStep(dt);
   updateDynamic(dt);
   if (UI.view === "3d") View3D.tick();
+  // Use wall time for the meter so slow frames can't delay the displayed reading.
+  if (!frame.lastMeter || ts-frame.lastMeter>=100){
+    frame.lastMeter=ts; window.Workbench?.tick();
+  }
   _liveAcc += dt;
-  if (_liveAcc > 0.2){ _liveAcc = 0; updateLive(); window.LabLessons?.tick(); window.LabCheck?.tick(); window.Workbench?.tick(); if (UI.hover) drawHover(); }
+  if (_liveAcc > 0.2){ _liveAcc = 0; updateLive(); window.LabLessons?.tick(); window.LabCheck?.tick(); if (UI.hover) drawHover(); }
   requestAnimationFrame(frame);
 }
 

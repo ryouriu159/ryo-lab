@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15374a">
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex,nofollow">
+<title>雪待港の工房 ｜ 制作前の質問帖</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17364a;--teal:#00665c;--paper:#faf7f0;--line:#d9d5c8;--muted:#52646c;--gold:#925220}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+.inner,main{max-width:720px;margin:auto;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{background:#15374a;color:white;position:sticky;top:0;z-index:3;padding-top:env(safe-area-inset-top)}
+header .inner,.row,.tools,nav .inner{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header .inner{height:55px;gap:5px}
+header button{color:white;padding:7px 1px;font-size:14px;min-height:44px}
+header small{color:#c3dfeb;font-size:13px;font-variant-numeric:tabular-nums}
+header .track{height:3px;background:#315062}
+.track{background:#dfded6;height:4px;display:block}
+.track i{display:block;background:var(--teal);height:100%}
+header .track i{background:#f7c980}
+button,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:0}
+button,select,summary,label{cursor:pointer;touch-action:manipulation}
+button{padding:0;text-align:inherit}
+:focus-visible{outline:3px solid #ca7c24;outline-offset:3px}
+button:active{opacity:.72}
+h1,h2,h3,p{margin:0}h1,h2{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;line-height:1.45}
+h1{font-size:clamp(24px,6.6vw,34px);letter-spacing:.04em}
+h2{font-size:21px}h3{font-size:18px;line-height:1.6}
+p{color:var(--muted);margin:12px 0;font-size:15px}
+.tag{font-size:13px;letter-spacing:.08em;color:var(--gold);font-weight:600}
+.hero{position:relative;margin:0 -18px 16px;background:#16384c;overflow:hidden;color:#fff}
+.hero svg{display:block;width:100%;height:clamp(160px,35vw,226px)}
+.hero div{position:absolute;top:21px;left:22px;text-shadow:0 1px 6px #0b263b}
+.hero small{letter-spacing:.14em;color:#ffe5ba;font-weight:bold}
+.btn{display:block;text-align:center;min-height:48px;font-weight:600;padding:11px 14px;background:var(--teal);color:#fff;border-radius:7px;width:100%}
+.alt{border:1px solid #bac2bb;color:var(--ink);background:#fffdf8}
+.block>*+*{margin-top:10px}
+.toc{margin-top:26px}
+.toc button{display:block;width:100%;padding:16px 0;border-bottom:1px solid var(--line)}
+.toc .row{margin-bottom:9px}
+.toc b{flex:1;font-size:16px}
+.toc small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.toc em{font:italic 21px Georgia,serif;color:var(--gold)}
+.toc span{font-size:14px}
+.heading{padding:18px 0 14px;border-bottom:1px solid var(--line)}
+.heading p{font-size:14px;margin-bottom:0}
+select{padding:8px 9px;max-width:100%;background:white;border:1px solid var(--line);border-radius:5px;min-height:44px;margin-top:12px;width:100%}
+article{padding:24px 0 20px;border-bottom:1px solid var(--line);scroll-margin-top:74px}
+article h3{margin:5px 0 14px}article small{color:var(--teal);font-size:13px}
+.choice{display:flex;align-items:center;text-align:left;width:100%;min-height:50px;background:#fffefa;border:1px solid var(--line);border-radius:7px;padding:10px 12px;margin:7px 0;line-height:1.5;gap:11px}
+.choice span{flex:0 0 25px;text-align:center;line-height:25px;border-radius:4px;background:#f0ede5;color:#4f6066;font-size:14px;font-weight:600}
+.choice[aria-pressed=true]{border-color:#16796a;background:#e1f2ea;color:#074e46;box-shadow:inset 0 0 0 1px #16796a}
+.choice[aria-pressed=true] span{background:var(--teal);color:white}
+.tools{justify-content:flex-start;gap:20px;flex-wrap:wrap;color:var(--muted)}
+.tools button,.tools summary,summary{font-size:15px;min-height:44px;padding:9px 0}
+@media(max-width:360px){.tools{gap:11px}.tools button{font-size:14px}}
+.tools button[aria-pressed=true]{font-weight:bold;color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+.tools button:last-child{margin-left:auto}
+textarea{width:100%;background:#fffefa;border:1px solid #b4bebc;border-radius:6px;padding:10px;resize:vertical;line-height:1.55;display:block;scroll-margin:80px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:3;background:#faf7f0fa;border-top:1px solid var(--line);padding:9px 0 calc(9px + env(safe-area-inset-bottom))}
+nav .btn{flex:1;padding:10px 6px}
+nav .alt{flex:.65}
+.hint{font-size:13px;color:var(--muted);line-height:1.65}
+#warning{color:#852907;background:#fff0dd;padding:10px;text-align:center}
+[hidden]{display:none!important}
+.flag{color:var(--gold);font-size:13px}
+details{margin-top:15px}
+details p{margin:5px 0}
+.pad{margin:20px 0 10px}
+#feedback{font-weight:bold;color:var(--teal);margin:6px 0}
+.check{display:flex;align-items:center;min-height:44px;gap:9px}
+input{accent-color:var(--teal);width:20px;height:20px}
+@media(min-width:720px){.hero{margin:22px 0;border-radius:10px}.hero div{top:30px;left:30px}.toc b{font-size:18px}}
+@media(max-height:440px){header,nav{position:static}}
+</style>
+<body>
+<header><div class="inner"><button id="home">☰　目次</button><small id="count"></small><button id="review">回答を見る ↗</button></div><div class="track"><i id="prog"></i></div></header>
+<div id="warning" hidden role="alert">保存できません。閉じる前に回答をコピーしてください。</div>
+<main id="app"></main>
+<nav id="pager" hidden><div class="inner"><button id="prev" class="btn alt">前へ</button><button id="next" class="btn">次へ</button></div></nav>
+<noscript>回答するにはSafariのJavaScriptをオンにしてください。</noscript>
+<template id="cover">
+<div class="hero">
+<svg viewBox="0 0 600 218" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102f47"/><stop offset=".38" stop-color="#446888"/><stop offset=".65" stop-color="#f3ab81"/><stop offset="1" stop-color="#e9d2b2"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#88b1c0"/><stop offset="1" stop-color="#18435e"/></linearGradient>
+<linearGradient id="fog"><stop stop-color="#112e48" stop-opacity=".85"/><stop offset=".68" stop-color="#112e48" stop-opacity="0"/></linearGradient>
+<g id="house"><path fill="#24465c" d="M0 0v-29l21-14 21 14V0"/><path fill="none" stroke="#e0edf1" stroke-width="4" d="m-4-28 25-17 25 17"/><path stroke="#ffd18e" stroke-width="6" d="M8-23v10m11-10v10m11-10v10"/></g>
+<g id="lamp"><path stroke="#ffd398" stroke-width="2" d="M0 0h16m-12 6h14m-22 7h14m-5 8h8m-3 7h4"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H600V218H0z"/>
+<circle cx="415" cy="93" r="23" fill="#ffdfb3"/>
+<path fill="#788ba1" d="M0 130 150 60 220 115 295 90 345 116 389 109 430 122 518 55 600 108V180H0"/>
+<path fill="#b5c2d0" d="m455 103 63-48 39 25-39-11-8 17-4-9z"/>
+<path fill="url(#fog)" d="M0 0H600V170H0z"/>
+<path fill="#365971" d="M0 111 90 128 155 112 240 145 302 129 350 150 435 146 600 108V170H0"/>
+<g transform="translate(472 146)"><path fill="#15384e" d="M-13 0v-65h-5L0-114l18 49h-5V0"/><path d="M0-109v-15l17 3-17 4" fill="#edb475" stroke="#edb475"/><circle cy="-50" r="9" fill="#ffda9f"/><path stroke="#143956" stroke-width="2" fill="none" d="M0-57v7l5 3"/><path stroke="#e7edf0" stroke-width="3" d="M-19-65h38m-34 30h30"/></g>
+<use href="#house" x="410" y="166"/><use href="#house" x="447" y="173"/><use href="#house" x="493" y="156"/><use href="#house" x="537" y="151"/>
+<use href="#house" x="61" y="155"/><use href="#house" x="105" y="158"/><use href="#house" x="150" y="166"/><use href="#house" x="200" y="171"/>
+<path fill="url(#sea)" d="M0 166H600V218H0z"/>
+<g opacity=".72"><use href="#lamp" x="163" y="169"/><use href="#lamp" x="450" y="170"/><use href="#lamp" x="475" y="176"/><use href="#lamp" x="432" y="182"/></g>
+<g transform="translate(318 178)"><path fill="#102f47" d="M-42-9h84L26 0h-54Z"/><path stroke="#17364a" stroke-width="2" d="M-3-8v-72"/><path fill="#ebd4af" d="M-7-70Q-9-39-39-15h32Zm8 8 29 45H1Q10-32 1-62"/><path fill="#bc7158" d="M-2-80 18-75-2-72Z"/></g>
+<path fill="#0f2e45" d="M0 155 160 181 230 218H0Zm600 0-95 20-70 43H600Z"/>
+<g id="snow" fill="white"></g>
+</svg><div><small>雪待港の工房　／　121 – 300</small><h1>制作前の質問帖</h1></div></div>
+</template>
+<script id="questions" type="application/json">[["最初の一打、どの動きが一番しっくりくる？","狙った場所を一度クリック","長押しで響きをためて離す","手前に引いてから振り下ろす","道具を動かし、触れた瞬間に鳴らす"],["一打目の直後、思わずもう一度触りたくなる反応は？","触れた場所から光の輪が広がる","道具に小さな振動が返ってくる","一瞬の静けさの後、工房中が響く","透明な奥行きの中に花が開く"],["同じ設計図でも、作る人の癖が一番出てほしいのは？","触れた位置が作る星座のような模様","手の動きが描く光の曲線","間の取り方で変わる短い旋律","手を止めた時間で変わる色の重なり"],["最初の一作で、何回くらい手を動かしたい？","印象に残る一打だけ","三度ほどじっくり","十回ほどリズミカルに","好きなだけ試せる短い自由時間"],["響きが残るうちにもう一度触れたら？","光の輪が交わった所に花が咲く","二音が重なり新しい音色になる","前の光が次の位置へ流れる","近くの結晶まで連鎖して光る"],["同じ場所を何度も鳴らすと、何が起きてほしい？","模様が奥へ何層も重なる","小さな光が一つの星に育つ","前の模様がほどけて描き直せる","毎回違う細かな表情が生まれる"],["手を止めて眺めている間、光にはどう動いてほしい？","その場で静かに明滅する","ゆっくり結晶のように育つ","余韻だけ消え、模様は残る","手を離した瞬間のまま止まる"],["最初に試してみたい、工房の外とつながる現象は？","港の鐘に合わせて模様が開く","窓辺の雪が光の粒になって集まる","水面の反射が作品の中を流れる","船の汽笛に作品が返事をする"],["街の音を作品に取り込むなら、どんな遊びがいい？","窓を開けて耳を澄ます","小瓶を持って音のそばまで行く","聞こえたリズムを手元でまねる","集めた音を蓄音機で重ねる"],["初めての人が狙いを少し外したら？","近くの狙い所へ自然に吸い付く","外れた位置も模様の一部になる","小さな音だけ鳴り、すぐ試せる","余韻の間に位置をずらせる"],["次に触れたときの変化は、どこまで先に見たい？","触れる点だけ分かればいい","光が届く範囲まで","完成する模様がうっすら見える","試し鳴らしで音と光を確かめたい"],["思い通りの模様ができたら、何をしてみたい？","一部を選び、別の場所に繰り返す","裏側に反転して映す","模様の一部を残して続きを試す","鳴らした順番を逆にして見てみる"],["光の模様に奥行きを出すなら、どんな触り方がいい？","作品を傾けて光を沈める","押し続けて奥へ送り込む","横から見て層を選ぶ","響きの高低で深さが変わる"],["偶然きれいな現象が起きた瞬間、一番したいことは？","その瞬間で止めて角度を変える","直前に戻ってもう一度試す","別の素材ですぐに試す","工房の誰かを呼んで見せる"],["同じ動きをそっくり繰り返したら、どこまで再現したい？","細かな光の粒まで一致する","模様は同じで細部だけ揺らぐ","天候や周囲の音が違えば変わる","同じ素材でも個体差が残る"],["一作目の完成が近づいたとき、自然に気づける合図は？","散った光が一か所へ戻る","ばらばらの音が一つの和音になる","手元の道具が静かに反応を止める","机の設計図に最後の印が浮かぶ"],["完成後、作品にもう一度触れたときの楽しみは？","制作中のリズムが短く流れる","傾けると隠れた模様が見える","作った日の雪や光がよみがえる","近くの別作品と響き合う"],["二作目で最初に変えてみたいものは？","同じ動きで素材だけ変える","同じ素材で響きの間隔を変える","同じ模様に別の街の音を重ねる","新しい設計図に前作の模様を移す"],["二枚目の設計図で体験したい新しい遊びは？","二色の光を混ぜて模様を描く","作品を回しながら光の線をつなぐ","離れた二か所を交互に鳴らす","動き回る小さな光を呼び寄せる"],["同じ設計図を何度も作るうちに、省きたくなりそうなのは？","素材を並べる準備","前回と同じ模様を描く部分","道具を持ち替える動作","毎回すべて自分で触りたい"],["雪待港の工房、最初の画面で一番大きく見せたいのは？","窓いっぱいに広がる港と船","手元の結晶と封を切った包み","作りかけの作品と使い込んだ道具","机から窓へ続く光の道筋"],["前の画像の透明な青い剣、あの華やかさはどこで出したい？","一作目からあの見た目にしたい","普段は素朴で、鳴らした時だけ","一作目は小さな花一輪だけ","腕を磨いた先の特別な作品で"],["最初の手紙を開く場面、どの光景に惹かれる？","雪明かりの朝、湯気の立つ机","晴れた昼、港から反射する光","夕暮れ、窓の青とランプの橙","その時の現実の時刻に合わせる"],["工房の持ち主の人柄を、何で感じたい？","机に積もった大量の試作","きっちり並べた年代物の道具","港の人から届いた絵葉書","旅先で集めた異国の品々"],["一人称で見える手元、どんな見た目が好き？","指先の出た濃紺の手袋","細い刺繍のある白い手袋","素手に小さな指輪や腕飾り","選んだ服や装備がそのまま映る"],["手の動きにどんな職人らしさを感じたい？","迷いのない、無駄の少ない手つき","重さを確かめるような丁寧さ","指先で道具をくるりと回す遊び心","最初のぎこちなさが徐々に消える"],["作業台に向かうとき、視点はどう落ち着くのが好み？","見ていた角度のまま手を伸ばす","一歩近づき、少しだけ下を向く","腰を下ろして机の高さに合わせる","作品が中央に来る斜め上へ寄る"],["細かい模様に目を凝らすとき、背景はどう見えてほしい？","港までくっきり見える","遠景だけ柔らかくぼける","手元以外が少し暗くなる","のぞき込んだ部分だけ拡大される"],["一打の重みを、映像でどう感じたい？","道具が一瞬止まって跳ね返る","指や袖に細かな揺れが伝わる","机の小物がわずかに震える","視界は静かで光だけが波打つ"],["手元を包む魔法の光、どんな質感が好き？","薄いガラスに走る虹色の反射","水の中でゆらぐ淡い光","金箔を散らしたようなきらめき","細いインクの線が広がるような光"],["完成した作品を初めて全体で見るとき、どの構図がいい？","両手でそっと持ち上げる","紺の布に置き、真上から眺める","窓の光に透かして見る","机の高さからゆっくり見渡す"],["制作中、窓の外の街はどのくらい動いてほしい？","雪と煙が漂う程度","船や通行人がときどき通る","窓越しにも市場の賑わいが分かる","集中すると街の動きが目立たなくなる"],["工房に入った瞬間、最初に耳に届いてほしい音は？","雪を踏む足音と扉の鈴","港の鐘と遠くの汽笛","暖炉の音と木のきしみ","隣室から漏れる蓄音機の音"],["同じ作品の中でも、響きが何に合わせて変わると楽しい？","触れる場所で音の高さが変わる","動かす速さで音の鋭さが変わる","余韻の重なりで和音が変わる","向きによって音が左右に巡る"],["作業のリズムと音楽はどう絡んでほしい？","自分のリズムに伴奏が寄り添う","音楽に合わせると別の楽器が加わる","手を動かす間は音楽がそっと引く","自分の作業音だけで曲ができる"],["雪待港の工房で繰り返し聴きたい音楽は？","ピアノと静かな弦楽器","木笛と小さな民族楽器の合奏","古い蓄音機から流れるワルツ","港の環境音に溶ける淡い電子音"],["未知の現象が起きた瞬間、音でどう気づきたい？","ほんの一瞬、街の音が遠のく","鳴らしていない音が一音だけ混じる","別の場所から同じ響きが返ってくる","普段の余韻が不思議に長く残る"],["作品に名前を付けた後、署名はどこに残したい？","作品の片隅に小さく光る","紐で結んだ紙の札に残る","手書きの図鑑に記される","光にかざしたときだけ浮かぶ"],["手触りを損ねそうで、特に避けたい演出は？","操作のたびに視点が動く","光が眩しくて模様を隠す","毎回同じ長い動作を待つ","効果音が重なって響きを聞き取れない"],["最初の試作で、一場面だけ徹底的に磨くなら？","港を背景に机に向かう瞬間","手と道具が初めて音を生む瞬間","複数の光が重なり模様になる瞬間","作品全体を眺めて署名する瞬間"],["工房で最初にクリックしたくなるのは？","自分の手元にある作品","知人から届いた包み","常連客の手紙","机に並ぶ道具"],["机に向かったとき、どんな操作なら迷わず始められそう？","作品に直接触れる","道具を選んでから作品に触れる","画面下の工程を選ぶ","設計図の絵から作業を選ぶ"],["ヒントを呼び出したとき、最初に何を見せてほしい？","操作するキーだけ","触れる場所の目印","手本を短く再生","今の作業の目的を一言"],["作業の途中で次の手順を忘れたら、どこで確かめたい？","作業台の脇のメモ","設計図のチェック欄","長押しで出る案内","助手に聞く"],["よく使う道具を持ち替えるなら？","机の上から直接取る","数字キーで切り替える","円形メニューから選ぶ","マウスホイールで順に送る"],["机の上で小さな物が重なったら、どう選びたい？","近くの候補を一覧に出す","キーで候補を順に切り替える","重なった物を一時的に広げる","手前の物から自分でどける"],["工房内ですぐ別の作業場所に移るには？","行き先を直接クリック","間取り図で選ぶ","よく使う場所をキーに登録","次の工程を選ぶと移動"],["接客などで作業を中断するとき、何を自動で残してほしい？","道具を置いた位置","直前に行った操作","次にやること","見比べていた設計図"],["久々に起動したとき、何があると再開しやすい？","前回の続きへ進むボタン","前回の作業を短く振り返る映像","進行中の作品を並べた棚","期限が近い依頼のメモ"],["やり直せない操作の直前はどうしたい？","確認画面を出す","少し長押しして決定","失うものを事前に表示","初回だけ確認する"],["不足している素材に気づいたら、その場で何をしたい？","手持ちの代用品を探す","購入と取り寄せを比べる","買い物メモに追加","入手場所を地図に記す"],["設計図が増えたら、どの条件で探すことが多そう？","手持ちで作れるか","見た目の特徴","必要な時間や難しさ","依頼の条件に合うか"],["作品に名前をつける場面で欲しい機能は？","名前の候補を出す","文字を入れた見本を見る","読み方や由来も残す","仮の名前で後回しにする"],["作品を比べるとき、一番先に確認したいのは？","外見のわずかな違い","特性の差","どの操作で違いが生じたか","依頼人がどちらを好むか"],["初めて触る人向けに、優先したい操作方法は？","マウスだけで一通り遊べる","キーボードとマウスを併用","ゲームパッドで完結","ノートPCのタッチパッドで快適"],["細かい操作が難しいとき、どの補助が一番欲しい？","選べる範囲を広げる","手のブレを抑える","細かい位置をキーで調整","途中で止めて位置を確かめる"],["長い作業で手が疲れたら、どう負担を減らしたい？","長押しを一度押しに変更","連打を押しっぱなしに変更","同じ動作を指定回数だけ反復","片手で使えるようキーを変更"],["色の違いが分かりづらい場面では、何で見分けたい？","形の違う記号","短い文字ラベル","縞や点などの模様","自分で指定した色"],["説明をじっくり読みたいとき、時間はどう進んでほしい？","読んでいる間は停止","最初に読むときだけ停止","自分で一時停止できる","時間は進めて後で読み返す"],["慣れた後も繰り返しの説明が出たら、どう消したい？","その説明だけ今後は隠す","習得した操作から自動で隠す","作業ごとにまとめて隠す","一つのキーで全案内を切り替える"],["最初の上達を、何で実感したい？","同じ動作で狙った結果を出せる","設計図の一部を自分で変えられる","素材の隠れた性質に気づける","常連客が一段難しい注文をくれる"],["同じ設計図を何度も使うと、どんな成長が嬉しい？","手順の一部を省略できる","小さな違いを見抜ける","別の素材を使う案が浮かぶ","自分流の手順を登録できる"],["初めて設計図を編集するとき、どこから自由にしたい？","全体の輪郭","模様の配置","素材の組み合わせ","作品に宿る不思議な現象"],["試験・制作実績・研究を、自作設計の解放にどう結びつけたい？","どれか一つを極めれば解放","三つの合計で判定","それぞれ別の編集機能を解放","三つすべてで基礎を修了"],["複数の分野を学ぶとき、腕前をどう扱いたい？","分野ごとに独立","基礎は共通で専門技術だけ別","得意分野から他にも応用できる","共通の職人ランクで進む"],["上達の方向を自分で決めるなら？","使った技術が自然に伸びる","次に身につける技術を選ぶ","師匠を選んで学ぶ","挑む課題で方向が変わる"],["専門分野を途中で変えたくなったら？","いつでも自由に切り替える","工房に戻って切り替える","短い再訓練を受ける","今の技術を残して並行で学ぶ"],["最初の昇級試験で一番重く見てほしいのは？","条件を満たした完成品","素材を選んだ理由","同じ結果を再現する腕前","想定外の変化への対応"],["知識を問う試験なら、どんな出題が楽しそう？","見本を見て特徴を当てる","次に起こる現象を予想する","依頼人に合う提案を選ぶ","間違いのある研究記録を直す"],["試験に持ち込める資料はどこまでがいい？","自分で書いたメモだけ","自分が発見した図鑑の項目まで","工房にある本なら自由","資料なしで短い問題に挑む"],["昇級試験に落ちた後は？","その場で苦手な部分だけ再挑戦","講評を読んで別の課題に挑む","練習用の依頼を受ける","合格作と自分の作品を比べる"],["試験を受けずに遊ぶ人にも開放したいのは？","基本の自由設計","工房の拡張","物語や街の探索","資格限定の依頼以外すべて"],["未知の現象を見つけた直後、何を残すと調べやすい？","直前の操作を再生できる記録","その瞬間の素材と環境","普段との違いを並べた表","自分の仮説を書き込む余白"],["再現実験を始めるときの準備は？","前回の条件を丸ごと呼び出す","一つだけ条件を変えた見本を用意","使った素材だけ机に戻す","記録を頼りに自分で組み直す"],["貴重な素材を使う研究の負担をどう減らしたい？","少量の試料で試せる","研究所から試料を借りる","既知の反応だけ仮想実験できる","研究費を出してくれる人を探す"],["現象を再現できたと認める基準は？","同じ条件でもう一度起こす","条件を変えても狙って起こす","起こらない条件も突き止める","別の職人が記録通りに再現する"],["自分の仮説が外れたとき、何が分かると続けたくなる？","前回と違った条件","仮説と食い違った瞬間","似た現象を扱った本の場所","次に試すと面白い問い"],["研究成果を発表するとき、自分で書きたい部分は？","題名と短い要約","発見した経緯","図や検証結果への注釈","構成から本文まですべて"],["公開した発見の広がりを、何で知りたい？","街で応用した商品を見かける","別の研究者の論文に引用される","教えた職人から手紙が届く","自分の名が教科書に載る"],["最高ランクの先で腕を試すなら、どんな挑戦がいい？","制約の多い特別な依頼","失われた作品の謎を解く研究","弟子を一人前に育てる","新しい技術の流派を立ち上げる"],["最初の工房で、作業台から振り向いたら何が見える？","暖炉と道具棚が並ぶ小さな部屋","店先まで見渡せる広い土間","吹き抜けと二階へ続く階段","船着き場につながる大きな扉"],["開業初日の工房に、どんな過去を感じたい？","先代の手書きメモが残っている","荷ほどき途中の新居","倉庫を自分で改装した跡がある","長く閉まっていた古い店"],["窓辺の作業台以外に、最初に欲しい場所は？","作品を飾る床の間","試作を広げる大机","客と話せるカウンター","外の音を集めるバルコニー"],["作業中の机に何を出しておきたい？","今使うものだけ","次の作業の道具も並べる","よく使うものを定位置に置く","前回の散らかり方まで残す"],["作りかけの作品を机からどけるときは？","専用のトレーごと棚に戻す","布をかけて机の端に寄せる","別の作業台に移す","作業中の状態を丸ごと保存する"],["素材棚から目的のものを探す楽しさは？","色や質感を見て手に取る","自分で引き出しに札を付ける","台帳で探すと棚が光る","棚を開くと一覧からすぐ選べる"],["店を開けたまま集中して作業したいときは？","入口に呼び鈴を置く","ガラス越しに見学してもらう","受け取り用の小窓を使う","注文をポストに入れてもらう"],["通りから工房の何が見えると嬉しい？","今月の自信作を一つ","ずらりと並ぶ商品","自分が作業している姿","窓に映る不思議な光や模様"],["最初の売り上げで、工房に何を足したい？","作業台をもう一つ","素材を保管できる地下室","音を聴き分ける小部屋","お客さんがくつろげる席"],["家具を動かすとき、どんな置き方が好み？","決まった場所を選ぶ","マス目に合わせて並べる","角度も位置も自由に決める","壁や隣の家具に吸い付ける"],["家具の上の小物はどう飾りたい？","飾り付け済みのセットを選ぶ","置き場所の候補から選ぶ","一つずつ向きや重なりまで調整","普段使ったものが自然に残る"],["家具の配置が仕事に影響するなら、どこまで？","見た目と歩く距離だけ","収納が近いと準備が早い","窓の向きで光の入り方が変わる","部屋の形で音の響きが変わる"],["壁や床の使い込んだ跡はどう残したい？","掃除すれば新品に戻る","手入れしても味わいが残る","お気に入りの跡だけ保護できる","大切な出来事の跡だけ残る"],["増築ではどこまで自分で決めたい？","完成予想図から選ぶ","部屋をつないで間取りを作る","壁や窓を一枚ずつ決める","大工に予算と希望を伝えて任せる"],["改装工事の間はどう過ごしたい？","場面が切り替わると完成","一部屋ずつ工事しながら営業","仮店舗を借りて営業","自分も内装作業に参加"],["新しい建物に引っ越すとき、旧工房はどうする？","最初の姿で残して訪ねる","店員に任せて支店にする","別の職人に貸す","家具ごと売って資金にする"],["工房に一つ、変わった設備を置くなら？","過去の空を映す天窓","遠い街の音が届く貝殻","作品の記憶が浮かぶ水盤","季節を閉じ込める温室"],["友達の工房を取り込むとき、何を選んで使いたい？","建物と内装を丸ごと","間取りだけ","気に入った一部屋だけ","家具の組み合わせだけ"],["取り込んだ工房に未入手の家具があったら？","仮の飾りとして置く","輪郭だけ残して入手先を表示","手持ちの似た家具に置き換える","見学モードで完成形を楽しむ"],["何年も過ごした工房で、ふと見返したいものは？","開業当時と今の同じ場所の写真","壁に刻んだ節目の記録","来店した人の寄せ書き","代々の代表作を並べた棚"],["最初の常連客は、どんな人だと会いたくなる？","遠い街の話を持ち帰る飛行船乗り","子どもの頃から知る港の時計職人","不思議な現象を調べる若い学者","毎冬、祭りを仕切る宿の主人"],["初めての試作品と常連客の注文をどうつなげる？","気に入ったらそのまま渡せる","試作は手元に残し、別に一作作る","試作を見せてから注文内容を相談","注文の手紙は後で好きな時に開く"],["常連客に渡した後、最初にどんな反応が欲しい？","その場でじっくり眺めて一言","後日、旅先から絵はがきが届く","街を歩くと大切に持っている","知り合いを連れて再来店する"],["初対面の客から希望をどう聞きたい？","条件のそろった注文票","思い出話から好みを探る","持ち込んだ見本を一緒に見る","いくつかの試作品から選んでもらう"],["注文で一番悩みたいのはどんな場面？","限られた予算で何を優先するか","言葉にできない好みをどう読むか","珍しい現象を狙うか手堅くいくか","二人の客のどちらを先にするか"],["客の希望と違う作品ができたら？","違いを説明して提案する","別の客に紹介してもらう","見本として次の相談に使う","いったん保管して作り直す"],["注文の締め切りはどんな扱いが好み？","普段はなく、特急便だけ期限あり","引き受ける前に日程を相談","早く渡すと追加報酬","祭りなどの日付に意味のある時だけ"],["しばらく遊べない間の予約はどうしたい？","締め切りまでの残り時間を保つ","休業札を出すと自動で延期","助手ができる範囲で対応","復帰時に客と日程を決め直す"],["報酬がお金以外なら何が嬉しい？","他では買えない素材","職人仲間への紹介状","客の地元に伝わる図案","工房に飾れる思い出の品"],["市場の相場をどう知りたい？","店頭で前回の値段と比べる","広場の掲示板で傾向を見る","常連商人に来週の噂を聞く","自分の売買記録から予想する"],["素材を探しに行く人に、何を頼みたい？","品名と必要な数を指定","欲しい特徴と予算だけ伝える","行き先を選んで成果を楽しみに待つ","見つけた候補を途中で知らせてもらう"],["店の評判は何が伝わると面白い？","約束を守る信頼感","ひと目で分かる独特の作風","珍しい依頼に応える発想力","地元の暮らしへの貢献"],["他の工房に人気作をまねされたら？","街の流行になった様子を楽しむ","正式な提携を持ちかける","自分の作品の来歴を示せる","そっくりな作品は出てこない"],["ライバル職人と一番やりたいことは？","同じお題で展示会に出る","互いの不得意な仕事を引き受ける","共同で一つの大作を仕上げる","相手の新作を見に店を訪ねる"],["初めて助手を雇うとき、どう選びたい？","実際に一日働いてもらう","人柄の分かる面接をする","付き合いのある街の人を誘う","得意な仕事と希望給料で選ぶ"],["助手が一人前になったら？","右腕として新しい仕事を任せる","のれん分けして独立を応援","各地に修業に出して再会を待つ","本人から将来の希望を聞く"],["仲良くなった街の人と、仕事以外で何をしたい？","閉店後に食卓を囲む","休日に街を案内してもらう","一緒に季節の音を集める","手紙や贈り物を交換する"],["街の人同士の関係が変わったとき、どう気づきたい？","市場での立ち話","いつもの店に増えた写真や品物","二人連名の新しい注文","知り合いからの招待状"],["お金が尽きたとき、再出発のきっかけは？","材料支給の簡単な注文","港で短い手伝いをする","商人から前金で仕事を受ける","手元の端材で小物を売る"],["仕事を終えて眠る前に、何が見たい？","今日完成した作品","今日出会った人からの一言","収支と明日の予定","何も出さず街の灯りを眺めたい"],["工房の窓から毎日見える、雪待港の目印は？","運河に映る大時計塔","雪山の中腹に浮かぶ島","帆船が空へ旅立つ桟橋","屋根の連なる橋の上の市場"],["初めて工房の外へ出たとき、最初に足を止めたいのは？","焼きたてのパンの屋台","雪を踏む音で灯る石畳","見たことのない素材を並べる露店","出航を見送る人たちの歌"],["雪待港という名前の由来はどれが好き？","初雪の日だけ開く航路","雪を待つ人々が灯した古い灯台","空から降る記憶の結晶","春まで船が休む静かな入江"],["港のにぎわいを一番感じたいのは？","朝市の仕入れと荷下ろし","昼の職人街を行き交う人々","夕方の帰港と出迎え","夜の運河を流れる灯籠"],["街を歩くとき、道を覚える手がかりは？","遠くから見える高い建物","地区ごとに違う舗装や看板","運河と橋の形","音楽や呼び声が聞こえる方角"],["最初の街で入れる建物はどれを優先する？","通りの店を一軒ずつ","知人の暮らす家","港の倉庫や船の中","普段は入れない時計塔の内部"],["雪待港の冬が終わったら何が起きてほしい？","雪解けで古い道が現れる","渡り鳥と一緒に旅商人が帰る","氷が解けた運河で船市が始まる","雪の下に眠っていた花が街を染める"],["季節限定の発見を逃したときは？","次の季節を楽しみに待つ","別の地域で同じ季節を探す","保存された天気を工房で再現","他の職人が集めた記録を分けてもらう"],["自分で開く最初の祭りの目玉は？","町中の窓を作品で飾る","住民の思い出を集めて光の絵にする","一夜限りの空中市場","港の音だけで演奏会を開く"],["初めての遠出に誘われるきっかけは？","差出人不明の注文が届く","常連客に故郷へ招かれる","研究ノートにない現象が観測される","自作の品が遠い街で評判になる"],["雪待港の次に訪れたい土地は？","水路が屋根を走る南の商都","巨大な歯車の上にある駅街","雲海に浮かぶ温室の集落","地底湖に光が反射する古代都市"],["旅の途中で一番楽しみにしたいのは？","乗客の話と出会い","窓の外の景色や音の採集","寄り道できる小さな停泊地","持ち込んだ作品の試作や研究"],["探索先で帰り道を見つける方法は？","いつでも工房へ戻れるお守り","発見した停留所から帰る","来た道に自分で目印を付ける","現地の案内人と一緒に戻る"],["森や洞窟で、何を頼りに珍しいものを探したい？","動物が通った跡","耳を澄ますと聞こえる音","天気で変わる光の筋","地元の人に聞いた昔話"],["探索中の緊張感はどこから生まれてほしい？","日没で変わる道","静かに近づくと出会える生き物","一度に持ち帰れる量の制限","急がず観察に集中したい"],["地上と天空と地下のつながりをどう発見したい？","三つの場所にまたがる巨大な樹","同じ旋律に反応する門","忘れられた昇降機の路線図","同じ出来事を別々に伝える民話"],["見知らぬ種族の文化を何から知りたい？","体格に合わせた独特の建物","言葉以外で交わすあいさつ","ものを贈るときの習慣","光の色と明滅で奏でる音楽"],["失われた文明の謎を最初に感じる場面は？","自分の署名と同じ印が遺跡にある","古い道具が港の鐘に反応する","地図にない街から郵便が届く","博物館の展示品が夜だけ動く"],["街が発展するとき、昔の風景をどう残したい？","気に入った通りの保存を提案する","古い建物を新しい用途で使う","年表から当時の街を散歩できる","残す場所は住民の選択に任せる"],["遠い未来に自分の作品が見つかったら、何を知りたい？","持ち主たちがどんな人生を送ったか","旅した道のりと街の変化","自分も知らなかった新しい現象","伝説と実際の出来事の違い"],["試作を一番よく遊ぶ予定の環境は？","学校の貸出PC","自宅のゲーム用PC","一般的なノートPC","まずはiPhoneで確認"],["初回の読み込みで、何を先に体験したい？","すぐ作業台に触れたい","港の景色を見ながら待ちたい","短い手紙を読んで始めたい","少し待っても一度に全部表示"],["負荷が高いとき、最後まで残したい表現は？","手元の滑らかな動き","作品に映り込む景色","工房の光と影","窓の外を行き交う人々"],["軽いPCへの対応で一番避けたいことは？","操作が遅れて反応する","映像がぼやける","物や人が急に現れる","ファンがずっと回る"],["画質設定はどう触りたい？","初回に自動で決める","実際の絵を並べて選ぶ","軽量・標準・高画質の3段階","影や反射ごとに細かく設定"],["ブラウザでプレイ中に別のタブへ移ったら？","工房も時間も一時停止","街の時間だけ進める","依頼の完了を待てるようにする","戻ったときに経過時間を選ぶ"],["スマホ軽量版を人に見せるなら何を体験させたい？","指先で一つの模様を生む","完成作品を回して鑑賞","港と工房を散歩","PC版の制作記録を再生"],["一台のPCで試すときのセーブ枠は？","一つの世界を育てる","複数の工房を別々に保存","好きな時点から世界を分岐","ゲスト用の消える体験枠も欲しい"],["ネットが使えない場所で最初にできると助かるのは？","自分の作品を鑑賞","一作目の体験を丸ごと遊ぶ","工房で通常の制作を続ける","自作の設計図を描きためる"],["大事な作品のバックアップはどの単位が便利？","工房と世界を丸ごと","作品ごとに一つのファイル","設計図と模様だけ","図鑑で選んだ作品をまとめて"],["古い作品を開いたとき、新しい物理法則はどう適用する？","旧作の見た目と音は固定","複製して新旧を比較","確認してから新しい法則に更新","履歴で当時の姿だけ見られればいい"],["制作リプレイで一番したいことは？","好きな角度から見直す","手の動きをゆっくり確認","発見の瞬間に飛ぶ","短い動画に自動でまとめる"],["記録が増えたら、どの残し方がいい？","お気に入りだけ全工程を残す","容量を自分で決めて整理","各工程の節目をずっと残す","古い記録は書き出して保管"],["友人に現物を譲った作品は、図鑑でどう残したい？","手放したときの姿で3D保存","その後の記録を相手が送れる","譲渡の記録と写真だけ","譲った人と並んだ記念の一頁"],["自作模様を読み込んだら、どんな仕上がりがいい？","元の色と線をそのまま残す","世界に合う画材の質感に変換","輪郭だけを取り込んで塗り直す","両方の仕上がりを見て選ぶ"],["初めて設計図を共有するときに載せたい情報は？","完成イメージと作者名","必要素材と難易度","作者の解説と作例","再現のヒントは隠しておきたい"],["友人と共同制作するとき、作業の分け方は？","同じ作品を同時に触る","工程ごとに交代","別々に作った意匠を合体","一人が作り一人が助言"],["共同制作で友人が途中で抜けたら？","自分だけで続きを進める","共同部分だけ保留","一人用の複製を作る","次に集まるまで作品を封印"],["最初のMOD制作ツールで編集したいものは？","架空素材の性質と反応","工房の外観と家具","登場人物と依頼","地域の環境音や音楽"],["技術デモとして一つ裏側を見せるなら？","触れた位置と波の動き","光の計算と質感の変化","音が生まれ空間に広がる様子","記録から作品を再現する仕組み"],["最初の試作はどこまで遊べると判断しやすい？","一打の手触りを何度も試す","一作完成して署名まで","二作作って違いを比べる","常連客に渡し反応を見るまで"],["最初の試作で一つだけ作り込むなら？","入力に対する音と手応え","自分の癖が作品に残る仕組み","工房で暮らしている空気感","もう一度試したくなる発見"],["作品を一言で紹介するならどれが近い？","音と光で作品を生む工房","何世代も語り継がれる職人の物語","知らない法則を見つける実験場","小さな店から街を変える暮らし"],["仮タイトルの語感はどうしたい？","雪待港のような地名","響きや余韻を表す短い日本語","海外でも呼びやすい造語","主人公の工房名をタイトルに"],["タイトル画面で最初に映すなら？","作業台の上の未完成品","船が出入りする港の朝","最後に作った自分の作品","タイトルを重ねたまま操作開始"],["主人公の職人としての出発点は？","初めて店を持つ新人","腕はあるが無名の旅人","工房を継いだ地元の職人","経歴ごとに冒頭も変える"],["初回の剣づくりで、魔法の模様以外に何を自分で決めたい？","設計図の中から全体の姿を選ぶ","素材の色や透け方を見比べる","最後に飾りを選ぶ","一作目は模様と名前に集中する"],["一作目の後、工房に何が残るとうれしい？","作った日の写真","常連客からの手紙","初めての署名の拓本","同じ音が鳴る小さな飾り"],["剣の次にどの制作分野を広げたい？","音を記憶する杖","光をまとう防具","季節を閉じ込めるポーション","持つ人の記憶に反応する装飾品"],["最初の30分の節目は何にしたい？","工房の看板を掲げる","初の指名依頼が届く","港の小さな展示会に出す","自分で一つの法則を証明する"],["何も作りたくない日に遊ぶなら？","旅人の話を聞く","仕事場の模様替え","過去作が今どこにあるか追う","天候や港の音を収集"],["遊び続ける上で、特に避けたい負担は？","同じ工程の繰り返し","素材のための長い移動","持ち物や在庫の整理","期限や日課に追われること"],["ゲームを一度締めくくる節目は？","職人として独立した日","街の大事な行事を成功させた日","弟子が初めて作品を完成した日","明確なエンディングは置かない"],["体験版の最後に何を持ち帰りたい？","作品の記念写真","製品版に引き継げる工房","友人が開ける作品データ","次に作れるものの予告"],["最初の公開テストで誰の感想を重視したい？","創作ゲームの経験者","ゲームに不慣れな友人","美術や音楽が好きな人","就活で見る採用担当者"],["就活用ページでは何を一番早く見せたい？","すぐ触れる短い体験版","30秒のプレイ映像","自作した技術の解説図","初期版からの改善の記録"],["最初に日本語以外へ対応するときの優先は？","英語で最初から最後まで","操作説明だけ多言語化","言葉に頼らないアイコンや実演","まずは日本語の文章に集中"],["販売後に最初に広げたい遊びは？","新しい制作分野","別の文化圏への旅","友人との共同工房","プレイヤー制作コンテンツ"],["次回、試作と一緒に見たいものは？","見た目の別案を並べた画像","操作感の違う二つの設定","できたことと課題の短い一覧","技術の裏側を見られる画面"],["試作後にどうやって意見を伝えたい？","遊んですぐ自由に感想を書く","画面ごとに気になる点を選ぶ","複数案を触って好きな方を選ぶ","短いアンケートにまとめて答える"]]</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), app=$('app'), data=JSON.parse($('questions').textContent);
+const all=data.map((_,i)=>i+121), priority=[121,122,123,124,125,135,141,142,147,153,162,222,261,281,287];
+const titles=['最初の一打と不思議な法則','工房の景色と音','操作と案内','職人の成長と研究','工房づくり','街の人と商売','世界と旅','遊ぶ環境と作品の保存','試作の範囲とこれから'];
+const key='yukimachi.preprod.121.v1', letters='ABCD', by=n=>data[n-121], chapter=n=>Math.floor((n-121)/20);
+let state={answers:{},note:'',mark:null}, list=[],mode='',page=0,view='index',restoring=false;
+try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&saved.answers)state=saved}catch(e){$('warning').hidden=false}
+const get=n=>state.answers[n]||{p:[],memo:''}, done=n=>get(n).p.length>0||!!get(n).memo.trim(), how=ids=>ids.filter(done).length;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function sync(){
+ const c=how(all);
+ $('count').textContent=c+' / 180 問';$('prog').style.width=(100*c/180)+'%';
+ try{localStorage.setItem(key,JSON.stringify(state));$('warning').hidden=true}catch(e){$('warning').hidden=false}
+}
+function topOf(v){
+ if(!restoring&&(view!==v||v==='form')){
+ const rec={yuki:true,v,mode,page,list};
+ if(v==='form'&&view==='form')history.replaceState(rec,'');
+ else history.pushState(rec,'');
+ }
+ view=v;$('pager').hidden=v!=='form';app.replaceChildren();window.scrollTo(0,0);
+}
+function resume(){const m=state.mark;if(m)start(m.mode,m.page,m.l)}
+function index(){
+ topOf('index');sync();
+ app.append($('cover').content.cloneNode(true));
+ for(let i=0;i<68;i++)$('snow').insertAdjacentHTML('beforeend','<circle cx="'+((19+i*107)%600)+'" cy="'+((i*i*13+i*7)%211)+'" r="'+(.5+i%4*.35)+'" opacity="'+(.34+i%5*.12)+'"/>');
+ const m=state.mark;
+ app.insertAdjacentHTML('beforeend','<p>剣を一つ作る、最初の1〜3分。手を動かすと何が起きて、どんな一作が残るかを決めよう。</p>'+
+ '<div class="block">'+(m?'<button class="btn" id="resume">続きから　'+(m.mode==='key'?'試作の15問':m.mode==='left'?'未回答':'全問')+'・第'+m.l[m.page*5]+'問〜</button>':'')+
+ '<button id="go" class="btn '+(m?'alt':'')+'">全180問を開く　→</button><button id="short" class="btn alt">試作に関わる15問だけ　'+how(priority)+'/15</button></div>'+
+ '<p class="hint">複数選択・自由記述・スキップ可。どちらから答えても回答は共通です。迷ったら「おまかせ」も選べます。</p>'+
+ '<details><summary>第120問までに決めたこと</summary><p>雪待港の工房で、知人から届いた素材を使って剣を試作。常連客からの依頼も届いています。操作は一人称、ヒントは任意。完成は自動判定で、自分で名前と署名を入れます。</p><p>次は一作目と比べたり、新しい設計図を試したり。職人試験・制作実績・研究を重ねて自作設計へ。将来は工房経営や街の暮らし、作品の共有にも広げます。</p></details>'+
+ '<div class="toc"><h2>章から選ぶ</h2>'+titles.map((t,i)=>{
+ const a=121+i*20,c=how(all.slice(i*20,i*20+20));
+ return '<button data-ch="'+i+'"><span class="row"><em>0'+(i+1)+'</em><b>'+t+'<br><small>'+a+' – '+(a+19)+'</small></b><span>'+c+' / 20　›</span></span><span class="track"><i style="width:'+5*c+'%"></i></span></button>'
+ }).join('')+'</div><div class="block pad">'+(how(all)<180?'<button id="left" class="btn alt">未回答だけ開く　残り'+(180-how(all))+'問</button>':'')+'<button id="sum" class="btn">回答をまとめる</button></div>'+
+ '<p class="hint">このブラウザに自動保存します。回答は送信されません。同じ端末の同じSafariで再開してください。プライベートブラウズでは閉じると消えることがあります。</p>');
+ if(m)$('resume').onclick=resume;
+ $('go').onclick=()=>start('all');$('short').onclick=()=>start('key');
+ if($('left'))$('left').onclick=()=>start('left');
+ $('sum').onclick=summary;
+ app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>start('all',Number(b.dataset.ch)*4));
+}
+function start(kind,pos=0,items){
+ mode=kind;list=items||(mode==='all'?all:mode==='key'?priority:all.filter(n=>!done(n)));
+ if(!list.length)return summary();show(pos)
+}
+function show(pos){
+ page=pos;topOf('form');state.mark={mode,page,l:list};sync();
+ const ids=list.slice(page*5,page*5+5),total=Math.ceil(list.length/5),title=mode==='key'?'試作の15問':mode==='left'?'未回答から選んだ質問':titles[chapter(ids[0])];
+ app.innerHTML='<div class="heading"><div class="row"><span class="tag">'+(mode==='all'?'第'+(chapter(ids[0])+1)+'章　／　全9章':'雪待港の工房')+'</span><small>'+(page+1)+' / '+total+' ページ</small></div><h2>'+title+'</h2><select aria-label="ページ移動" id="jump">'+Array.from({length:total},(_,i)=>{
+ const group=list.slice(i*5,i*5+5);
+ return '<option value="'+i+'" '+(i===page?'selected':'')+'>'+(mode==='all'?group[0]+'〜'+group[group.length-1]+'　'+titles[chapter(group[0])]:group.join('・'))+'</option>'
+ }).join('')+'</select><p>複数選択可。もう一度タップで解除。</p></div>';
+ $('jump').onchange=e=>show(+e.target.value);
+ ids.forEach(n=>{
+ const a=get(n),q=by(n),el=document.createElement('article');el.id='q'+n;
+ el.innerHTML='<div class="row"><span class="tag">第'+n+'問'+(priority.includes(n)?'　✧ 試作':'')+'</span><small></small></div><h3 id="t'+n+'">'+esc(q[0])+'</h3>'+
+ '<div role="group" aria-labelledby="t'+n+'">'+q.slice(1).map((s,i)=>'<button class="choice" data-v="'+letters[i]+'"><span>'+letters[i]+'</span>'+esc(s)+'</button>').join('')+'</div>'+
+ '<div class="tools"><button data-v="任">おまかせ</button><button data-v="後">試作後に決める</button><button class="note" aria-controls="memo'+n+'">＋ 補足</button></div>'+
+ '<textarea id="memo'+n+'" rows="3" aria-label="第'+n+'問の補足" placeholder="別案や、選んだ中で一番大事なこと"></textarea>';
+ app.appendChild(el);const note=$('memo'+n),nb=el.querySelector('.note');note.value=a.memo;note.hidden=!a.memo;
+ function paint(){
+ el.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(a.p.includes(b.dataset.v))));
+ nb.setAttribute('aria-expanded',String(!note.hidden));nb.textContent=note.hidden?(a.memo?'補足あり':'＋ 補足'):'補足を閉じる';
+ el.querySelector('small').textContent=a.p.includes('任')?'おまかせ ✓':a.p.includes('後')?'試作後 ✓':a.p.length?a.p.join(' + ')+' ✓':a.memo.trim()?'記述済み ✓':'';
+ }
+ function update(){state.answers[n]=a;sync();paint()}
+ note.oninput=()=>{a.memo=note.value;update()};
+ nb.onclick=()=>{note.hidden=!note.hidden;paint();if(!note.hidden)note.focus()};
+ el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+ const v=b.dataset.v;
+ a.p=a.p.includes(v)?a.p.filter(x=>x!==v):letters.includes(v)?a.p.filter(x=>letters.includes(x)).concat(v).sort():[v];update();
+ });paint();
+ });
+ $('prev').textContent=page?'← 前へ':'目次';$('prev').onclick=()=>page?show(page-1):index();
+ $('next').textContent=page===total-1?'回答をまとめる':mode==='all'&&page%4===3?'次の章へ →':'次の5問へ →';
+ $('next').onclick=()=>page===total-1?summary():show(page+1);
+}
+function result(full){
+ const lines=all.filter(done).map(n=>{
+ const a=get(n),q=by(n);
+ const pick=a.p.map(v=>v==='任'?'おまかせ':v==='後'?'試作後に決める':v+(full?' '+q[letters.indexOf(v)+1]:'')).join(full?' ／ ':'+');
+ return n+' '+(full?q[0]+' → ':'')+pick+(a.memo.trim()?'（'+a.memo.trim()+'）':'');
+ });
+ if(state.note.trim())lines.push('全体メモ　'+state.note.trim());
+ return lines.length?'雪待港の工房 121–300（回答 '+how(all)+'/180）\n'+lines.join('\n'):'';
+}
+function summary(){
+ topOf('review');sync();
+ app.innerHTML='<div class="heading"><span class="tag">雪待港の工房　／　121 – 300</span><h1>回答をまとめる</h1><p>全体 '+how(all)+' / 180 問　・　試作 '+how(priority)+' / 15 問</p></div>'+
+ '<h3 class="pad"><label for="general">全体へのメモ</label></h3><textarea id="general" rows="3" placeholder="絶対に残したい体験、避けたいこと、使うPCの情報など（任意）"></textarea>'+
+ '<label class="check"><input type="checkbox" id="long">質問と選択肢の文章も入れる</label><textarea readonly rows="7" id="out" aria-label="回答一覧" placeholder="選択した回答がここに入ります"></textarea>'+
+ '<p class="hint">未回答の質問は省きます。途中でもコピーして、このチャットに貼り付けられます。</p><div class="block"><button class="btn" id="copy">回答をコピー</button><button class="btn alt" id="save">回答をテキストで保存</button></div><p id="feedback" role="status"></p>'+
+ '<div class="block pad">'+(state.mark?'<button id="back" class="btn alt">回答していたページへ戻る</button>':'')+(how(all)<180?'<button id="todo" class="btn alt">未回答の'+(180-how(all))+'問を開く</button>':'')+'<button id="contents" class="btn alt">目次へ戻る</button></div>';
+ const out=$('out'),fb=$('feedback');
+ const draw=()=>{out.value=result($('long').checked);fb.textContent=''};
+ $('general').value=state.note;$('general').oninput=e=>{state.note=e.target.value;sync();draw()};$('long').onchange=draw;draw();
+ $('copy').onclick=async()=>{
+ if(!out.value){fb.textContent='先に回答かメモを入力してください。';return}
+ try{await navigator.clipboard.writeText(out.value);fb.textContent='コピーしました。チャットに貼り付けて送ってね。'}
+ catch(e){out.focus();out.select();out.setSelectionRange(0,out.value.length);fb.textContent='回答欄を長押しして「すべてを選択」→「コピー」を選んでください。'}
+ };
+ $('save').onclick=()=>{
+ if(!out.value){fb.textContent='先に回答かメモを入力してください。';return}
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\uFEFF',result(true)],{type:'text/plain;charset=utf-8'}));link.download='yukimachi-121-300.txt';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+ };
+ if($('back'))$('back').onclick=resume;if($('todo'))$('todo').onclick=()=>start('left');$('contents').onclick=index;
+}
+$('home').onclick=index;$('review').onclick=summary;
+history.replaceState({yuki:true,v:'index'},'');
+window.onpopstate=e=>{
+ const r=e.state;if(!r||!r.yuki)return;
+ restoring=true;
+ try{if(r.v==='form')start(r.mode,r.page,r.list);else if(r.v==='review')summary();else index()}finally{restoring=false}
+};
+index();
+</script>
+</body></html>
